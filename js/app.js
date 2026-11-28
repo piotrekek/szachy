@@ -1,0 +1,2967 @@
+function injectExtraStyles() {
+  if (document.getElementById('piotrek-extra-css')) return;
+  const style = document.createElement('style');
+  style.id = 'piotrek-extra-css';
+  style.textContent = `
+    #coach-qa-chips, #coach-qa-answer, #coach-question-input, #btn-coach-ask,
+    #qa-ai-badge, #ai-status-pill, #gemini-api-key, #gemini-model-select, #btn-save-ai,
+    .coach-qa-box, .coach-qa-panel, .qa-box, .qa-panel, .qa-section, .ai-settings-group {
+      display: none !important;
+    }
+    #view-home.hidden,
+    #view-summary.hidden,
+    #view-review.hidden,
+    #view-puzzles.hidden,
+    #nav-footer.hidden {
+      display: none !important;
+    }
+    .piece.dragging-origin {
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+    .preset-btn, .presets-grid, .preset-list, .presets-row, .preset-section {
+      display: none !important;
+    }
+    #board, #board-wrapper, .square, .piece, .piece img {
+      touch-action: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    #drag-ghost {
+      pointer-events: none !important;
+    }
+    .square {
+      position: relative !important;
+    }
+    .square.hl-brilliant {
+      background-color: rgba(27, 172, 166, 0.72) !important;
+      box-shadow: inset 0 0 0 2px rgba(43, 224, 215, 0.55);
+    }
+    .square.hl-brilliant-from {
+      background-color: rgba(27, 172, 166, 0.36) !important;
+    }
+    .square.hl-great {
+      background-color: rgba(92, 139, 176, 0.72) !important;
+      box-shadow: inset 0 0 0 2px rgba(124, 180, 224, 0.55);
+    }
+    .square.hl-great-from {
+      background-color: rgba(92, 139, 176, 0.36) !important;
+    }
+    #eval-bar {
+      position: relative !important;
+      overflow: visible !important;
+      cursor: help;
+      background: #2b2926 !important;
+      border-radius: 5px !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    #eval-fill-white {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      top: auto !important;
+      background: #f0eee9 !important;
+      border-radius: 0 0 5px 5px !important;
+      transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #eval-bar.flipped #eval-fill-white {
+      top: 0 !important;
+      bottom: auto !important;
+      border-radius: 5px 5px 0 0 !important;
+    }
+    #eval-text-top, #eval-text-bot {
+      z-index: 3 !important;
+      pointer-events: none !important;
+      font-weight: 800 !important;
+      font-size: 10.5px !important;
+    }
+    .eval-hover-tip {
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-4px);
+      background: rgba(22, 20, 18, 0.96);
+      color: #f4f2ee;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    #eval-bar:hover .eval-hover-tip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+    #btn-show-best, #btn-play-line, #btn-ask-why, #btn-return-game {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
+      padding: 10px 14px !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-bottom: 4px solid #1e1d1b !important;
+      background: linear-gradient(180deg, #43403c 0%, #33312e 100%) !important;
+      color: #f4f3f1 !important;
+      font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
+      font-weight: 800 !important;
+      font-size: 13px !important;
+      letter-spacing: 0.15px !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      cursor: pointer !important;
+      transition: transform 0.09s ease, filter 0.14s ease, box-shadow 0.14s ease, background 0.14s ease !important;
+      user-select: none !important;
+    
+    }
+    #btn-return-game.hidden,
+    #btn-show-best.hidden,
+    #btn-play-line.hidden,
+    #btn-ask-why.hidden,
+    #btn-start-puzzles.hidden,
+    #btn-review-puzzles.hidden,
+    #pz-diagnosis-review.hidden,
+    #pz-diagnosis-summary.hidden {
+      display: none !important;
+    }
+    #btn-show-best:hover, #btn-play-line:hover, #btn-ask-why:hover, #btn-return-game:hover {
+      filter: brightness(1.12) !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    }
+    #btn-show-best:active, #btn-play-line:active, #btn-ask-why:active, #btn-return-game:active {
+      transform: translateY(2px) !important;
+      border-bottom-width: 2px !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+    }
+    #btn-show-best {
+      background: linear-gradient(180deg, #8ec755 0%, #73a641 100%) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      border-bottom-color: #4f7728 !important;
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+    }
+    #btn-show-best.active-best {
+      background: linear-gradient(180deg, #9ad65e 0%, #7bb344 100%) !important;
+      box-shadow: 0 0 0 2px rgba(150, 214, 94, 0.4), 0 4px 14px rgba(129, 182, 76, 0.42) !important;
+    }
+    #btn-play-line {
+      background: linear-gradient(180deg, #4b4844 0%, #393633 100%) !important;
+      border-bottom-color: #211f1d !important;
+    }
+    #btn-play-line.playing-line {
+      background: linear-gradient(180deg, #6499c2 0%, #4b7da3 100%) !important;
+      border-bottom-color: #325775 !important;
+    }
+    #btn-ask-why {
+      background: linear-gradient(180deg, #4b4844 0%, #393633 100%) !important;
+      border-bottom-color: #211f1d !important;
+    }
+    #btn-ask-why.active-details {
+      background: linear-gradient(180deg, #5e5a54 0%, #484540 100%) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+    }
+    #btn-return-game {
+      background: linear-gradient(180deg, #e08e45 0%, #c4742d 100%) !important;
+      border-bottom-color: #8c4f19 !important;
+      color: #ffffff !important;
+    }
+    #btn-nav-prev, #btn-nav-step-next {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .nav-arrow-svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+      pointer-events: none;
+    }
+    #btn-nav-next.jumping-moves {
+      filter: brightness(1.14);
+      box-shadow: 0 0 0 2px rgba(150, 214, 94, 0.45);
+    }
+    .pz-diagnosis-box {
+      margin-top: 10px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(50, 47, 42, 0.98) 0%, rgba(32, 30, 27, 0.98) 100%);
+      border: 1px solid rgba(150, 188, 75, 0.42);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), 0 0 18px rgba(129, 182, 76, 0.14);
+      color: #ece9e3;
+      animation: pzProposalSlide 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pzProposalSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+        filter: blur(4px);
+        box-shadow: 0 0 0 rgba(129, 182, 76, 0);
+      }
+      65% {
+        opacity: 1;
+        filter: blur(0);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 24px rgba(129, 182, 76, 0.28);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), 0 0 18px rgba(129, 182, 76, 0.14);
+      }
+    }
+    .pz-diag-title {
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: #98cc5c;
+      margin-bottom: 6px;
+    }
+    .pz-diag-text {
+      font-size: 13px;
+      line-height: 1.48;
+      color: #dedad3;
+    }
+    .pz-diag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pz-diag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(250, 65, 45, 0.16);
+      border: 1px solid rgba(250, 65, 45, 0.38);
+      color: #ffb0a6;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .pz-diag-chip.clean {
+      background: rgba(129, 182, 76, 0.18);
+      border-color: rgba(129, 182, 76, 0.44);
+      color: #c2f08e;
+    }
+    #btn-start-puzzles, #btn-review-puzzles {
+      width: 100%;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 4px solid #35581b;
+      background: linear-gradient(180deg, #8ec755 0%, #73a641 100%);
+      color: #ffffff;
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(129, 182, 76, 0.34);
+      transition: transform 0.09s ease, filter 0.14s ease;
+    }
+    #btn-review-puzzles {
+      margin-top: 8px;
+      margin-bottom: 4px;
+      animation: pzProposalSlide 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #btn-start-puzzles:hover, #btn-review-puzzles:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    #btn-start-puzzles:active, #btn-review-puzzles:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .puzzle-card {
+      background: #262421;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #f0eee9;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .puzzle-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pz-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pz-title-txt {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+    .puzzle-tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .puzzle-tier-pill.tier-basic {
+      background: rgba(129, 182, 76, 0.2);
+      border: 1px solid rgba(129, 182, 76, 0.45);
+      color: #b4e67e;
+    }
+    .puzzle-tier-pill.tier-medium {
+      background: rgba(247, 198, 49, 0.18);
+      border: 1px solid rgba(247, 198, 49, 0.45);
+      color: #ffd966;
+    }
+    .puzzle-tier-pill.tier-advanced {
+      background: rgba(250, 65, 45, 0.2);
+      border: 1px solid rgba(250, 65, 45, 0.48);
+      color: #ff8c80;
+    }
+    .puzzle-close-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #c8c5c0;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .puzzle-close-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .pz-dots-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pz-dot {
+      width: 36px;
+      height: 32px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #3e3b37 0%, #312f2c 100%);
+      color: #c9c6c1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.12s ease, border-color 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .pz-dot:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .pz-dot.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.24), 0 4px 10px rgba(0, 0, 0, 0.42);
+      transform: translateY(-1px);
+    }
+    .pz-dot.ok {
+      background: linear-gradient(180deg, #95cc58 0%, #71a43f 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .pz-dot.warn {
+      background: linear-gradient(180deg, #e5a93c 0%, #c4841d 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .pz-dot.fail {
+      background: linear-gradient(180deg, #ee5b4a 0%, #c93324 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .pz-dot-ico {
+      width: 18px;
+      height: 18px;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+    }
+    .pz-meta-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pz-turn-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+    .pz-turn-pill.white { background: #f2f0ec; color: #1f1e1c; }
+    .pz-turn-pill.black { background: #191816; color: #f2f0ec; border: 1px solid rgba(255,255,255,0.18); }
+    .pz-source-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #d8d5d0;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .pz-source-pill.ext {
+      background: rgba(92, 139, 176, 0.24);
+      color: #b7daf5;
+      border: 1px solid rgba(92, 139, 176, 0.42);
+    }
+    .pz-step-pill {
+      margin-left: auto;
+      color: #96bc4b;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .pz-coach-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .pz-coach-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .pz-coach-bubble {
+      flex: 1;
+      background: #f5f4f0;
+      color: #242220;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      border-left: 4px solid #5c8bb0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    .pz-coach-bubble.good, .pz-coach-bubble.solved { border-left-color: #81b64c; background: #f0f7e9; }
+    .pz-coach-bubble.wrong { border-left-color: #fa412d; background: #fff0ee; }
+    .pz-coach-bubble.alt { border-left-color: #e5b21e; background: #fff9e6; }
+    .pz-exp-list {
+      margin: 6px 0 0 0;
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pz-exp-list li {
+      background: rgba(129, 182, 76, 0.12);
+      border-left: 3px solid #81b64c;
+      padding: 4px 8px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.92em;
+    }
+    .pz-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+    .pz-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 4px solid #1e1d1b;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #ffffff;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .pz-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .pz-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .pz-btn.primary { background: linear-gradient(180deg, #8ec755 0%, #73a641 100%); border-bottom-color: #4f7728; }
+    .pz-btn.hint { background: linear-gradient(180deg, #e0a635 0%, #c2881d 100%); border-bottom-color: #875c0e; }
+    .pz-btn.secondary { background: linear-gradient(180deg, #4b4844 0%, #393633 100%); border-bottom-color: #211f1d; }
+    .pz-btn.retry-pulse {
+      background: linear-gradient(180deg, #f25f4e 0%, #d43828 100%);
+      border-bottom-color: #8f1d12;
+      box-shadow: 0 0 0 2px rgba(250, 65, 45, 0.35), 0 4px 12px rgba(250, 65, 45, 0.35);
+    }
+    .pz-footer-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pz-link-btn {
+      background: none;
+      border: none;
+      color: #a8a49e;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .pz-link-btn:hover { color: #ffffff; text-decoration: underline; }
+    .pz-ext-note {
+      font-size: 11.5px;
+      color: #8f8b85;
+      font-weight: 600;
+    }
+    .pz-finish-score {
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: #96bc4b;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+    .pz-finish-sub {
+      text-align: center;
+      font-size: 13px;
+      color: #c7c3bd;
+    }
+    .puzzle-empty-msg {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #d6d3ce;
+      margin: 4px 0;
+    }
+    .cc-btn-ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .branch-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(27, 172, 166, 0.48);
+      background: rgba(27, 172, 166, 0.16);
+      color: #0e5754;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background 0.13s ease, transform 0.08s ease;
+    }
+    .branch-play-btn:hover {
+      background: #1baca6;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .great-detail-list .branch-play-btn {
+      border-color: rgba(92, 139, 176, 0.5);
+      background: rgba(92, 139, 176, 0.16);
+      color: #1f4461;
+    }
+    .great-detail-list .branch-play-btn:hover {
+      background: #5c8bb0;
+      color: #ffffff;
+    }
+    .blunder-detail-list .branch-play-btn {
+      border-color: rgba(250, 65, 45, 0.45);
+      background: rgba(250, 65, 45, 0.14);
+      color: #7d190e;
+    }
+    .blunder-detail-list .branch-play-btn:hover {
+      background: #fa412d;
+      color: #ffffff;
+    }
+    .coach-more-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(40, 38, 35, 0.22);
+      background: rgba(40, 38, 35, 0.09);
+      color: #2b2926;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      line-height: 1.4;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background 0.14s ease, transform 0.1s ease;
+    }
+    .coach-more-btn:hover {
+      background: rgba(129, 182, 76, 0.3);
+      border-color: #6c9c3c;
+      transform: translateY(-1px);
+    }
+    .coach-more-content {
+      display: none;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(40, 38, 35, 0.18);
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+    .coach-more-content.open {
+      display: block;
+      animation: moreFadeIn 0.18s ease;
+    }
+    @keyframes moreFadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .svg-badge {
+      border: none !important;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.32) !important;
+    }
+    .move-badge-on-board {
+      width: 40px !important;
+      height: 40px !important;
+      transform: translate(34%, -28%) !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+    }
+    @keyframes badgePop {
+      from { transform: translate(34%, -28%) scale(0.35); opacity: 0; }
+      to { transform: translate(34%, -28%) scale(1); opacity: 1; }
+    }
+    .big-move-splash {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .big-move-splash-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none !important;
+      outline: none !important;
+      box-sizing: border-box;
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.25), 0 0 24px currentColor;
+      animation: bigMoveSplashAnim 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .big-move-splash-inner svg {
+      width: 76%;
+      height: 76%;
+      display: block;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.34));
+    }
+    @keyframes bigMoveSplashAnim {
+      0% { transform: scale(0.82); opacity: 0; }
+      16% { transform: scale(1); opacity: 0.96; }
+      78% { transform: scale(1); opacity: 0.92; }
+      100% { transform: scale(1.04); opacity: 0; }
+    }
+    .brilliant-detail-list, .great-detail-list, .blunder-detail-list {
+      margin-top: 4px;
+      margin-bottom: 2px;
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .brilliant-detail-list li {
+      background: rgba(27, 172, 166, 0.1);
+      border-left: 3px solid #1baca6;
+      padding: 5px 8px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93em;
+      line-height: 1.46;
+    }
+    .great-detail-list li {
+      background: rgba(92, 139, 176, 0.11);
+      border-left: 3px solid #5c8bb0;
+      padding: 5px 8px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93em;
+      line-height: 1.46;
+    }
+    .blunder-detail-list li {
+      background: rgba(250, 65, 45, 0.09);
+      border-left: 3px solid #fa412d;
+      padding: 5px 8px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93em;
+      line-height: 1.46;
+    }
+    .player-identity-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    .player-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .player-material-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 16px;
+      line-height: 1;
+      flex-wrap: wrap;
+    }
+    .mat-group {
+      display: inline-flex;
+      align-items: center;
+    }
+    .mat-piece-ico {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      margin-left: -5px;
+      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
+    }
+    .mat-piece-ico:first-child { margin-left: 0; }
+    .mat-adv-pill {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      color: #d6d3ce;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.2px;
+    }
+    .line-step-trail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(40, 38, 35, 0.18);
+    }
+    .line-step-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(40, 38, 35, 0.1);
+      color: #363430;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    .line-step-chip:hover {
+      background: rgba(129, 182, 76, 0.28);
+      border-color: rgba(129, 182, 76, 0.6);
+    }
+    .line-step-chip.cur {
+      background: #81b64c;
+      color: #ffffff;
+    }
+    .line-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .line-nav-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(40, 38, 35, 0.16);
+      border-bottom: 3px solid rgba(40, 38, 35, 0.28);
+      background: #eceae6;
+      color: #262421;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    .line-nav-btn:hover:not(:disabled) {
+      background: #dfe8d4;
+      border-color: #81b64c;
+    }
+    .line-nav-btn.primary:not(:disabled) {
+      background: #81b64c;
+      border-color: #6b9a3c;
+      border-bottom-color: #4f7728;
+      color: #ffffff;
+    }
+    .line-nav-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .line-nav-btn:disabled { opacity: 0.4; cursor: default; }
+    #analysis-overlay.finishing { animation: overlayFadeOut 0.42s ease forwards; }
+    @keyframes overlayFadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(1.03); }
+    }
+    .analysis-done-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(129, 182, 76, 0.24);
+      border: 1.5px solid #81b64c;
+      color: #c5f590;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 0 20px rgba(129, 182, 76, 0.35);
+      animation: donePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes donePop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    #view-summary.summary-animate-in > * {
+      opacity: 0;
+      animation: summaryCardIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #view-summary.summary-animate-in > *:nth-child(1) { animation-delay: 0.03s; }
+    #view-summary.summary-animate-in > *:nth-child(2) { animation-delay: 0.09s; }
+    #view-summary.summary-animate-in > *:nth-child(3) { animation-delay: 0.15s; }
+    #view-summary.summary-animate-in > *:nth-child(4) { animation-delay: 0.21s; }
+    #view-summary.summary-animate-in > *:nth-child(5) { animation-delay: 0.27s; }
+    #view-summary.summary-animate-in > *:nth-child(6) { animation-delay: 0.33s; }
+    #view-summary.summary-animate-in > *:nth-child(7) { animation-delay: 0.39s; }
+    @keyframes summaryCardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .coach-kw {
+      display: inline-block;
+      background: rgba(129, 182, 76, 0.22);
+      color: #1f2e12;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 4px;
+      border-bottom: 2px solid #81b64c;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .coach-kw:hover { background: rgba(129, 182, 76, 0.42); }
+    .coach-kw.kw-danger { background: rgba(250, 65, 45, 0.18); color: #6e140a; border-bottom-color: #fa412d; }
+    .coach-kw.kw-danger:hover { background: rgba(250, 65, 45, 0.34); }
+    .coach-kw.kw-warn { background: rgba(255, 164, 89, 0.26); color: #5e2d04; border-bottom-color: #ffa459; }
+    .coach-kw.kw-warn:hover { background: rgba(255, 164, 89, 0.46); }
+    .coach-kw.kw-info { background: rgba(92, 139, 176, 0.22); color: #153147; border-bottom-color: #5c8bb0; }
+    .coach-kw.kw-info:hover { background: rgba(92, 139, 176, 0.38); }
+    .deep-box .coach-kw { color: #e9f7d6; background: rgba(129, 182, 76, 0.24); }
+    .deep-box .coach-kw.kw-danger { color: #ffd4cf; background: rgba(250, 65, 45, 0.28); }
+    .deep-box .coach-kw.kw-warn { color: #ffe4cc; background: rgba(255, 164, 89, 0.28); }
+    .deep-box .coach-kw.kw-info { color: #d6ecff; background: rgba(92, 139, 176, 0.28); }
+    .end-badge {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(34%, -28%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.58);
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 17px;
+      color: #ffffff;
+      z-index: 9;
+      animation: badgePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .end-badge.win { background: linear-gradient(135deg, #98cc5c 0%, #75a83c 100%); }
+    .end-badge.lose { background: linear-gradient(135deg, #ff5e4d 0%, #d92b1a 100%); }
+    .end-badge.draw { background: linear-gradient(135deg, #8e8a85 0%, #6b6864 100%); }
+    .end-badge svg { width: 22px; height: 22px; display: block; }
+    .end-badge.flag-lose svg { transform-origin: 30% 80%; animation: flagWave 0.9s ease-in-out 2; }
+    @keyframes flagWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      65% { transform: rotate(8deg); }
+    }
+    .endgame-banner {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      background: rgba(24, 22, 20, 0.92);
+      color: #ffffff;
+      border: 1.5px solid #81b64c;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      z-index: 12;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: bannerDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes bannerDrop {
+      from { transform: translate(-50%, -18px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    @media (max-width: 900px) {
+      body {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100dvh !important;
+      }
+      .app-shell, .main-layout, .layout, #app, main {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 6px !important;
+        gap: 10px !important;
+        box-sizing: border-box !important;
+      }
+      .board-area, .board-column, .left-pane, .board-section {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+      }
+      .board-stage, .board-row {
+        width: 100% !important;
+        max-width: 540px !important;
+        display: flex !important;
+        justify-content: center !important;
+        gap: 6px !important;
+      }
+      #board-wrapper {
+        width: min(calc(100vw - 38px), 510px) !important;
+        height: min(calc(100vw - 38px), 510px) !important;
+        max-width: 100% !important;
+        aspect-ratio: 1 / 1 !important;
+      }
+      #eval-bar {
+        width: 18px !important;
+        min-width: 18px !important;
+        height: min(calc(100vw - 38px), 510px) !important;
+      }
+      .eval-hover-tip {
+        display: none !important;
+      }
+      .player-bar {
+        width: min(calc(100vw - 14px), 534px) !important;
+        max-width: 100% !important;
+        padding: 5px 8px !important;
+      }
+      .side-panel, .right-panel, .panel, aside {
+        width: 100% !important;
+        max-width: 540px !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        flex: none !important;
+        overflow: visible !important;
+      }
+      .move-badge-on-board, .end-badge {
+        width: 28px !important;
+        height: 28px !important;
+      }
+      .endgame-banner {
+        font-size: 11.5px !important;
+        padding: 5px 12px !important;
+        max-width: 92% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      #nav-footer button, .pz-btn, .pz-dot, #btn-show-best, #btn-play-line, #btn-ask-why, #btn-return-game {
+        min-height: 40px !important;
+        touch-action: manipulation !important;
+      }
+      .pz-level-inline {
+        margin-left: 8px !important;
+      }
+      .pz-star-svg {
+        width: 17px !important;
+        height: 17px !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function removeQaAndAiPanels() {
+  const qaAnchor = document.getElementById('coach-qa-chips') || document.getElementById('coach-question-input');
+  if (qaAnchor) {
+    let box = qaAnchor.parentElement;
+    while (box && box.parentElement && box.parentElement.id !== 'view-review' && box.tagName !== 'BODY') box = box.parentElement;
+    if (box && box.id !== 'view-review') box.remove();
+  }
+  const keyInput = document.getElementById('gemini-api-key');
+  if (keyInput) {
+    let grp = keyInput.parentElement;
+    while (grp && grp.parentElement && grp.parentElement.id !== 'settings-popover' && grp.tagName !== 'BODY') grp = grp.parentElement;
+    if (grp && grp.id !== 'settings-popover') grp.remove();
+  }
+  ['ai-status-pill', 'qa-ai-badge', 'gemini-model-select', 'btn-save-ai'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  if (presetBtns.length) {
+    const parent = presetBtns[0].parentElement;
+    presetBtns.forEach(b => b.remove());
+    if (parent && parent.id !== 'tab-pgn' && parent.id !== 'view-home') {
+      const prev = parent.previousElementSibling;
+      if (prev && !prev.querySelector('button, input, textarea, select') && /przyk|preset|słyn|klasy|part/i.test(prev.textContent || '')) {
+        prev.remove();
+      }
+      if (!parent.querySelector('button, input, textarea, select')) {
+        parent.remove();
+      }
+    }
+  }
+}
+
+const State = {
+  gameMeta: {
+    white: 'Białe', black: 'Czarne', whiteElo: '', blackElo: '',
+    whiteAvatar: null, blackAvatar: null, whiteFlag: '', blackFlag: '',
+    initialClockSec: 600, result: '*', termination: '', whiteResult: '', blackResult: ''
+  },
+  playerColor: 'w',
+  flipped: false, mode: 'home', analyzing: false, analysisComplete: false, reviewCompleted: false,
+  puzzlesFinished: false, exploring: false,
+  exploreChess: null, exploreEval: null, showBestArrow: false,
+  hoverFx: null, lineFx: null, lineState: null,
+  keyJumpTimer: null, keyJumpTarget: null, proposalTimer: null,
+  suppressNextClickUntil: 0,
+  userArrows: [], userCircles: [], rmbStart: null, rmbCurrent: null, rmbColor: 'rgba(98, 178, 66, 0.88)',
+  selectedSquare: null, dragSource: null,
+  positions: [], clocksAtPly: [], moves: [], gameOpeningName: '',
+  currentIndex: 0, summaryStats: null, ccProfile: null, ccGames: [], ccFilter: 'all'
+};
+
+const els = {
+  board: document.getElementById('board'),
+  wrapper: document.getElementById('board-wrapper'),
+  arrows: document.getElementById('board-arrows'),
+  badges: document.getElementById('board-badges'),
+  dragGhost: document.getElementById('drag-ghost'),
+  evalBar: document.getElementById('eval-bar'),
+  evalFill: document.getElementById('eval-fill-white'),
+  evalTop: document.getElementById('eval-text-top'),
+  evalBot: document.getElementById('eval-text-bot'),
+  viewHome: document.getElementById('view-home'),
+  viewSummary: document.getElementById('view-summary'),
+  viewReview: document.getElementById('view-review'),
+  navFooter: document.getElementById('nav-footer'),
+  overlay: document.getElementById('analysis-overlay'),
+  analysisBar: document.getElementById('analysis-bar'),
+  analysisStatus: document.getElementById('analysis-status'),
+  moveList: document.getElementById('move-list'),
+  engineLines: document.getElementById('engine-lines'),
+  engineBadge: document.getElementById('review-engine-badge'),
+  deepBox: document.getElementById('deep-explanation-box'),
+  btnShowBest: document.getElementById('btn-show-best'),
+  btnPlayLine: document.getElementById('btn-play-line'),
+  btnAskWhy: document.getElementById('btn-ask-why'),
+  btnReturnGame: document.getElementById('btn-return-game')
+};
+
+function pluralPL(n, one, few, many) {
+  const abs = Math.abs(n);
+  if (abs === 1) return one;
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return few;
+  return many;
+}
+
+function enhanceActionButtons() {
+  if (els.btnShowBest) els.btnShowBest.innerHTML = `${BTN_ICONS.best}<span>Najlepszy</span>`;
+  if (els.btnPlayLine) els.btnPlayLine.innerHTML = `${BTN_ICONS.play}<span>Pokaż wariant</span>`;
+  if (els.btnAskWhy) els.btnAskWhy.innerHTML = `${BTN_ICONS.details}<span>Szczegóły</span>`;
+  if (els.btnReturnGame) {
+    els.btnReturnGame.innerHTML = `${BTN_ICONS.back}<span>Wróć do partii</span>`;
+    els.btnReturnGame.classList.add('hidden');
+  }
+}
+
+function ensureStepNextNavButton() {
+  const nextBtn = document.getElementById('btn-nav-next');
+  const prevBtn = document.getElementById('btn-nav-prev');
+  if (!nextBtn || !prevBtn) return;
+
+  const leftSvg = `<svg class="nav-arrow-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg>`;
+  const rightSvg = `<svg class="nav-arrow-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>`;
+
+  prevBtn.innerHTML = leftSvg;
+  prevBtn.title = 'Poprzedni ruch (←)';
+  nextBtn.title = 'Przejdź płynnie do następnego kluczowego ruchu (błąd, przeoczenie, wspaniały, genialny)';
+
+  let stepBtn = document.getElementById('btn-nav-step-next');
+  if (!stepBtn) {
+    stepBtn = document.createElement('button');
+    stepBtn.id = 'btn-nav-step-next';
+    stepBtn.type = 'button';
+    stepBtn.className = prevBtn.className;
+    stepBtn.title = 'Następny pojedynczy ruch (→)';
+    stepBtn.innerHTML = rightSvg;
+    prevBtn.insertAdjacentElement('afterend', stepBtn);
+    stepBtn.addEventListener('click', () => {
+      cancelKeyJumpAnim();
+      switchMode('review');
+      if (State.lineState) renderLineExplorerStep(State.lineState.step + 1, true);
+      else goToMove(State.currentIndex + 1, true);
+    });
+  } else {
+    stepBtn.className = prevBtn.className;
+    stepBtn.innerHTML = rightSvg;
+  }
+}
+
+function cancelKeyJumpAnim() {
+  if (State.keyJumpTimer) {
+    clearTimeout(State.keyJumpTimer);
+    State.keyJumpTimer = null;
+  }
+  State.keyJumpTarget = null;
+  const nextBtn = document.getElementById('btn-nav-next');
+  if (nextBtn) nextBtn.classList.remove('jumping-moves');
+}
+
+function cancelProposalTimer() {
+  if (State.proposalTimer) {
+    clearTimeout(State.proposalTimer);
+    State.proposalTimer = null;
+  }
+}
+
+function findNextKeyMoveIndex() {
+  const keyClasses = new Set(['brilliant', 'great', 'mistake', 'miss', 'blunder']);
+  for (let i = State.currentIndex; i < State.moves.length; i++) {
+    if (keyClasses.has(State.moves[i].cls)) {
+      return i + 1;
+    }
+  }
+  return Math.max(0, State.positions.length - 1);
+}
+
+function animateToNextKeyMove() {
+  if (State.keyJumpTarget !== null) {
+    const immediateTarget = State.keyJumpTarget;
+    cancelKeyJumpAnim();
+    goToMove(immediateTarget, true);
+    return;
+  }
+
+  const target = findNextKeyMoveIndex();
+  if (target <= State.currentIndex) return;
+  if (target === State.currentIndex + 1) {
+    goToMove(target, true);
+    return;
+  }
+
+  State.keyJumpTarget = target;
+  const nextBtn = document.getElementById('btn-nav-next');
+  if (nextBtn) nextBtn.classList.add('jumping-moves');
+
+  const stepForward = () => {
+    if (State.keyJumpTarget === null || State.mode !== 'review') {
+      cancelKeyJumpAnim();
+      return;
+    }
+    const nextPly = State.currentIndex + 1;
+    const isFinalStep = nextPly >= State.keyJumpTarget;
+    goToMove(nextPly, true, true);
+    if (isFinalStep) {
+      cancelKeyJumpAnim();
+      return;
+    }
+    State.keyJumpTimer = setTimeout(stepForward, 500);
+  };
+
+  stepForward();
+}
+
+function isPuzzlesSetCompleted() {
+  if (State.puzzlesFinished) return true;
+  if (typeof PuzzleTrainer !== 'undefined') {
+    if (typeof PuzzleTrainer.isCompleted === 'function' && PuzzleTrainer.isCompleted()) return true;
+    if (typeof PuzzleTrainer.isAllSolved === 'function' && PuzzleTrainer.isAllSolved()) return true;
+  }
+  return false;
+}
+
+function observePuzzleCompletion() {
+  const viewPz = document.getElementById('view-puzzles');
+  if (!viewPz || viewPz.dataset.completionObserved) return;
+  viewPz.dataset.completionObserved = '1';
+
+  const observer = new MutationObserver(() => {
+    if (viewPz.querySelector('.pz-finish-score')) {
+      State.puzzlesFinished = true;
+      updatePuzzleButtons();
+    }
+  });
+  observer.observe(viewPz, { childList: true, subtree: true });
+}
+
+function classifyErrorCategoryForDiagnosis(entry) {
+  const m = entry.motifsData || {};
+  const mover = entry.moveObj.color;
+  const opp = mover === 'w' ? 'b' : 'w';
+
+  if (m.missedMateIn || entry.allowedMate || entry.walkedIntoMate3 || m.motifs?.includes('back_rank')) {
+    return 'maty i obrona przed matem';
+  }
+  if (m.missedFreePiece || (m.hangingSelf && m.hangingSelf.length > 0)) {
+    return 'niebronione figury i podstawki';
+  }
+  const bestPv = entry.evalBefore?.lines?.[0]?.pv || [];
+  const oppPv = entry.evalAfter?.lines?.[0]?.pv || [];
+  const checkPvMotif = (fen, pv, side) => {
+    if (!pv || !pv.length) return null;
+    const g = new Chess(fen);
+    const mv = g.move({ from: pv[0].slice(0, 2), to: pv[0].slice(2, 4), promotion: pv[0][4] || 'q' });
+    if (!mv) return null;
+    const fAfter = g.fen();
+    if (g.in_checkmate()) return 'maty i obrona przed matem';
+    if (detectDoubleCheck(fAfter, mv) || findDiscoveredCheckInfo(fAfter, mv) || findDiscoveredAttackInfo(fen, fAfter, mv)) {
+      return 'ataki z odsłony';
+    }
+    if (detectForkDetails(fAfter, mv).isStrong) return 'widełki i podwójne ataki';
+    const ps = detectPinOrSkewer(fAfter, mv);
+    if (ps.pin || ps.skewer) return 'związania i ataki po liniach';
+    if (!g.in_check()) {
+      const tr = detectTrappedPieceAfterRefutation(fAfter, side === 'w' ? 'b' : 'w', null);
+      if (tr && tr.isAttacked) return 'pułapki na figury';
+    }
+    return null;
+  };
+
+  const missedCat = checkPvMotif(entry.fenBefore, bestPv, mover);
+  if (missedCat) return missedCat;
+  const allowedCat = checkPvMotif(entry.fenAfter, oppPv, opp);
+  if (allowedCat) return allowedCat;
+
+  if (m.motifs?.includes('bad_trade')) return 'niekorzystne wymiany';
+  if (getGamePhase(entry.ply, entry.fenBefore) === 'endgame') return 'technika końcówki';
+  if (getGamePhase(entry.ply, entry.fenBefore) === 'opening') return 'rozwój i bezpieczeństwo w debiucie';
+  return 'kalkulacja taktyczna';
+}
+
+function buildErrorDiagnosisHtml() {
+  const targetColor = State.playerColor || (State.flipped ? 'b' : 'w');
+  const errorMoves = State.moves.filter(
+    e => e.moveObj.color === targetColor && ['blunder', 'miss', 'mistake'].includes(e.cls)
+  );
+
+  const counts = {};
+  for (const e of errorMoves) {
+    const cat = classifyErrorCategoryForDiagnosis(e);
+    const weight = e.cls === 'blunder' ? 2 : 1;
+    if (!counts[cat]) counts[cat] = { count: 0, weight: 0 };
+    counts[cat].count += 1;
+    counts[cat].weight += weight;
+  }
+
+  const sorted = Object.entries(counts)
+    .sort((a, b) => (b[1].weight - a[1].weight) || (b[1].count - a[1].count));
+
+  const totalPz = PuzzleTrainer.getCount();
+  const gamePzCount = Math.max(0, totalPz - 4);
+  const trainCount = Math.min(4, totalPz);
+  const trainLabel = `${trainCount} ${pluralPL(trainCount, 'zadanie treningowe', 'zadania treningowe', 'zadań treningowych')}`;
+  const gameLabel = `${gamePzCount} ${pluralPL(gamePzCount, 'sytuacja', 'sytuacje', 'sytuacji')} z Twojej partii`;
+  const planDesc = gamePzCount > 0 ? `${trainLabel} + ${gameLabel}` : `${totalPz} ${pluralPL(totalPz, 'zadanie treningowe', 'zadania treningowe', 'zadań treningowych')}`;
+
+  if (!sorted.length) {
+    return `
+      <div class="pz-diag-title">Diagnoza partii przed treningiem</div>
+      <div class="pz-diag-text">Zagrałeś bardzo czysto — zero poważnych wpadek! Proponowany zestaw: <strong>${planDesc}</strong>.</div>
+      <div class="pz-diag-chips"><span class="pz-diag-chip clean">Czysta gra — 0 poważnych wpadek</span></div>
+    `;
+  }
+
+  const top = sorted.slice(0, 3);
+  const topNames = top.slice(0, 2).map(([name]) => `<strong>${name}</strong>`).join(' oraz ');
+  const chipsHtml = top.map(([name, info]) => `<span class="pz-diag-chip">${name} (${info.count})</span>`).join('');
+
+  return `
+    <div class="pz-diag-title">Z czym było najwięcej problemów</div>
+    <div class="pz-diag-text">Najwięcej błędów w tej partii dotyczyło motywu: ${topNames}. Proponowany zestaw: <strong>${planDesc}</strong>.</div>
+    <div class="pz-diag-chips">${chipsHtml}</div>
+  `;
+}
+
+function ensurePuzzleButtons() {
+  let sumBtn = document.getElementById('btn-start-puzzles');
+  if (!sumBtn) {
+    const startReviewBtn = document.getElementById('btn-start-review');
+    if (startReviewBtn && startReviewBtn.parentElement) {
+      const diagSum = document.createElement('div');
+      diagSum.id = 'pz-diagnosis-summary';
+      diagSum.className = 'pz-diagnosis-box hidden';
+
+      sumBtn = document.createElement('button');
+      sumBtn.id = 'btn-start-puzzles';
+      sumBtn.type = 'button';
+      sumBtn.className = 'hidden';
+
+      startReviewBtn.insertAdjacentElement('afterend', diagSum);
+      diagSum.insertAdjacentElement('afterend', sumBtn);
+
+      sumBtn.addEventListener('click', () => {
+        if (State.analysisComplete && State.reviewCompleted && !isPuzzlesSetCompleted()) {
+          PuzzleTrainer.start(0);
+        }
+      });
+    }
+  }
+
+  let revBtn = document.getElementById('btn-review-puzzles');
+  if (!revBtn && els.btnShowBest && els.btnShowBest.parentElement) {
+    const diagRev = document.createElement('div');
+    diagRev.id = 'pz-diagnosis-review';
+    diagRev.className = 'pz-diagnosis-box hidden';
+
+    revBtn = document.createElement('button');
+    revBtn.id = 'btn-review-puzzles';
+    revBtn.type = 'button';
+    revBtn.className = 'hidden';
+
+    els.btnShowBest.parentElement.insertAdjacentElement('afterend', diagRev);
+    diagRev.insertAdjacentElement('afterend', revBtn);
+
+    revBtn.addEventListener('click', () => {
+      if (State.analysisComplete && State.reviewCompleted && !isPuzzlesSetCompleted()) {
+        PuzzleTrainer.start(0);
+      }
+    });
+  }
+}
+
+function updatePuzzleButtons(delayReviewReveal = false) {
+  ensurePuzzleButtons();
+  cancelProposalTimer();
+
+  const sumBtn = document.getElementById('btn-start-puzzles');
+  const revBtn = document.getElementById('btn-review-puzzles');
+  const diagSum = document.getElementById('pz-diagnosis-summary');
+  const diagRev = document.getElementById('pz-diagnosis-review');
+  const completed = isPuzzlesSetCompleted();
+  const unlocked = State.analysisComplete && State.reviewCompleted && !State.analyzing && !completed && PuzzleTrainer.getCount() > 0;
+  const diagHtml = unlocked ? buildErrorDiagnosisHtml() : '';
+
+  if (sumBtn && diagSum) {
+    if (unlocked) {
+      diagSum.innerHTML = diagHtml;
+      diagSum.classList.remove('hidden');
+      sumBtn.innerHTML = `${BTN_ICONS.puzzle}<span>Rozwiąż zadania</span>`;
+      sumBtn.classList.remove('hidden');
+    } else {
+      diagSum.classList.add('hidden');
+      sumBtn.classList.add('hidden');
+    }
+  }
+
+  if (revBtn && diagRev) {
+    diagRev.classList.add('hidden');
+    revBtn.classList.add('hidden');
+    const atFinalMove = unlocked && State.mode === 'review' && !State.exploring && State.moves.length > 0 && State.currentIndex === State.moves.length;
+    if (atFinalMove) {
+      const revealNow = () => {
+        if (isPuzzlesSetCompleted() || State.mode !== 'review' || State.exploring || State.currentIndex !== State.moves.length) return;
+        diagRev.innerHTML = buildErrorDiagnosisHtml();
+        diagRev.classList.remove('hidden');
+        revBtn.innerHTML = `${BTN_ICONS.puzzle}<span>Rozwiąż zadania</span>`;
+        revBtn.classList.remove('hidden');
+      };
+      if (delayReviewReveal) {
+        State.proposalTimer = setTimeout(revealNow, 1000);
+      } else {
+        revealNow();
+      }
+    }
+  }
+}
+
+function ensureEvalTooltip() {
+  if (!els.evalBar || els.evalBar.querySelector('.eval-hover-tip')) return;
+  const tip = document.createElement('div');
+  tip.className = 'eval-hover-tip';
+  tip.textContent = 'Równa pozycja (0.0)';
+  els.evalBar.appendChild(tip);
+}
+
+function ensureMaterialContainers() {
+  ['top', 'bot'].forEach((prefix) => {
+    if (document.getElementById(prefix + '-material')) return;
+    const nameEl = document.getElementById(prefix + '-name');
+    if (!nameEl || !nameEl.parentElement) return;
+    const parent = nameEl.parentElement;
+    const ratingEl = document.getElementById(prefix + '-rating');
+    const flagEl = document.getElementById(prefix + '-flag');
+    const col = document.createElement('div');
+    col.className = 'player-identity-col';
+    const line = document.createElement('div');
+    line.className = 'player-name-line';
+    const mat = document.createElement('div');
+    mat.id = prefix + '-material';
+    mat.className = 'player-material-strip';
+    parent.insertBefore(col, nameEl);
+    line.appendChild(nameEl);
+    if (ratingEl && ratingEl.parentElement === parent) line.appendChild(ratingEl);
+    if (flagEl && flagEl.parentElement === parent) line.appendChild(flagEl);
+    col.appendChild(line);
+    col.appendChild(mat);
+  });
+}
+
+function setCoachMood(mood) {
+  const svg = getCoachPiotrekSVG(mood);
+  document.getElementById('home-coach-slot').innerHTML = getCoachPiotrekSVG('happy');
+  document.getElementById('summary-coach-slot').innerHTML = svg;
+  document.getElementById('review-coach-slot').innerHTML = svg;
+  document.getElementById('analysis-coach-slot').innerHTML = getCoachPiotrekSVG('thinking');
+}
+
+function getCurrentFen() {
+  if (PuzzleTrainer.isActive()) return PuzzleTrainer.getCurrentFen() || new Chess().fen();
+  if (State.exploring && State.exploreChess) return State.exploreChess.fen();
+  return State.positions[State.currentIndex] || new Chess().fen();
+}
+
+function getActiveEntry() {
+  if (PuzzleTrainer.isActive() || State.exploring || State.currentIndex === 0) return null;
+  return State.moves[State.currentIndex - 1] || null;
+}
+
+function squareToCoords(sq) {
+  const file = sq.charCodeAt(0) - 97;
+  const rank = 8 - parseInt(sq[1], 10);
+  return { col: State.flipped ? 7 - file : file, row: State.flipped ? 7 - rank : rank };
+}
+
+function drawSquareHighlight(sq, color = 'rgba(129, 182, 76, 0.36)') {
+  const p = squareToCoords(sq);
+  const stroke = color.replace(/[\d.]+\)$/, '0.92)');
+  return `<rect x="${p.col * 100 + 3}" y="${p.row * 100 + 3}" width="94" height="94" rx="10" fill="${color}" stroke="${stroke}" stroke-width="4.5"/>`;
+}
+
+function drawUserCircle(sq, color = 'rgba(98, 178, 66, 0.88)') {
+  const p = squareToCoords(sq);
+  const softFill = color.replace(/[\d.]+\)$/, '0.18)');
+  return `<rect x="${p.col * 100}" y="${p.row * 100}" width="100" height="100" fill="${softFill}"/>
+          <circle cx="${p.col * 100 + 50}" cy="${p.row * 100 + 50}" r="43" fill="none" stroke="${color}" stroke-width="8"/>`;
+}
+
+function drawArrow(fromSq, toSq, color = 'rgba(129, 182, 76, 0.9)', width = 19) {
+  const a = squareToCoords(fromSq), b = squareToCoords(toSq);
+  const x1 = a.col * 100 + 50, y1 = a.row * 100 + 50;
+  const x2 = b.col * 100 + 50, y2 = b.row * 100 + 50;
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 1) return '';
+  const ux = dx / len, uy = dy / len, headLen = 35, headW = 25;
+  const sx = x1 + ux * 16, sy = y1 + uy * 16, ex = x2 - ux * headLen, ey = y2 - uy * headLen;
+  const px = -uy, py = ux;
+  return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>
+          <polygon points="${x2},${y2} ${ex + px * headW},${ey + py * headW} ${ex - px * headW},${ey - py * headW}" fill="${color}"/>`;
+}
+
+function pickRmbColor(ev) {
+  if (ev.shiftKey && ev.altKey) return 'rgba(232, 178, 22, 0.88)';
+  if (ev.shiftKey) return 'rgba(229, 64, 53, 0.88)';
+  if (ev.altKey) return 'rgba(54, 146, 231, 0.88)';
+  return 'rgba(98, 178, 66, 0.88)';
+}
+
+function clearUserDrawings() {
+  if (!State.userArrows.length && !State.userCircles.length && !State.rmbStart) return;
+  State.userArrows = [];
+  State.userCircles = [];
+  State.rmbStart = null;
+  State.rmbCurrent = null;
+  renderArrowsOnly();
+}
+
+function renderArrowsOnly() {
+  let svg = '';
+  const entry = getActiveEntry();
+
+  if (State.hoverFx) {
+    (State.hoverFx.highlights || []).forEach(h => { if (h && h.sq) svg += drawSquareHighlight(h.sq, h.color || 'rgba(129, 182, 76, 0.36)'); });
+    (State.hoverFx.arrows || []).forEach(a => { if (a && a.from && a.to) svg += drawArrow(a.from, a.to, a.color || 'rgba(255, 164, 89, 0.95)', a.width || 20); });
+  } else if (State.lineFx) {
+    (State.lineFx.highlights || []).forEach(h => { if (h && h.sq) svg += drawSquareHighlight(h.sq, h.color || 'rgba(129, 182, 76, 0.36)'); });
+    (State.lineFx.arrows || []).forEach(a => { if (a && a.from && a.to) svg += drawArrow(a.from, a.to, a.color || 'rgba(92, 139, 176, 0.9)', a.width || 18); });
+  } else if (!PuzzleTrainer.isActive()) {
+    if (entry && entry.explanation && entry.explanation.discArrows) {
+      entry.explanation.discArrows.forEach(a => { svg += drawArrow(a.from, a.to, a.color, 18); });
+    }
+    if (State.showBestArrow) {
+      let u = null;
+      if (State.exploring && State.exploreEval && State.exploreEval.lines[0]) u = State.exploreEval.lines[0].uci;
+      else if (entry && entry.evalBefore.lines[0]) u = entry.evalBefore.lines[0].uci;
+      else if (State.currentIndex === 0 && State.moves[0] && State.moves[0].evalBefore.lines[0]) u = State.moves[0].evalBefore.lines[0].uci;
+      if (u) svg += drawArrow(u.slice(0,2), u.slice(2,4), 'rgba(129, 182, 76, 0.92)', 19);
+    }
+  }
+
+  State.userCircles.forEach(c => { svg += drawUserCircle(c.sq, c.color); });
+  State.userArrows.forEach(a => { svg += drawArrow(a.from, a.to, a.color, 18); });
+  if (State.rmbStart && State.rmbCurrent) {
+    if (State.rmbStart === State.rmbCurrent) svg += drawUserCircle(State.rmbStart, State.rmbColor.replace(/[\d.]+\)$/, '0.62)'));
+    else svg += drawArrow(State.rmbStart, State.rmbCurrent, State.rmbColor.replace(/[\d.]+\)$/, '0.68)'), 18);
+  }
+  els.arrows.innerHTML = svg;
+}
+
+function triggerBigMoveSplash(sq, cls) {
+  if (!sq || (cls !== 'brilliant' && cls !== 'great')) return;
+  els.board.querySelectorAll('.big-move-splash').forEach(n => n.remove());
+  const sqEl = els.board.querySelector(`.square[data-sq="${sq}"]`);
+  if (!sqEl) return;
+  const meta = CLASS_META[cls];
+  const splash = document.createElement('div');
+  splash.className = 'big-move-splash';
+  splash.innerHTML = `<div class="big-move-splash-inner" style="background:${meta.bg || meta.color};color:${meta.color};">${getBadgeInnerSVG(cls)}</div>`;
+  sqEl.appendChild(splash);
+  setTimeout(() => splash.remove(), 1080);
+}
+
+function renderEvalBar(cp, mate) {
+  ensureEvalTooltip();
+  const isMate = mate !== null && mate !== undefined;
+  const wp = isMate ? (mate > 0 ? 100 : 0) : Math.max(4, Math.min(96, winProbFromCp(cp, null, 1400)));
+  els.evalFill.style.height = wp + '%';
+  els.evalBar.classList.toggle('flipped', State.flipped);
+
+  const txt = formatEval(cp, mate).replace('+', '');
+  const whiteAdv = isMate ? mate > 0 : cp >= 0;
+  if (!State.flipped) {
+    els.evalTop.textContent = whiteAdv ? '' : txt;
+    els.evalBot.textContent = whiteAdv ? txt : '';
+    els.evalTop.style.color = '#f0eee9';
+    els.evalBot.style.color = '#2b2926';
+  } else {
+    els.evalTop.textContent = whiteAdv ? txt : '';
+    els.evalBot.textContent = whiteAdv ? '' : txt;
+    els.evalTop.style.color = '#2b2926';
+    els.evalBot.style.color = '#f0eee9';
+  }
+
+  const tip = els.evalBar.querySelector('.eval-hover-tip');
+  if (tip) tip.textContent = formatEvalTooltipText(cp, mate);
+}
+
+function renderMaterialStrip(containerEl, capturedMap, capturedPieceColor, adv) {
+  if (!containerEl) return;
+  let html = '';
+  ['q', 'r', 'b', 'n', 'p'].forEach((t) => {
+    const count = capturedMap[t] || 0;
+    if (!count) return;
+    const urls = getPieceUrls(capturedPieceColor, t);
+    html += `<span class="mat-group">`;
+    for (let i = 0; i < count; i++) {
+      html += `<img class="mat-piece-ico" src="${urls.neo}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${urls.cburnett}';}" alt="${t}" draggable="false">`;
+    }
+    html += `</span>`;
+  });
+  if (adv > 0) html += `<span class="mat-adv-pill">+${adv}</span>`;
+  containerEl.innerHTML = html;
+}
+
+function renderPlayerBars() {
+  ensureMaterialContainers();
+  const m = State.gameMeta;
+  const clk = State.clocksAtPly[State.currentIndex] || { w: m.initialClockSec, b: m.initialClockSec };
+  const top = State.flipped
+    ? { color: 'w', oppColor: 'b', name: m.white, elo: m.whiteElo, av: m.whiteAvatar, flag: m.whiteFlag, init: (m.white || 'B')[0].toUpperCase(), sec: clk.w }
+    : { color: 'b', oppColor: 'w', name: m.black, elo: m.blackElo, av: m.blackAvatar, flag: m.blackFlag, init: (m.black || 'C')[0].toUpperCase(), sec: clk.b };
+  const bot = State.flipped
+    ? { color: 'b', oppColor: 'w', name: m.black, elo: m.blackElo, av: m.blackAvatar, flag: m.blackFlag, init: (m.black || 'C')[0].toUpperCase(), sec: clk.b }
+    : { color: 'w', oppColor: 'b', name: m.white, elo: m.whiteElo, av: m.whiteAvatar, flag: m.whiteFlag, init: (m.white || 'B')[0].toUpperCase(), sec: clk.w };
+
+  document.getElementById('top-name').textContent = top.name;
+  document.getElementById('top-rating').textContent = top.elo ? `(${top.elo})` : '';
+  document.getElementById('top-flag').textContent = top.flag || '';
+  document.getElementById('top-avatar').innerHTML = top.av ? `<img src="${top.av}" alt="">` : top.init;
+  document.getElementById('bot-name').textContent = bot.name;
+  document.getElementById('bot-rating').textContent = bot.elo ? `(${bot.elo})` : '';
+  document.getElementById('bot-flag').textContent = bot.flag || '';
+  document.getElementById('bot-avatar').innerHTML = bot.av ? `<img src="${bot.av}" alt="">` : bot.init;
+
+  const matInfo = computeCapturedAndMaterial(getCurrentFen());
+  renderMaterialStrip(document.getElementById('top-material'), matInfo[top.color].captured, top.oppColor, matInfo[top.color].adv);
+  renderMaterialStrip(document.getElementById('bot-material'), matInfo[bot.color].captured, bot.oppColor, matInfo[bot.color].adv);
+
+  const topClockEl = document.getElementById('top-clock');
+  const botClockEl = document.getElementById('bot-clock');
+  topClockEl.textContent = formatClockDisplay(top.sec);
+  botClockEl.textContent = formatClockDisplay(bot.sec);
+
+  const whiteTurn = new Chess(getCurrentFen()).turn() === 'w';
+  const botActive = whiteTurn === (!State.flipped);
+  botClockEl.classList.toggle('active', botActive);
+  topClockEl.classList.toggle('active', !botActive);
+  botClockEl.classList.toggle('low-time', bot.sec !== null && bot.sec < 20);
+  topClockEl.classList.toggle('low-time', top.sec !== null && top.sec < 20);
+}
+
+function clearEndgameFx() {
+  els.wrapper.querySelectorAll('.endgame-banner, .big-move-splash').forEach(n => n.remove());
+}
+
+function getEndgameBannerText(g, meta, winnerColor, isMate) {
+  const term = String(meta.termination || '').toLowerCase();
+  const wRes = String(meta.whiteResult || '').toLowerCase();
+  const bRes = String(meta.blackResult || '').toLowerCase();
+
+  if (winnerColor) {
+    const winName = winnerColor === 'w' ? 'Białe' : 'Czarne';
+    const loserRes = winnerColor === 'w' ? bRes : wRes;
+    if (isMate || loserRes === 'checkmated' || term.includes('checkmate') || term.includes('mat')) {
+      return `Wygrywają ${winName} — przez szach-mat`;
+    }
+    if (loserRes === 'resigned' || term.includes('resign')) {
+      return `Wygrywają ${winName} — przeciwnik się poddał`;
+    }
+    if (loserRes === 'timeout' || term.includes('time') || term.includes('forfeit')) {
+      return `Wygrywają ${winName} — wygrana na czas`;
+    }
+    if (loserRes === 'abandoned' || term.includes('abandon')) {
+      return `Wygrywają ${winName} — przeciwnik opuścił partię`;
+    }
+    return `Wygrywają ${winName}`;
+  }
+
+  if (g.in_stalemate() || wRes === 'stalemate' || bRes === 'stalemate' || term.includes('stalemate')) {
+    return 'Remis ½–½ — pat';
+  }
+  if (wRes === 'timevsinsufficient' || bRes === 'timevsinsufficient' || term.includes('insufficient material vs') || term.includes('timeout vs insufficient')) {
+    return 'Remis ½–½ — czas vs brak materiału';
+  }
+  if (g.in_threefold_repetition() || wRes === 'repetition' || bRes === 'repetition' || term.includes('repetition')) {
+    return 'Remis ½–½ — powtórzenie pozycji';
+  }
+  if (g.insufficient_material() || wRes === 'insufficient' || bRes === 'insufficient' || term.includes('insufficient')) {
+    return 'Remis ½–½ — niewystarczający materiał';
+  }
+  if (wRes === '50move' || bRes === '50move' || term.includes('50-move') || term.includes('50 move') || term.includes('fifty')) {
+    return 'Remis ½–½ — zasada 50 ruchów';
+  }
+  if (wRes === 'agreed' || bRes === 'agreed' || term.includes('agree')) {
+    return 'Remis ½–½ — obustronna zgoda';
+  }
+  return 'Remis ½–½';
+}
+
+function renderBoard(triggerSplash = false) {
+  clearEndgameFx();
+  const fen = getCurrentFen();
+  const g = new Chess(fen);
+  const inPuzzle = PuzzleTrainer.isActive();
+  const entry = getActiveEntry();
+  const pzMove = inPuzzle ? PuzzleTrainer.getLastMove() : null;
+  const lineMove = State.lineState && State.lineState.step > 0 ? State.lineState.moves[State.lineState.step - 1] : null;
+  const lastFrom = pzMove ? pzMove.from : (lineMove ? lineMove.from : (entry ? entry.moveObj.from : null));
+  const lastTo = pzMove ? pzMove.to : (lineMove ? lineMove.to : (entry ? entry.moveObj.to : null));
+  const legalTargets = State.selectedSquare ? g.moves({ square: State.selectedSquare, verbose: true }).map(m => m.to) : [];
+
+  const isFinalPly = !inPuzzle && !State.exploring && State.moves.length > 0 && State.currentIndex === State.moves.length;
+  const isMate = g.in_checkmate();
+  const isDraw = g.in_draw() || g.in_stalemate() || State.gameMeta.result === '1/2-1/2';
+  const winnerColor = isFinalPly
+    ? (isMate
+      ? (g.turn() === 'w' ? 'b' : 'w')
+      : (State.gameMeta.result === '1-0' || State.gameMeta.whiteResult === 'win'
+        ? 'w'
+        : (State.gameMeta.result === '0-1' || State.gameMeta.blackResult === 'win' ? 'b' : null)))
+    : null;
+  const loserColor = winnerColor ? (winnerColor === 'w' ? 'b' : 'w') : null;
+
+  let kingSquares = { w: null, b: null };
+  const b = g.board();
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (b[r][c] && b[r][c].type === 'k') kingSquares[b[r][c].color] = rcToSq(r, c);
+  }
+  const kingCheckSq = g.in_check() ? kingSquares[g.turn()] : null;
+  const specialCls = (!inPuzzle && !State.exploring && entry && (entry.cls === 'brilliant' || entry.cls === 'great')) ? entry.cls : null;
+
+  els.board.innerHTML = '';
+  const files = ['a','b','c','d','e','f','g','h'];
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const boardR = State.flipped ? 7 - r : r;
+      const boardC = State.flipped ? 7 - c : c;
+      const sqName = files[boardC] + (8 - boardR);
+      const sqEl = document.createElement('div');
+      sqEl.className = 'square ' + ((boardR + boardC) % 2 === 0 ? 'light' : 'dark');
+      sqEl.dataset.sq = sqName;
+
+      if (sqName === lastTo && specialCls) sqEl.classList.add(specialCls === 'brilliant' ? 'hl-brilliant' : 'hl-great');
+      else if (sqName === lastFrom && specialCls) sqEl.classList.add(specialCls === 'brilliant' ? 'hl-brilliant-from' : 'hl-great-from');
+      else if (sqName === lastFrom || sqName === lastTo) sqEl.classList.add('hl-last');
+      if (sqName === State.selectedSquare) sqEl.classList.add('hl-selected');
+      if (sqName === kingCheckSq) sqEl.classList.add('hl-check');
+
+      if (c === 0) { const rk = document.createElement('span'); rk.className = 'coord-rank'; rk.textContent = 8 - boardR; sqEl.appendChild(rk); }
+      if (r === 7) { const fl = document.createElement('span'); fl.className = 'coord-file'; fl.textContent = files[boardC]; sqEl.appendChild(fl); }
+
+      const piece = g.get(sqName);
+      if (legalTargets.includes(sqName)) {
+        const hint = document.createElement('div');
+        hint.className = piece ? 'legal-ring' : 'legal-dot';
+        sqEl.appendChild(hint);
+      }
+      if (piece) {
+        const pEl = document.createElement('div');
+        pEl.className = 'piece';
+        pEl.appendChild(createPieceImg(piece.color, piece.type));
+        pEl.addEventListener('pointerdown', (ev) => onPiecePointerDown(ev, sqName, piece));
+        sqEl.appendChild(pEl);
+      }
+      sqEl.addEventListener('click', () => onSquareClick(sqName));
+      els.board.appendChild(sqEl);
+    }
+  }
+
+  renderArrowsOnly();
+
+  els.badges.innerHTML = '';
+  if (entry && !State.exploring && !inPuzzle) {
+    const pos = squareToCoords(entry.moveObj.to);
+    const meta = CLASS_META[entry.cls] || CLASS_META.good;
+    const badge = document.createElement('div');
+    badge.className = 'move-badge-on-board';
+    badge.style.background = meta.bg || meta.color;
+    badge.style.left = ((pos.col + 0.62) * 12.5) + '%';
+    badge.style.top = ((pos.row + 0.1) * 12.5) + '%';
+    badge.innerHTML = getBadgeInnerSVG(entry.cls);
+    els.badges.appendChild(badge);
+    if (triggerSplash && (entry.cls === 'brilliant' || entry.cls === 'great')) triggerBigMoveSplash(entry.moveObj.to, entry.cls);
+  }
+
+  if (isFinalPly && (winnerColor || isDraw)) {
+    const placeEndBadge = (sq, cls, htmlContent) => {
+      if (!sq) return;
+      const pos = squareToCoords(sq);
+      const eb = document.createElement('div');
+      eb.className = 'end-badge ' + cls;
+      eb.style.left = ((pos.col + 0.6) * 12.5) + '%';
+      eb.style.top = ((pos.row + 0.08) * 12.5) + '%';
+      eb.innerHTML = htmlContent;
+      els.badges.appendChild(eb);
+    };
+    const banner = document.createElement('div');
+    banner.className = 'endgame-banner';
+    if (winnerColor) {
+      placeEndBadge(kingSquares[winnerColor], 'win', CROWN_SVG);
+      placeEndBadge(kingSquares[loserColor], 'lose flag-lose', FLAG_SVG);
+    } else {
+      placeEndBadge(kingSquares.w, 'draw', '½');
+      placeEndBadge(kingSquares.b, 'draw', '½');
+    }
+    banner.textContent = getEndgameBannerText(g, State.gameMeta, winnerColor, isMate);
+    els.wrapper.appendChild(banner);
+  }
+
+  renderPlayerBars();
+}
+
+function tryUserMove(fromSq, toSq) {
+  cancelKeyJumpAnim();
+  clearUserDrawings();
+
+  if (PuzzleTrainer.isActive()) {
+    return PuzzleTrainer.handleUserMove(fromSq, toSq);
+  }
+
+  if (State.lineState) {
+    const ls = State.lineState;
+    if (ls.step < ls.moves.length) {
+      const expected = ls.moves[ls.step];
+      if (expected && expected.from === fromSq && expected.to === toSq) {
+        State.selectedSquare = null;
+        renderLineExplorerStep(ls.step + 1, true);
+        return true;
+      }
+    }
+    exitLineExplorer();
+  }
+
+  const g = new Chess(getCurrentFen());
+  const move = g.move({ from: fromSq, to: toSq, promotion: 'q' });
+  if (!move) return false;
+  State.selectedSquare = null;
+
+  if (!State.exploring && State.moves.length > 0 && State.currentIndex < State.moves.length) {
+    const nextExpected = State.moves[State.currentIndex];
+    if (nextExpected && nextExpected.moveObj.from === fromSq && nextExpected.moveObj.to === toSq) {
+      goToMove(State.currentIndex + 1, true);
+      return true;
+    }
+  }
+
+  State.exploring = true;
+  State.exploreChess = g;
+  State.lineFx = null;
+  updatePuzzleButtons(false);
+  if (State.moves.length > 0) els.btnReturnGame.classList.remove('hidden');
+  if (State.mode !== 'review') switchMode('review');
+
+  SoundFX.play(g.in_check() ? 'check' : (move.captured ? 'capture' : 'move'));
+  renderBoard(false);
+  document.getElementById('review-move-title').textContent = `Własny wariant: ${move.san}`;
+  document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG('great', 26);
+  document.getElementById('review-coach-text').textContent = 'Przeliczam Twój wariant Stockfishem...';
+  setCoachMood('thinking');
+
+  EngineHub.analyze(g.fen(), 'fast').then((ev) => {
+    if (!State.exploring || State.lineState || PuzzleTrainer.isActive()) return;
+    State.exploreEval = ev;
+    renderEvalBar(ev.cp, ev.mate);
+    renderEngineLines(g.fen(), ev);
+    const bestU = ev.lines[0] ? ev.lines[0].uci : null;
+    const bestNat = bestU ? describeMoveNatural(g.fen(), bestU, 'inf') : 'kontynuować rozwój';
+    const purp = describeReplyPurpose(g.fen(), ev, move.color);
+    document.getElementById('review-eval-pill').textContent = formatEval(ev.cp, ev.mate);
+    document.getElementById('review-coach-text').textContent = `Ocena wariantu: ${formatEval(ev.cp, ev.mate)}. Najlepsza odpowiedź to ${bestNat}${purp.tail}.`;
+    setCoachMood('neutral');
+    renderArrowsOnly();
+  });
+  return true;
+}
+
+function onSquareClick(sqName) {
+  if (Date.now() < State.suppressNextClickUntil) return;
+  clearUserDrawings();
+  if (PuzzleTrainer.isActive() && !PuzzleTrainer.canMove()) return;
+  const g = new Chess(getCurrentFen());
+  if (State.selectedSquare) {
+    if (State.selectedSquare === sqName) { State.selectedSquare = null; renderBoard(false); return; }
+    if (tryUserMove(State.selectedSquare, sqName)) return;
+  }
+  const p = g.get(sqName);
+  State.selectedSquare = (p && p.color === g.turn()) ? sqName : null;
+  renderBoard(false);
+}
+
+function onPiecePointerDown(ev, sqName, piece) {
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  clearUserDrawings();
+  if (PuzzleTrainer.isActive() && !PuzzleTrainer.canMove()) return;
+  const g = new Chess(getCurrentFen());
+  if (piece.color !== g.turn()) return;
+
+  if (ev.pointerType === 'mouse') ev.preventDefault();
+
+  const originPieceEl = ev.currentTarget;
+  const startX = ev.clientX;
+  const startY = ev.clientY;
+  const isTouch = ev.pointerType === 'touch';
+  const dragThreshold = isTouch ? 7 : 4;
+  const yOffset = isTouch ? -26 : 0;
+  let didDrag = false;
+  const ghost = els.dragGhost;
+  State.dragSource = sqName;
+
+  const showGhostAt = (x, y) => {
+    ghost.style.left = x + 'px';
+    ghost.style.top = (y + yOffset) + 'px';
+  };
+
+  const onMove = (e) => {
+    if (!didDrag) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) < dragThreshold) return;
+      didDrag = true;
+      State.selectedSquare = sqName;
+      if (originPieceEl) originPieceEl.classList.add('dragging-origin');
+      ghost.innerHTML = '';
+      ghost.appendChild(createPieceImg(piece.color, piece.type));
+      ghost.style.display = 'block';
+    }
+    showGhostAt(e.clientX, e.clientY);
+  };
+
+  const cleanup = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    ghost.style.display = 'none';
+    if (originPieceEl) originPieceEl.classList.remove('dragging-origin');
+  };
+
+  const onCancel = () => {
+    cleanup();
+    State.dragSource = null;
+    if (didDrag) renderBoard(false);
+  };
+
+  const onUp = (e) => {
+    cleanup();
+    const fromSq = State.dragSource;
+    State.dragSource = null;
+    if (!didDrag) return;
+    State.suppressNextClickUntil = Date.now() + 260;
+    const sqEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.square');
+    const toSq = sqEl ? sqEl.dataset.sq : null;
+    if (!toSq || toSq === fromSq || !tryUserMove(fromSq, toSq)) renderBoard(false);
+  };
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+}
+
+function renderEngineLines(fen, evalObj) {
+  const lines = evalObj ? evalObj.lines : [];
+  els.engineBadge.textContent = `${(evalObj && evalObj.engineName) || EngineHub.getLabel()}${evalObj && evalObj.depth ? ` • głębokość ${evalObj.depth}` : ''}`;
+  if (!lines || !lines.length) {
+    els.engineLines.innerHTML = `<div class="engine-line-row"><span class="pv-eval">–</span><span class="pv-moves">Koniec partii</span></div>`;
+    return;
+  }
+  els.engineLines.innerHTML = lines.map((ln) => {
+    const isBlackAdv = (ln.mate !== null && ln.mate < 0) || (ln.mate === null && ln.cp < 0);
+    return `<div class="engine-line-row"><span class="pv-eval ${isBlackAdv ? 'black' : ''}">${formatEval(ln.cp, ln.mate)}</span><span class="pv-moves">${pvToSanList(fen, ln.pv, 10).join(' ') || ln.uci}</span></div>`;
+  }).join('');
+}
+
+function renderMoveList() {
+  els.moveList.innerHTML = '';
+  for (let i = 0; i < State.moves.length; i += 2) {
+    const pair = document.createElement('div');
+    pair.className = 'move-pair';
+    pair.innerHTML = `<div class="move-num">${Math.floor(i / 2) + 1}.</div>`;
+    for (let side = 0; side < 2; side++) {
+      const idx = i + side;
+      const cell = document.createElement('div');
+      cell.className = 'move-cell';
+      if (idx < State.moves.length) {
+        const mv = State.moves[idx];
+        cell.dataset.ply = idx + 1;
+        if (State.currentIndex === idx + 1 && !State.exploring) cell.classList.add('active');
+        cell.innerHTML = `${renderBadgeSVG(mv.cls, 18)}<span>${mv.san}</span>`;
+        cell.addEventListener('click', () => goToMove(idx + 1, true));
+      }
+      pair.appendChild(cell);
+    }
+    els.moveList.appendChild(pair);
+  }
+}
+
+function updateActiveMoveHighlight() {
+  els.moveList.querySelectorAll('.move-cell').forEach((c) => {
+    const active = !State.exploring && Number(c.dataset.ply) === State.currentIndex;
+    c.classList.toggle('active', active);
+    if (active) c.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function renderEvalGraph() {
+  const canvas = document.getElementById('eval-graph');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#3b3936';
+  ctx.fillRect(0, 0, w, h);
+
+  const pts = [50];
+  State.moves.forEach(m => pts.push(winProbFromCp(m.evalAfter.cp, m.evalAfter.mate, 1400)));
+  const n = Math.max(1, pts.length - 1);
+
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let i = 0; i < pts.length; i++) ctx.lineTo((i / n) * w, h - (pts[i] / 100) * h);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = '#f2f2f0';
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(130,130,130,0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+  State.moves.forEach((m, idx) => {
+    if (['brilliant','great','mistake','miss','blunder'].includes(m.cls)) {
+      ctx.beginPath();
+      ctx.arc(((idx + 1) / n) * w, Math.max(5, Math.min(h - 5, h - (pts[idx + 1] / 100) * h)), 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = CLASS_META[m.cls].color;
+      ctx.fill();
+    }
+  });
+
+  if (State.currentIndex > 0 && State.currentIndex < pts.length) {
+    const cx = (State.currentIndex / n) * w;
+    ctx.strokeStyle = '#81b64c';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+  }
+}
+
+function computeSummaryStats() {
+  const counts = { w: {}, b: {} }, firstPlyByClass = { w: {}, b: {} };
+  Object.keys(CLASS_META).forEach(k => { counts.w[k] = 0; counts.b[k] = 0; firstPlyByClass.w[k] = null; firstPlyByClass.b[k] = null; });
+  const moveAcc = { w: [], b: [] };
+  const phaseAcc = { w: { opening: [], tactics: [], strategy: [], endgame: [] }, b: { opening: [], tactics: [], strategy: [], endgame: [] } };
+
+  State.moves.forEach((m) => {
+    const c = m.moveObj.color;
+    counts[c][m.cls]++;
+    if (firstPlyByClass[c][m.cls] === null) firstPlyByClass[c][m.cls] = m.ply;
+    const acc = (m.cls === 'book' || m.cls === 'forced')
+      ? 100
+      : Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * (m.epLoss * 100)) - 3.1669));
+    moveAcc[c].push(acc);
+    const mat = materialBalance(m.fenAfter);
+    if (m.ply <= 14) phaseAcc[c].opening.push(acc);
+    else if (mat.w + mat.b <= 24) phaseAcc[c].endgame.push(acc);
+    else phaseAcc[c].strategy.push(acc);
+    if (m.moveObj.captured || m.san.includes('+') || ['brilliant','great','miss','blunder'].includes(m.cls)) phaseAcc[c].tactics.push(acc);
+  });
+
+  const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  const wAcc = avg(moveAcc.w) ?? 0, bAcc = avg(moveAcc.b) ?? 0;
+
+  const estElo = (acc, baseRating, sideCounts) => {
+    const clampedAcc = Math.max(0, Math.min(100, acc));
+    const blunders = (sideCounts && sideCounts.blunder) || 0;
+    const mistakes = (sideCounts && sideCounts.mistake) || 0;
+    const misses = (sideCounts && sideCounts.miss) || 0;
+    let raw = 180 + Math.pow(clampedAcc / 100, 3.05) * 2220 - blunders * 45 - mistakes * 16 - misses * 12;
+    raw = Math.max(200, Math.min(2650, raw));
+    const base = parseInt(baseRating, 10);
+    if (!isNaN(base) && base > 100) {
+      const blended = raw * 0.5 + base * 0.5;
+      const bounded = Math.max(base - 350, Math.min(base + 250, blended));
+      return Math.max(200, Math.min(2800, Math.round(bounded / 50) * 50));
+    }
+    return Math.round(raw / 50) * 50;
+  };
+
+  return {
+    counts, firstPlyByClass, wAcc: wAcc.toFixed(1), bAcc: bAcc.toFixed(1),
+    wElo: estElo(wAcc, State.gameMeta.whiteElo, counts.w),
+    bElo: estElo(bAcc, State.gameMeta.blackElo, counts.b),
+    phases: {
+      w: { opening: avg(phaseAcc.w.opening), tactics: avg(phaseAcc.w.tactics), strategy: avg(phaseAcc.w.strategy), endgame: avg(phaseAcc.w.endgame) },
+      b: { opening: avg(phaseAcc.b.opening), tactics: avg(phaseAcc.b.tactics), strategy: avg(phaseAcc.b.strategy), endgame: avg(phaseAcc.b.endgame) }
+    }
+  };
+}
+
+function renderPhaseIcon(val) {
+  if (val === null || val === undefined) return `<span class="phase-dash">–</span>`;
+  const cls = val >= 90 ? 'best' : val >= 78 ? 'excellent' : val >= 64 ? 'good' : val >= 48 ? 'mistake' : 'blunder';
+  return `<span title="${val.toFixed(0)}%" style="display:inline-flex;justify-content:center;">${renderBadgeSVG(cls, 26)}</span>`;
+}
+
+function animateSummaryNumbers(st) {
+  const wAccEl = document.getElementById('sum-w-acc');
+  const bAccEl = document.getElementById('sum-b-acc');
+  const wEloEl = document.getElementById('sum-w-elo');
+  const bEloEl = document.getElementById('sum-b-elo');
+  const tWAcc = parseFloat(st.wAcc) || 0, tBAcc = parseFloat(st.bAcc) || 0;
+  const tWElo = parseInt(st.wElo, 10) || 0, tBElo = parseInt(st.bElo, 10) || 0;
+  const dur = 620, start = performance.now();
+
+  const tick = (now) => {
+    const p = Math.min(1, (now - start) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    wAccEl.textContent = (tWAcc * ease).toFixed(1);
+    bAccEl.textContent = (tBAcc * ease).toFixed(1);
+    wEloEl.textContent = Math.round((tWElo * ease) / 10) * 10;
+    bEloEl.textContent = Math.round((tBElo * ease) / 10) * 10;
+    if (p < 1) requestAnimationFrame(tick);
+    else { wAccEl.textContent = st.wAcc; bAccEl.textContent = st.bAcc; wEloEl.textContent = st.wElo; bEloEl.textContent = st.bElo; }
+  };
+  requestAnimationFrame(tick);
+}
+
+function triggerSummaryRevealAnimation() {
+  els.viewSummary.classList.remove('summary-animate-in');
+  void els.viewSummary.offsetWidth;
+  els.viewSummary.classList.add('summary-animate-in');
+  if (State.summaryStats) animateSummaryNumbers(State.summaryStats);
+}
+
+function renderSummary() {
+  const st = State.summaryStats;
+  if (!st) return;
+  const m = State.gameMeta;
+  document.getElementById('summary-opening-name').textContent = State.gameOpeningName || 'Niestandardowy debiut';
+  document.getElementById('sum-w-name').textContent = m.white;
+  document.getElementById('sum-b-name').textContent = m.black;
+  document.getElementById('sum-w-avatar').innerHTML = m.whiteAvatar ? `<img src="${m.whiteAvatar}" alt="">` : (m.white || 'B')[0].toUpperCase();
+  document.getElementById('sum-b-avatar').innerHTML = m.blackAvatar ? `<img src="${m.blackAvatar}" alt="">` : (m.black || 'C')[0].toUpperCase();
+  document.getElementById('sum-w-acc').textContent = st.wAcc;
+  document.getElementById('sum-b-acc').textContent = st.bAcc;
+  document.getElementById('sum-w-elo').textContent = st.wElo;
+  document.getElementById('sum-b-elo').textContent = st.bElo;
+
+  const order = ['brilliant','great','best','excellent','good','forced','book','inaccuracy','mistake','miss','blunder'];
+  const container = document.getElementById('sum-class-rows');
+  container.innerHTML = '';
+  const showBrilliantMain = (st.counts.w.brilliant + st.counts.b.brilliant) > 0;
+
+  order.forEach((key) => {
+    const meta = CLASS_META[key];
+    const isMain = key === 'brilliant' ? showBrilliantMain : meta.main;
+    const wC = st.counts.w[key] || 0, bC = st.counts.b[key] || 0;
+    const row = document.createElement('div');
+    row.className = 'class-row' + (isMain ? '' : ' extra-row collapsed');
+    row.innerHTML = `
+      <div class="class-row-name">${meta.label}</div>
+      <button class="class-count-btn ${wC > 0 ? 'clickable' : ''}" style="color:${meta.color};" ${wC > 0 ? `data-jump="${st.firstPlyByClass.w[key]}"` : 'disabled'}>${wC}</button>
+      <div class="class-row-icon">${renderBadgeSVG(key, 24)}</div>
+      <button class="class-count-btn ${bC > 0 ? 'clickable' : ''}" style="color:${meta.color};" ${bC > 0 ? `data-jump="${st.firstPlyByClass.b[key]}"` : 'disabled'}>${bC}</button>
+    `;
+    container.appendChild(row);
+  });
+
+  ['opening','tactics','strategy','endgame'].forEach((ph) => {
+    document.getElementById('phase-w-' + ph).innerHTML = renderPhaseIcon(st.phases.w[ph]);
+    document.getElementById('phase-b-' + ph).innerHTML = renderPhaseIcon(st.phases.b[ph]);
+  });
+
+  const totBrill = st.counts.w.brilliant + st.counts.b.brilliant;
+  const totBlund = st.counts.w.blunder + st.counts.b.blunder;
+  document.getElementById('summary-coach-text').textContent = totBrill > 0
+    ? `Wow! Znalazłem ${totBrill} genialne poświęcenie (!!)! Przejrzyj całą partię, a na końcu odblokuję zadania.`
+    : `Gotowe! Białe: ${st.wAcc}%, Czarne: ${st.bAcc}%. Przejdź cały przegląd partii, aby odblokować zadania treningowe.`;
+  setCoachMood(totBrill > 0 ? 'brilliant' : totBlund >= 3 ? 'thinking' : 'happy');
+  updatePuzzleButtons(false);
+  renderEvalGraph();
+}
+
+function switchMode(newMode) {
+  if (newMode !== 'review') cancelKeyJumpAnim();
+  State.mode = newMode;
+  els.viewHome.classList.toggle('hidden', newMode !== 'home');
+  els.viewSummary.classList.toggle('hidden', newMode !== 'summary');
+  els.viewReview.classList.toggle('hidden', newMode !== 'review');
+  const viewPz = document.getElementById('view-puzzles');
+  if (viewPz) {
+    viewPz.classList.toggle('hidden', newMode !== 'puzzles');
+    if (newMode === 'puzzles') observePuzzleCompletion();
+  }
+  els.navFooter.classList.toggle('hidden', newMode === 'home' || newMode === 'puzzles' || State.moves.length === 0);
+  if (newMode === 'summary') updatePuzzleButtons(false);
+}
+
+function exitLineExplorer() {
+  State.lineState = null;
+  State.lineFx = null;
+  if (els.btnPlayLine) {
+    els.btnPlayLine.classList.remove('playing-line');
+    els.btnPlayLine.innerHTML = `${BTN_ICONS.play}<span>Pokaż wariant</span>`;
+  }
+}
+
+function returnToGame() {
+  cancelKeyJumpAnim();
+  exitLineExplorer();
+  State.exploring = false; State.exploreChess = null; State.exploreEval = null;
+  els.btnReturnGame.classList.add('hidden');
+  goToMove(State.currentIndex, false);
+}
+
+function refreshEntryPanel(entry) {
+  if (!entry) return;
+  entry.explanation = buildCoachExplanation(entry);
+  document.getElementById('review-coach-text').innerHTML = entry.explanation.shortHtml;
+  els.deepBox.innerHTML = entry.explanation.deepText;
+}
+
+function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
+  if (!fromKeyJumpAnim) cancelKeyJumpAnim();
+  exitLineExplorer();
+  clearUserDrawings();
+  State.exploring = false; State.exploreChess = null; State.exploreEval = null;
+  State.selectedSquare = null; State.hoverFx = null; State.lineFx = null;
+  els.btnReturnGame.classList.add('hidden');
+  els.deepBox.classList.remove('open');
+  if (els.btnAskWhy) els.btnAskWhy.classList.remove('active-details');
+
+  const maxIdx = Math.max(0, State.positions.length - 1);
+  State.currentIndex = Math.max(0, Math.min(maxIdx, idx));
+
+  const reachedEndNow = State.analysisComplete && State.moves.length > 0 && State.currentIndex === State.moves.length;
+  if (reachedEndNow) {
+    State.reviewCompleted = true;
+  }
+
+  const entry = getActiveEntry();
+  const openingBar = document.getElementById('review-opening-bar');
+
+  if (entry) {
+    openingBar.textContent = entry.openingInfo ? entry.openingInfo.name : (State.gameOpeningName || 'Gra środkowa / końcówka');
+    renderEvalBar(entry.evalAfter.cp, entry.evalAfter.mate);
+    renderEngineLines(entry.fenAfter, entry.evalAfter);
+    const meta = CLASS_META[entry.cls] || CLASS_META.good;
+    document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG(entry.cls, 26);
+    document.getElementById('review-move-title').textContent = `${entry.san} — ${meta.label}`;
+    const pill = document.getElementById('review-eval-pill');
+    pill.textContent = formatEval(entry.evalAfter.cp, entry.evalAfter.mate);
+    pill.classList.toggle('dark', (entry.evalAfter.mate !== null ? entry.evalAfter.mate < 0 : entry.evalAfter.cp < 0));
+    refreshEntryPanel(entry);
+    setCoachMood(meta.mood);
+
+    if (withSound) {
+      if (State.currentIndex === maxIdx && new Chess(entry.fenAfter).in_checkmate()) SoundFX.play('end');
+      else if (entry.cls === 'brilliant') SoundFX.play('brilliant');
+      else if (entry.cls === 'great') SoundFX.play('great');
+      else if (entry.cls === 'blunder') SoundFX.play('blunder');
+      else if (entry.san.includes('+')) SoundFX.play('check');
+      else if (entry.moveObj.captured) SoundFX.play('capture');
+      else if (entry.moveObj.flags.includes('k') || entry.moveObj.flags.includes('q')) SoundFX.play('castle');
+      else SoundFX.play('move');
+    }
+  } else {
+    openingBar.textContent = State.gameOpeningName || 'Pozycja startowa';
+    const firstEv = State.moves[0] ? State.moves[0].evalBefore : { cp: 20, mate: null, lines: [], depth: 0, engineName: EngineHub.getLabel() };
+    renderEvalBar(firstEv.cp, firstEv.mate);
+    renderEngineLines(getCurrentFen(), firstEv);
+    document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG('best', 26);
+    document.getElementById('review-move-title').textContent = 'Pozycja startowa';
+    document.getElementById('review-eval-pill').textContent = formatEval(firstEv.cp, firstEv.mate);
+    document.getElementById('review-coach-text').textContent = 'Kliknij „Następny”, aby płynnie przejść do pierwszego kluczowego momentu, albo użyj strzałek po jednym ruchu.';
+    els.deepBox.innerHTML = 'Przejdź do pierwszego ruchu, aby zobaczyć szczegóły.';
+    setCoachMood('neutral');
+  }
+
+  updatePuzzleButtons(reachedEndNow);
+  renderBoard(Boolean(entry && withSound));
+  updateActiveMoveHighlight();
+  if (State.moves.length > 0) renderEvalGraph();
+}
+
+function renderLineExplorerStep(step, withSound = false) {
+  const ls = State.lineState;
+  if (!ls) return;
+  const maxSteps = ls.moves.length;
+  const clamped = Math.max(0, Math.min(maxSteps, step));
+  ls.step = clamped;
+
+  State.exploreChess = new Chess(ls.positions[clamped]);
+  const arrows = [];
+  let highlights = [];
+  const labelPrefix = ls.title || 'Wariant';
+  let titleText = `${labelPrefix} (0/${maxSteps})`;
+  let bodyText = `Pozycja wyjściowa wariantu — klikaj <strong>Dalej ▶</strong>, użyj strzałek na klawiaturze albo przesuwaj figury na planszy.`;
+
+  if (clamped > 0) {
+    const startIdx = Math.max(0, clamped - 3);
+    for (let i = startIdx; i < clamped; i++) {
+      const mv = ls.moves[i];
+      const isLatest = i === clamped - 1;
+      const alpha = isLatest ? 0.94 : (i === clamped - 2 ? 0.45 : 0.24);
+      const rgb = isMyMove(mv) ? '129, 182, 76' : '255, 164, 89';
+      arrows.push({ from: mv.from, to: mv.to, color: `rgba(${rgb}, ${alpha})`, width: isLatest ? 20 : 14 });
+    }
+    const curMv = ls.moves[clamped - 1];
+    const info = explainLineStep(ls.positions[clamped - 1], curMv, ls.positions[clamped], clamped - 1);
+    arrows.push(...info.extraArrows);
+    highlights = [{ sq: curMv.from, color: 'rgba(255, 255, 255, 0.16)' }, ...info.extraHl];
+    titleText = `${labelPrefix} (${clamped}/${maxSteps}): ${curMv.san}`;
+    bodyText = info.text;
+
+    if (clamped === maxSteps) {
+      const matStart = materialBalance(ls.positions[0]);
+      const matEnd = materialBalance(ls.positions[clamped]);
+      const myColor = State.flipped ? 'b' : 'w';
+      const swing = myColor === 'w' ? (matEnd.diff - matStart.diff) : (matStart.diff - matEnd.diff);
+      if (State.exploreChess.in_checkmate()) bodyText += ` <strong>Koniec wariantu — szach-mat!</strong>`;
+      else if (swing !== 0) bodyText += ` <strong>Bilans po wariancie: ${swing > 0 ? '+' + swing : swing} pkt materiału dla Ciebie.</strong>`;
+    }
+
+    if (withSound) {
+      if (State.exploreChess.in_checkmate()) SoundFX.play('end');
+      else if (State.exploreChess.in_check()) SoundFX.play('check');
+      else if (curMv.captured) SoundFX.play('capture');
+      else if (curMv.flags.includes('k') || curMv.flags.includes('q')) SoundFX.play('castle');
+      else SoundFX.play('move');
+    }
+  }
+
+  if (clamped < maxSteps) {
+    const nextMv = ls.moves[clamped];
+    arrows.push({ from: nextMv.from, to: nextMv.to, color: 'rgba(92, 139, 176, 0.58)', width: 13 });
+    if (clamped === 0) highlights = [{ sq: nextMv.to, color: 'rgba(92, 139, 176, 0.28)' }];
+  }
+
+  State.lineFx = { arrows, highlights };
+
+  const chipsHtml = `<div class="line-step-trail">${ls.moves.map((mv, idx) =>
+    `<button type="button" class="line-step-chip ${idx + 1 === clamped ? 'cur' : ''}" data-line-step="${idx + 1}">${idx + 1}. ${mv.san}</button>`
+  ).join('')}</div>`;
+
+  const navHtml = `<div class="line-nav-bar">
+    <button type="button" class="line-nav-btn" data-line-nav="-1" ${clamped <= 0 ? 'disabled' : ''}>◀ Wstecz</button>
+    <button type="button" class="line-nav-btn primary" data-line-nav="1" ${clamped >= maxSteps ? 'disabled' : ''}>Dalej ▶</button>
+  </div>`;
+
+  document.getElementById('review-move-title').textContent = titleText;
+  document.getElementById('review-coach-text').innerHTML = bodyText + chipsHtml + navHtml;
+  renderBoard(false);
+}
+
+function startCustomLineExplorer(baseFen, uciList, titleLabel = 'Wariant') {
+  if (!baseFen || !uciList || !uciList.length) return;
+  cancelKeyJumpAnim();
+  const sim = new Chess(baseFen);
+  const positions = [baseFen];
+  const moves = [];
+  for (let i = 0; i < Math.min(uciList.length, 12); i++) {
+    const u = uciList[i];
+    if (!u || u.length < 4) break;
+    const mv = sim.move({ from: u.slice(0,2), to: u.slice(2,4), promotion: u[4] || 'q' });
+    if (!mv) break;
+    moves.push(mv);
+    positions.push(sim.fen());
+  }
+  if (!moves.length) return;
+
+  clearUserDrawings();
+  State.hoverFx = null;
+  State.exploring = true;
+  State.lineState = { baseFen, positions, moves, step: 1, title: titleLabel };
+  updatePuzzleButtons(false);
+  els.btnReturnGame.classList.remove('hidden');
+  els.btnPlayLine.classList.add('playing-line');
+  els.btnPlayLine.innerHTML = `${BTN_ICONS.stop}<span>Zamknij wariant</span>`;
+  renderLineExplorerStep(1, true);
+}
+
+function playBestContinuation() {
+  if (State.lineState) { returnToGame(); return; }
+  const entry = getActiveEntry();
+  const isAlreadyStrong = entry && ['brilliant', 'great', 'best', 'forced'].includes(entry.cls);
+  const isBlunderShowPunish = entry && entry.cls === 'blunder' && entry.evalAfter?.lines?.[0]?.pv?.length;
+  const useAfterLine = Boolean((isAlreadyStrong || isBlunderShowPunish) && entry.evalAfter?.lines?.[0]?.pv?.length);
+  const baseFen = useAfterLine ? entry.fenAfter : (entry ? entry.fenBefore : getCurrentFen());
+  const pv = useAfterLine
+    ? entry.evalAfter.lines[0].pv
+    : (entry && entry.evalBefore.lines[0] ? entry.evalBefore.lines[0].pv : (State.moves[0]?.evalBefore.lines[0]?.pv || []));
+  if (!pv.length) return;
+  startCustomLineExplorer(baseFen, pv, 'Wariant');
+}
+
+async function analyzeGamePgn(pgnText, extraMeta = {}) {
+  const parsedMoves = parsePgnWithClocks(pgnText);
+  if (!parsedMoves.length) { alert('Nie udało się odczytać partii PGN.'); return; }
+
+  cancelKeyJumpAnim();
+  State.analyzing = true;
+  State.analysisComplete = false;
+  State.reviewCompleted = false;
+  State.puzzlesFinished = false;
+  updatePuzzleButtons(false);
+  exitLineExplorer();
+  clearUserDrawings();
+  els.overlay.classList.remove('finishing');
+  els.overlay.classList.add('active');
+  els.analysisBar.style.width = '3%';
+  els.analysisStatus.textContent = 'Przygotowywanie pozycji...';
+
+  try {
+    await EngineHub.resetGame();
+    const initialSec = parseTimeControlInitial(extraMeta.timeControl || extractPgnTag(pgnText, 'TimeControl'));
+    State.gameMeta = {
+      white: extraMeta.white || extractPgnTag(pgnText, 'White') || 'Białe',
+      black: extraMeta.black || extractPgnTag(pgnText, 'Black') || 'Czarne',
+      whiteElo: extraMeta.whiteElo || extractPgnTag(pgnText, 'WhiteElo') || '',
+      blackElo: extraMeta.blackElo || extractPgnTag(pgnText, 'BlackElo') || '',
+      whiteAvatar: extraMeta.whiteAvatar || null,
+      blackAvatar: extraMeta.blackAvatar || null,
+      whiteFlag: extraMeta.whiteFlag || '🇵🇱',
+      blackFlag: extraMeta.blackFlag || '🇵🇱',
+      initialClockSec: initialSec,
+      result: extraMeta.result || extractPgnTag(pgnText, 'Result') || '*',
+      termination: extraMeta.termination || extractPgnTag(pgnText, 'Termination') || '',
+      whiteResult: extraMeta.whiteResult || '',
+      blackResult: extraMeta.blackResult || ''
+    };
+    if (typeof extraMeta.flip === 'boolean') State.flipped = extraMeta.flip;
+    State.playerColor = State.flipped ? 'b' : 'w';
+
+    const replay = new Chess();
+    const positions = [replay.fen()];
+    const clocksAtPly = [{ w: initialSec, b: initialSec }];
+    const legalCounts = [];
+    let curW = initialSec, curB = initialSec;
+
+    for (const item of parsedMoves) {
+      legalCounts.push(replay.moves().length);
+      replay.move(item.move);
+      positions.push(replay.fen());
+      if (item.clockSec !== null) { if (item.move.color === 'w') curW = item.clockSec; else curB = item.clockSec; }
+      clocksAtPly.push({ w: curW, b: curB });
+    }
+
+    const depthMode = document.getElementById('depth-select-quick').value || 'standard';
+    const evals = [];
+    for (let i = 0; i < positions.length; i++) {
+      els.analysisBar.style.width = Math.round(((i + 1) / positions.length) * 86) + '%';
+      els.analysisStatus.textContent = `Analiza pozycji ${i + 1} z ${positions.length}...`;
+      evals.push(await EngineHub.analyze(positions[i], depthMode));
+    }
+
+    const analyzedMoves = [], sanPrefix = [], historyMoves = [];
+    let lastConfirmedOpening = null, lastAnyOpening = null;
+
+    for (let i = 0; i < parsedMoves.length; i++) {
+      const mv = parsedMoves[i].move;
+      const prevMv = i > 0 ? parsedMoves[i - 1].move : null;
+      const prevEntry = i > 0 ? analyzedMoves[i - 1] : null;
+      const prevCls = prevEntry ? prevEntry.cls : null;
+      sanPrefix.push(mv.san);
+      const matched = i < 36 ? matchOpeningSequence(sanPrefix, positions[i + 1]) : null;
+      if (matched) { lastAnyOpening = matched; if (!matched.isHint) lastConfirmedOpening = matched; }
+      const moverRating = mv.color === 'w' ? State.gameMeta.whiteElo : State.gameMeta.blackElo;
+      const isGambitBook = Boolean(matched && matched.isExactBook && matched.isGambit);
+
+      const res = classifyMove({
+        moveObj: mv, prevMoveObj: prevMv, prevCls,
+        fenBefore: positions[i], fenAfter: positions[i + 1],
+        evalBefore: evals[i], evalAfter: evals[i + 1],
+        inBook: Boolean(matched && matched.isExactBook),
+        isGambitBook, legalCount: legalCounts[i], moverRating
+      });
+
+      const motifsData = detectRichMotifs({
+        ply: i + 1, moveObj: mv, prevEntry, fenBefore: positions[i], fenAfter: positions[i + 1],
+        evalBefore: evals[i], evalAfter: evals[i + 1], cls: res.cls, wpAfter: res.wpAfter,
+        isSimpleRecapture: res.isSimpleRecapture, causedStalemate: res.causedStalemate,
+        missedMateIn: res.missedMateIn, missedFreePiece: res.missedFreePiece,
+        isForced: res.isForced, lostMateAllowed: res.lostMateAllowed, historyMoves
+      });
+
+      analyzedMoves.push({
+        ply: i + 1, san: mv.san, moveObj: mv, fenBefore: positions[i], fenAfter: positions[i + 1],
+        evalBefore: evals[i], evalAfter: evals[i + 1], cls: res.cls, epLoss: res.epLoss,
+        cpLoss: res.cpLoss, sac: res.sac, wpBefore: res.wpBefore, wpAfter: res.wpAfter,
+        beforeCpForMover: res.beforeCpForMover, secondGap: res.secondGap, secondCpForMover: res.secondCpForMover,
+        legalCount: legalCounts[i], isSimpleRecapture: res.isSimpleRecapture,
+        isEqualValueCapture: res.isEqualValueCapture, lostMateAllowed: res.lostMateAllowed,
+        alreadyDeadLost: res.alreadyDeadLost, alreadyBeingMated: res.alreadyBeingMated,
+        allowedMate: res.allowedMate, walkedIntoMate3: res.walkedIntoMate3, isGambitBook,
+        openingInfo: matched || lastConfirmedOpening || lastAnyOpening, motifsData, deepBranches: null
+      });
+      historyMoves.push(mv);
+    }
+
+    const keyMoves = analyzedMoves.filter(e => e.cls === 'brilliant' || e.cls === 'great' || e.cls === 'blunder');
+    for (let k = 0; k < keyMoves.length; k++) {
+      const km = keyMoves[k];
+      els.analysisBar.style.width = Math.round(86 + ((k + 1) / Math.max(1, keyMoves.length)) * 13) + '%';
+      els.analysisStatus.textContent = `Dogłębna analiza wariantów (${km.san})...`;
+      await computeDeepBranchesForKeyMove(km);
+    }
+
+    for (let i = 0; i < analyzedMoves.length; i++) {
+      analyzedMoves[i].explanation = buildCoachExplanation(analyzedMoves[i]);
+    }
+
+    State.positions = positions;
+    State.clocksAtPly = clocksAtPly;
+    State.moves = analyzedMoves;
+    State.gameOpeningName = (lastConfirmedOpening || lastAnyOpening)?.name || 'Niestandardowe otwarcie';
+    State.currentIndex = 0;
+    State.summaryStats = computeSummaryStats();
+    PuzzleTrainer.generateFromGame(State.moves, State.positions, State.summaryStats, State.playerColor);
+    State.analyzing = false;
+    State.analysisComplete = true;
+    State.reviewCompleted = false;
+    State.puzzlesFinished = false;
+
+    els.analysisBar.style.width = '100%';
+    els.analysisStatus.innerHTML = `<span class="analysis-done-pill">✓ Analiza zakończona!</span>`;
+    SoundFX.play('done');
+
+    await new Promise(r => setTimeout(r, 1250));
+    els.overlay.classList.add('finishing');
+    await new Promise(r => setTimeout(r, 420));
+    els.overlay.classList.remove('active', 'finishing');
+
+    renderMoveList();
+    renderSummary();
+    switchMode('summary');
+    goToMove(0, false);
+    triggerSummaryRevealAnimation();
+  } catch (err) {
+    console.error('Błąd analizy:', err);
+    State.analyzing = false;
+    State.analysisComplete = false;
+    State.reviewCompleted = false;
+    updatePuzzleButtons(false);
+    els.overlay.classList.remove('active', 'finishing');
+    alert('Błąd podczas analizy partii: ' + (err && err.message ? err.message : err));
+  }
+}
+
+function countryToFlag(countryUrl) {
+  if (!countryUrl) return '🌍';
+  const code = countryUrl.split('/').pop().toUpperCase();
+  return code.length === 2 ? String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0))) : '🌍';
+}
+
+async function searchChessComProfile() {
+  const raw = document.getElementById('cc-username').value.trim();
+  const statusEl = document.getElementById('cc-status');
+  const cardEl = document.getElementById('cc-profile-card');
+  const panelEl = document.getElementById('cc-games-panel');
+  if (!raw) { statusEl.textContent = 'Wpisz nick gracza z Chess.com.'; return; }
+
+  const user = raw.toLowerCase();
+  statusEl.textContent = `Szukam profilu „${raw}”...`;
+  cardEl.classList.remove('visible', 'expanded');
+  panelEl.classList.add('hidden');
+  State.ccProfile = null; State.ccGames = [];
+
+  try {
+    const [profRes, statsRes] = await Promise.all([
+      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}`),
+      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/stats`)
+    ]);
+    if (!profRes.ok) throw new Error('Nie znaleziono takiego gracza.');
+    const profile = await profRes.json();
+    const stats = statsRes.ok ? await statsRes.json() : {};
+    const flag = countryToFlag(profile.country);
+    State.ccProfile = { profile, flag, user };
+
+    const ratingsHtml = [
+      stats.chess_rapid?.last ? `<span class="cc-rating-tag">Rapid: ${stats.chess_rapid.last.rating}</span>` : '',
+      stats.chess_blitz?.last ? `<span class="cc-rating-tag">Blitz: ${stats.chess_blitz.last.rating}</span>` : '',
+      stats.chess_bullet?.last ? `<span class="cc-rating-tag">Bullet: ${stats.chess_bullet.last.rating}</span>` : ''
+    ].filter(Boolean).join('');
+
+    cardEl.innerHTML = `
+      <div class="player-avatar" style="width:54px;height:54px;font-size:20px;">${profile.avatar ? `<img src="${profile.avatar}" alt="">` : profile.username[0].toUpperCase()}</div>
+      <div class="cc-profile-meta">
+        <div class="cc-profile-title">${escapeHtml(profile.username)} <span>${flag}</span></div>
+        <div class="cc-ratings-strip">${ratingsHtml || '<span class="cc-rating-tag">Brak rankingów</span>'}</div>
+        <div class="cc-profile-cta">Kliknij w profil, aby załadować ostatnie partie</div>
+      </div>`;
+    cardEl.classList.add('visible');
+    statusEl.textContent = 'Znaleziono gracza! Kliknij w kartę poniżej.';
+  } catch (err) { statusEl.textContent = 'Błąd: ' + err.message; }
+}
+
+async function loadGamesForSelectedProfile() {
+  if (!State.ccProfile) return;
+  const { profile, user } = State.ccProfile;
+  const statusEl = document.getElementById('cc-status');
+  const cardEl = document.getElementById('cc-profile-card');
+  const panelEl = document.getElementById('cc-games-panel');
+
+  if (State.ccGames.length > 0) {
+    panelEl.classList.toggle('hidden');
+    cardEl.classList.toggle('expanded', !panelEl.classList.contains('hidden'));
+    return;
+  }
+  statusEl.textContent = `Pobieram ostatnie partie gracza ${profile.username}...`;
+  cardEl.classList.add('expanded');
+
+  try {
+    const archRes = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
+    if (!archRes.ok) throw new Error('Brak dostępu do archiwum.');
+    const archives = (await archRes.json()).archives || [];
+    let games = [];
+    for (let i = archives.length - 1; i >= 0 && games.length < 40; i--) {
+      const gRes = await fetch(archives[i]);
+      if (!gRes.ok) continue;
+      games = games.concat(((await gRes.json()).games || []).filter(g => g.pgn && g.rules === 'chess').reverse());
+    }
+    State.ccGames = games.slice(0, 40);
+    if (!State.ccGames.length) throw new Error('Brak standardowych partii.');
+    State.ccFilter = 'all';
+    document.querySelectorAll('.cc-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.tc === 'all'));
+    panelEl.classList.remove('hidden');
+    renderChessComGamesList();
+    statusEl.textContent = `Wybierz jedną z ${State.ccGames.length} ostatnich partii:`;
+  } catch (err) { statusEl.textContent = 'Błąd: ' + err.message; }
+}
+
+function renderChessComGamesList() {
+  const listEl = document.getElementById('cc-games-list');
+  if (!State.ccProfile) return;
+  const { profile, flag, user } = State.ccProfile;
+  const filtered = State.ccFilter === 'all' ? State.ccGames : State.ccGames.filter(g => g.time_class === State.ccFilter);
+  listEl.innerHTML = '';
+  if (!filtered.length) { listEl.innerHTML = `<div class="panel-hint" style="padding:10px 4px;">Brak partii w tym tempie.</div>`; return; }
+
+  filtered.forEach((g) => {
+    const isWhite = g.white.username.toLowerCase() === user;
+    const userRes = isWhite ? g.white.result : g.black.result;
+    const outcome = userRes === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(userRes) ? 'draw' : 'loss');
+    const item = document.createElement('div');
+    item.className = 'cc-game-item';
+    item.innerHTML = `
+      <div class="cc-game-players">
+        <span>⬜ ${escapeHtml(g.white.username)} (${g.white.rating}) vs ⬛ ${escapeHtml(g.black.username)} (${g.black.rating})</span>
+        <span class="cc-game-sub">${g.time_class.toUpperCase()} &bull; ${formatClockDisplay(parseTimeControlInitial(g.time_control))} &bull; ${g.end_time ? new Date(g.end_time * 1000).toLocaleDateString('pl-PL') : ''}</span>
+      </div>
+      <span class="cc-result-pill ${outcome}">${outcome === 'win' ? 'Wygrana' : outcome === 'draw' ? 'Remis' : 'Przegrana'}</span>`;
+    item.addEventListener('click', () => {
+      analyzeGamePgn(g.pgn, {
+        white: g.white.username, black: g.black.username,
+        whiteElo: String(g.white.rating || ''), blackElo: String(g.black.rating || ''),
+        whiteAvatar: isWhite ? (profile.avatar || null) : null, blackAvatar: !isWhite ? (profile.avatar || null) : null,
+        whiteFlag: isWhite ? flag : '🌍', blackFlag: !isWhite ? flag : '🌍',
+        timeControl: g.time_control, flip: !isWhite,
+        whiteResult: g.white.result || '', blackResult: g.black.result || ''
+      });
+    });
+    listEl.appendChild(item);
+  });
+}
+
+function bindBoardRightClickDrawing() {
+  els.wrapper.addEventListener('contextmenu', (e) => e.preventDefault());
+  els.board.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 2) return;
+    const sqEl = e.target.closest('.square');
+    if (!sqEl) return;
+    e.preventDefault();
+    State.rmbStart = sqEl.dataset.sq;
+    State.rmbCurrent = sqEl.dataset.sq;
+    State.rmbColor = pickRmbColor(e);
+    renderArrowsOnly();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!State.rmbStart) return;
+    const sqEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.square');
+    const sq = sqEl ? sqEl.dataset.sq : null;
+    if (sq && sq !== State.rmbCurrent) { State.rmbCurrent = sq; renderArrowsOnly(); }
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!State.rmbStart || e.button !== 2) return;
+    const sqEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.square');
+    const endSq = (sqEl && sqEl.dataset.sq) || State.rmbCurrent || State.rmbStart;
+    const startSq = State.rmbStart, col = State.rmbColor;
+    State.rmbStart = null; State.rmbCurrent = null;
+    if (startSq === endSq) {
+      const idx = State.userCircles.findIndex(c => c.sq === endSq);
+      if (idx !== -1) State.userCircles.splice(idx, 1);
+      else State.userCircles.push({ sq: endSq, color: col });
+    } else {
+      const idx = State.userArrows.findIndex(a => a.from === startSq && a.to === endSq);
+      if (idx !== -1) State.userArrows.splice(idx, 1);
+      else State.userArrows.push({ from: startSq, to: endSq, color: col });
+    }
+    renderArrowsOnly();
+  });
+}
+
+function bindEvents() {
+  bindBoardRightClickDrawing();
+  PuzzleTrainer.bind();
+  observePuzzleCompletion();
+  ensureStepNextNavButton();
+
+  document.getElementById('btn-open-home').addEventListener('click', () => {
+    cancelKeyJumpAnim();
+    if (PuzzleTrainer.isActive()) PuzzleTrainer.exit('home');
+    else { exitLineExplorer(); switchMode('home'); }
+  });
+
+  document.querySelectorAll('.home-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.home-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-chesscom').classList.toggle('hidden', tab.dataset.tab !== 'chesscom');
+      document.getElementById('tab-pgn').classList.toggle('hidden', tab.dataset.tab !== 'pgn');
+    });
+  });
+
+  document.getElementById('btn-fetch-cc').addEventListener('click', searchChessComProfile);
+  document.getElementById('cc-username').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchChessComProfile(); });
+  document.getElementById('cc-profile-card').addEventListener('click', loadGamesForSelectedProfile);
+  document.getElementById('cc-filter-row').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cc-filter-btn');
+    if (!btn) return;
+    State.ccFilter = btn.dataset.tc;
+    document.querySelectorAll('.cc-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderChessComGamesList();
+  });
+
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pgn = PRESETS[btn.dataset.preset];
+      if (!pgn) return;
+      document.getElementById('pgn-input').value = pgn;
+      analyzeGamePgn(pgn, { flip: false });
+    });
+  });
+
+  document.getElementById('pgn-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { document.getElementById('pgn-input').value = reader.result; };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btn-analyze-pgn').addEventListener('click', () => {
+    const pgn = document.getElementById('pgn-input').value.trim();
+    if (!pgn) { alert('Wklej zapis PGN albo wybierz przykład.'); return; }
+    analyzeGamePgn(pgn, { flip: false });
+  });
+
+  document.getElementById('btn-start-review').addEventListener('click', () => {
+    switchMode('review');
+    if (State.currentIndex === 0 && State.moves.length > 0) goToMove(1, true);
+  });
+
+  document.getElementById('sum-class-rows').addEventListener('click', (e) => {
+    const btn = e.target.closest('.class-count-btn.clickable');
+    if (!btn) return;
+    const targetPly = parseInt(btn.dataset.jump, 10);
+    if (!isNaN(targetPly) && targetPly > 0) { switchMode('review'); goToMove(targetPly, true); }
+  });
+
+  document.getElementById('btn-to-summary').addEventListener('click', () => {
+    cancelKeyJumpAnim();
+    if (State.moves.length > 0) switchMode('summary');
+  });
+  document.getElementById('btn-nav-first').addEventListener('click', () => {
+    cancelKeyJumpAnim();
+    switchMode('review');
+    goToMove(0, false);
+  });
+  document.getElementById('btn-nav-prev').addEventListener('click', () => {
+    cancelKeyJumpAnim();
+    switchMode('review');
+    if (State.lineState) renderLineExplorerStep(State.lineState.step - 1, true);
+    else goToMove(State.currentIndex - 1, true);
+  });
+  document.getElementById('btn-nav-next').addEventListener('click', () => {
+    switchMode('review');
+    if (State.lineState) renderLineExplorerStep(State.lineState.step + 1, true);
+    else animateToNextKeyMove();
+  });
+  document.getElementById('btn-nav-last').addEventListener('click', () => {
+    cancelKeyJumpAnim();
+    switchMode('review');
+    goToMove(State.positions.length - 1, true);
+  });
+
+  document.getElementById('btn-flip').addEventListener('click', () => {
+    State.flipped = !State.flipped;
+    State.hoverFx = null;
+    if (PuzzleTrainer.isActive()) { renderBoard(false); return; }
+    if (State.lineState) { renderLineExplorerStep(State.lineState.step, false); return; }
+    const entry = getActiveEntry();
+    const ev = State.exploring && State.exploreEval ? State.exploreEval : (entry ? entry.evalAfter : (State.moves[0]?.evalBefore || { cp: 0, mate: null }));
+    renderEvalBar(ev.cp, ev.mate);
+    if (entry && !State.exploring) refreshEntryPanel(entry);
+    renderBoard(false);
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    const next = !SoundFX.isEnabled();
+    SoundFX.setEnabled(next);
+    e.currentTarget.style.opacity = next ? '1' : '0.4';
+  });
+
+  document.getElementById('btn-settings').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('settings-popover').classList.toggle('open'); });
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('settings-popover');
+    if (!pop.contains(e.target) && !e.target.closest('#btn-settings')) pop.classList.remove('open');
+  });
+
+  document.getElementById('theme-select').addEventListener('change', (e) => {
+    document.body.classList.remove('theme-wood', 'theme-tournament');
+    if (e.target.value === 'wood') document.body.classList.add('theme-wood');
+    if (e.target.value === 'tournament') document.body.classList.add('theme-tournament');
+  });
+
+  document.getElementById('depth-select').addEventListener('change', (e) => { document.getElementById('depth-select-quick').value = e.target.value; });
+  document.getElementById('depth-select-quick').addEventListener('change', (e) => { document.getElementById('depth-select').value = e.target.value; });
+
+  document.getElementById('btn-toggle-extra-rows').addEventListener('click', (e) => {
+    const extras = document.querySelectorAll('.extra-row');
+    const isCollapsed = extras.length && extras[0].classList.contains('collapsed');
+    extras.forEach(r => r.classList.toggle('collapsed', !isCollapsed));
+    e.currentTarget.style.transform = isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+  });
+
+  els.btnShowBest.addEventListener('click', () => {
+    State.showBestArrow = !State.showBestArrow;
+    els.btnShowBest.classList.toggle('active-best', State.showBestArrow);
+    renderArrowsOnly();
+  });
+
+  els.btnPlayLine.addEventListener('click', playBestContinuation);
+  els.btnReturnGame.addEventListener('click', returnToGame);
+  if (els.btnAskWhy) {
+    els.btnAskWhy.addEventListener('click', () => {
+      const open = els.deepBox.classList.toggle('open');
+      els.btnAskWhy.classList.toggle('active-details', open);
+    });
+  }
+
+  const reviewView = document.getElementById('view-review');
+  reviewView.addEventListener('click', (e) => {
+    const branchBtn = e.target.closest('[data-branch-play]');
+    if (branchBtn) {
+      try {
+        const data = JSON.parse(decodeURIComponent(branchBtn.dataset.branchPlay));
+        startCustomLineExplorer(data.fen, data.pv, data.title || 'Wariant');
+      } catch (err) {}
+      return;
+    }
+    const lineNav = e.target.closest('[data-line-nav]');
+    if (lineNav && State.lineState) {
+      const delta = parseInt(lineNav.dataset.lineNav, 10) || 0;
+      renderLineExplorerStep(State.lineState.step + delta, true);
+      return;
+    }
+    const lineChip = e.target.closest('[data-line-step]');
+    if (lineChip && State.lineState) {
+      const target = parseInt(lineChip.dataset.lineStep, 10);
+      if (!isNaN(target)) renderLineExplorerStep(target, true);
+      return;
+    }
+    const moreBtn = e.target.closest('.coach-more-btn');
+    if (moreBtn) {
+      const box = moreBtn.nextElementSibling;
+      if (!box || !box.classList.contains('coach-more-content')) return;
+      const isOpen = box.classList.toggle('open');
+      moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      moreBtn.style.opacity = isOpen ? '0.65' : '1';
+      return;
+    }
+    const kw = e.target.closest('.coach-kw');
+    if (kw && kw.dataset.fx) {
+      try {
+        const nextFx = JSON.parse(decodeURIComponent(kw.dataset.fx));
+        const same = State.hoverFx && JSON.stringify(State.hoverFx) === JSON.stringify(nextFx);
+        State.hoverFx = same ? null : nextFx;
+        renderArrowsOnly();
+      } catch (err) {}
+    }
+  });
+
+  reviewView.addEventListener('mouseover', (e) => {
+    const kw = e.target.closest('.coach-kw');
+    if (!kw || !kw.dataset.fx) return;
+    try { State.hoverFx = JSON.parse(decodeURIComponent(kw.dataset.fx)); renderArrowsOnly(); } catch (err) {}
+  });
+  reviewView.addEventListener('mouseout', (e) => {
+    if (e.target.closest('.coach-kw')) { State.hoverFx = null; renderArrowsOnly(); }
+  });
+
+  document.getElementById('btn-toggle-explore').addEventListener('click', () => {
+    cancelKeyJumpAnim();
+    if (PuzzleTrainer.isActive()) { PuzzleTrainer.exit('summary'); return; }
+    switchMode(State.moves.length === 0 ? 'home' : (State.mode === 'summary' ? 'review' : 'summary'));
+  });
+
+  document.getElementById('eval-graph').addEventListener('click', (e) => {
+    if (!State.moves.length) return;
+    cancelKeyJumpAnim();
+    const rect = e.currentTarget.getBoundingClientRect();
+    switchMode('review');
+    goToMove(Math.round(((e.clientX - rect.left) / rect.width) * State.moves.length), true);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'f' || e.key === 'F') { document.getElementById('btn-flip').click(); return; }
+    if (PuzzleTrainer.isActive()) {
+      if (e.key === 'Escape') PuzzleTrainer.exit('review');
+      return;
+    }
+    if (e.key === 'Escape' && State.lineState) { returnToGame(); return; }
+    if (!State.moves.length) return;
+    if (e.key === 'ArrowRight') {
+      cancelKeyJumpAnim();
+      switchMode('review');
+      if (State.lineState) renderLineExplorerStep(State.lineState.step + 1, true);
+      else goToMove(State.currentIndex + 1, true);
+    } else if (e.key === 'ArrowLeft') {
+      cancelKeyJumpAnim();
+      switchMode('review');
+      if (State.lineState) renderLineExplorerStep(State.lineState.step - 1, true);
+      else goToMove(State.currentIndex - 1, true);
+    } else if (e.key === 'Home') {
+      cancelKeyJumpAnim();
+      switchMode('review');
+      goToMove(0, false);
+    } else if (e.key === 'End') {
+      cancelKeyJumpAnim();
+      switchMode('review');
+      goToMove(State.positions.length - 1, true);
+    }
+  });
+}
+
+(async function boot() {
+  injectExtraStyles();
+  removeQaAndAiPanels();
+  enhanceActionButtons();
+  ensurePuzzleButtons();
+  ensureMaterialContainers();
+  ensureEvalTooltip();
+  State.positions = [new Chess().fen()];
+  State.clocksAtPly = [{ w: 600, b: 600 }];
+  setCoachMood('neutral');
+  bindEvents();
+  switchMode('home');
+  renderEvalBar(0, null);
+  renderBoard(false);
+  await EngineHub.init();
+})();
