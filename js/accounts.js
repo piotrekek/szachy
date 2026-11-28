@@ -332,6 +332,7 @@ const Accounts = (() => {
 
   function defaultTreeState() {
     return {
+      points: 0,
       elo: 500,
       rungSolved: 0,
       completedNodes: [],
@@ -350,13 +351,20 @@ const Accounts = (() => {
     return Math.max(histLen, nodeLen);
   }
 
+  function resolvePoints(tree) {
+    const t = tree || {};
+    if (typeof t.points === 'number' && !isNaN(t.points)) return Math.max(0, Math.round(t.points));
+    return resolveSolvedCount(t) * 25;
+  }
+
   function resolveDivisionBadge(tree) {
     if (typeof ModesHub !== 'undefined' && typeof ModesHub.getDivisionInfo === 'function') {
       return ModesHub.getDivisionInfo(tree);
     }
-    const solved = resolveSolvedCount(tree);
-    const idx = Math.min(DIV_FALLBACK.length - 1, Math.floor(solved / 10));
-    return { ...DIV_FALLBACK[idx], idx, solvedCount: solved };
+    const pts = resolvePoints(tree);
+    const idx = Math.min(DIV_FALLBACK.length - 1, Math.floor(pts / 250));
+    const ptsInDiv = idx < DIV_FALLBACK.length - 1 ? (pts - idx * 250) : Math.min(250, pts - idx * 250);
+    return { ...DIV_FALLBACK[idx], idx, totalPoints: pts, ptsInDiv, solvedCount: resolveSolvedCount(tree) };
   }
 
   function notifyListeners() {
@@ -463,14 +471,18 @@ const Accounts = (() => {
     if (!currentUser || !db) return null;
     const cat = String(categoryKey || 'all');
     const solved = Math.max(0, Math.round((stats && stats.solved) || 0));
+    const points = typeof (stats && stats.points) === 'number'
+      ? Math.max(0, Math.round(stats.points))
+      : solved * 25;
     const divIdx = typeof (stats && stats.divIdx) === 'number'
       ? stats.divIdx
-      : Math.min(DIV_FALLBACK.length - 1, Math.floor(solved / 10));
+      : Math.min(DIV_FALLBACK.length - 1, Math.floor(points / 250));
     const payload = {
       uid: currentUser.uid,
       name: getDisplayName(),
       chessComUsername: getLinkedNick(),
       avatar: (userProfile && userProfile.chessComAvatar) || '',
+      points,
       solved,
       divIdx,
       elo: Math.max(400, Math.round((stats && stats.elo) || 500)),
@@ -488,13 +500,15 @@ const Accounts = (() => {
     const list = [];
     snap.forEach(doc => {
       const d = doc.data();
-      if (d && (typeof d.solved === 'number' || typeof d.elo === 'number')) list.push(d);
+      if (d && (typeof d.points === 'number' || typeof d.solved === 'number' || typeof d.elo === 'number')) {
+        list.push(d);
+      }
     });
-    list.sort((a, b) =>
-      ((b.solved || 0) - (a.solved || 0)) ||
-      ((b.bestStreak || 0) - (a.bestStreak || 0)) ||
-      ((b.elo || 0) - (a.elo || 0))
-    );
+    list.sort((a, b) => {
+      const pa = typeof a.points === 'number' ? a.points : ((a.solved || 0) * 25);
+      const pb = typeof b.points === 'number' ? b.points : ((b.solved || 0) * 25);
+      return (pb - pa) || ((b.bestStreak || 0) - (a.bestStreak || 0)) || ((b.solved || 0) - (a.solved || 0));
+    });
     return list.slice(0, limitCount);
   }
 
@@ -567,7 +581,7 @@ const Accounts = (() => {
       : `<span class="acc-avatar-mini">${name[0].toUpperCase()}</span>`;
 
     const leftSlot = logged
-      ? `<span class="acc-elo-mini" style="background:${div.bg};color:${div.color};border-color:${div.color}66;">${ACC_ICONS.shield}<span>${div.name}</span></span>`
+      ? `<span class="acc-elo-mini" style="background:${div.bg};color:${div.color};border-color:${div.color}66;">${ACC_ICONS.shield}<span>${div.name} • ${div.ptsInDiv ?? 0}/250</span></span>`
       : `<span class="acc-brand-chip">Trener Piotrek</span>`;
 
     bar.innerHTML = `
@@ -701,11 +715,11 @@ const Accounts = (() => {
         <div class="acc-profile-stats">
           <div class="acc-stat-box">
             <div class="acc-stat-val" style="color:${div.color};">${div.name}</div>
-            <div class="acc-stat-lbl">Aktualna dywizja</div>
+            <div class="acc-stat-lbl">${div.ptsInDiv ?? 0}/250 pkt w dywizji</div>
           </div>
           <div class="acc-stat-box">
-            <div class="acc-stat-val">${solvedRungs}</div>
-            <div class="acc-stat-lbl">Ukończone szczeble</div>
+            <div class="acc-stat-val">${div.totalPoints ?? resolvePoints(tree)}</div>
+            <div class="acc-stat-lbl">Łącznie pkt (${solvedRungs} zadań)</div>
           </div>
         </div>
         <form id="acc-link-form">

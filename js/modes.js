@@ -1,7 +1,9 @@
 const ModesHub = (() => {
   const DAILY_TIERS = [3, 4, 6];
-  const RUNGS_PER_DIV = 10;
-  const WRONG_MOVE_PENALTY_MS = 10000;
+  const POINTS_PER_DIV = 250;
+  const MILESTONES_PER_DIV = 10;
+  const STEP_PTS = POINTS_PER_DIV / MILESTONES_PER_DIV;
+  const TIME_LIMIT_MS = 60000;
   const LEVEL_MID_ELO = { 1: 500, 2: 700, 3: 900, 4: 1100, 5: 1450, 6: 2050 };
 
   const ICONS = {
@@ -40,9 +42,9 @@ const ModesHub = (() => {
     { id: 'gm', name: 'Arcymistrz', color: '#ff4d8d', bg: 'rgba(255, 77, 141, 0.24)', minElo: 2220, maxElo: 2580 }
   ];
 
-  const RUNG_TITLES = [
-    'Rozgrzewka', 'Ostre Oko', 'Pierwsza Próba', 'Szybki Refleks', 'Połowa Rozdziału',
-    'Czysta Kalkulacja', 'Zimna Krew', 'Taktyczny Zmysł', 'Przed Bramą', 'Awans Dywizji'
+  const MILESTONE_TITLES = [
+    'Pierwsze Punkty', 'Ostre Oko', 'Rozgrzewka', 'Szybki Refleks', 'Półmetek',
+    'Czysta Kalkulacja', 'Zimna Krew', 'Taktyczny Zmysł', 'Ostatnia Prosta', 'Awans Dywizji'
   ];
 
   const LANE_PATTERN = [1, 1, 0, 0, 1, 2, 2, 1, 0, 1];
@@ -56,26 +58,21 @@ const ModesHub = (() => {
       'Każda dziesiąta sekundy ma znaczenie w rankingu dnia. Grasz jako {side}!'
     ],
     preStartLadder: [
-      '{div} • Szczebel {local}/10. Grasz jako {side} — pamiętaj: błąd to +10s kary!',
-      'Rozdział {div}, szczebel {local}/10! Prowadzisz {side}. Celuj w szybkie rozwiązanie!',
-      'Kolejny krok do awansu z {div}! Grasz jako {side} — kliknij START i pokaż klasę.',
-      'Im szybszy czas, tym ostrzejsze kolejne zadania. {side} na ruchu — jedziemy!'
-    ],
-    preStartBoss: [
-      'FINAŁ ROZDZIAŁU {div} (10/10)! Przejdź ten szczebel, aby awansować do {nextDiv}! Grasz jako {side}!',
-      'Ostatni szczebel w {div}! Zrób to zadanie jako {side} i wejdź do dywizji {nextDiv}!',
-      'Egzamin na awans do {nextDiv}! {side} zaczynają — pamiętaj, błąd dokłada +10s!'
+      '{div} ({ptsInDiv}/250 pkt). Grasz jako {side} — zmieść się poniżej 20s po +25 pkt, unikaj 60s i błędów!',
+      'Dywizja {div}! Prowadzisz {side}. 1 błąd = połowa punktów, 2 błędy lub >60s = strata punktów!',
+      'Brakuje Ci {rem} pkt do {nextDiv}! Grasz jako {side} — kliknij START i zgarnij pełną pulę.',
+      'Szybkie oko płaci najwięcej (<5s: +45, <10s: +35, <20s: +25 pkt). {side} na ruchu!'
     ],
     resumedLadder: [
-      'Wróciłeś do szczebla {local}/10 ({div}) — zadanie i stoper zostały zachowane. Dokończ kombinację!',
+      'Wróciłeś do zadania w {div} — pozycja i zegar cały czas działają! Ruch mają {side}.',
       'To samo zadanie i ciągły czas — nie ma ucieczki przed taktyką! Ruch mają {side}.',
-      'Wznowiono szczebel {local}/10. Zegar cały czas biegł — znajdź wygrywający ruch!'
+      'Wznowiono pozycję. Pamiętaj o limicie 60 sekund — znajdź wygrywający ruch!'
     ],
     startPlay: [
       'Czas leci! Szukaj szachów, bić i motywów taktycznych — ruch mają {side}.',
       'Start! Sprawdź najpierw najostrzejsze kontynuacje dla koloru: {side}.',
-      'Stoper ruszył! Co tu wisi albo jaki cios ukrywają {side}?',
-      'Licz dokładnie! Pamiętaj: błędny ruch to +10 sekund kary.'
+      'Stoper ruszył! Zmieść się poniżej 20s po +25 pkt (i nie przekrocz 60s!).',
+      'Licz dokładnie! 1 błąd tnie punkty o połowę, 2 błędy dają punkty na minusie.'
     ],
     checking: [
       'Ciekawy pomysł — Stockfish właśnie sprawdza, czy ten ruch też wygrywa...',
@@ -105,53 +102,55 @@ const ModesHub = (() => {
       'Cios zadany ({san}) — zegar stoi!'
     ],
     winTier5: [
-      'Okej, fajnie! Błyskawica! Zrobiłeś to w {time} — instynkt czystego taktyka!',
-      'Okej, fajnie! Poniżej 5 sekund ({time})! Rywal nawet nie zdążył mrugnąć!'
+      'Okej, fajnie! Błyskawica ({time})! Wpada pełne +45 pkt!',
+      'Okej, fajnie! Poniżej 5 sekund ({time}) — potężne +45 pkt do awansu!'
     ],
     winTier10: [
-      'Okej, fajnie! Ekspresowe {time} — ostre oko i pewna ręka!',
-      'Okej, fajnie! Poniżej 10 sekund ({time}), świetne tempo!'
+      'Okej, fajnie! Ekspresowe {time} — zgarniasz +35 pkt!',
+      'Okej, fajnie! Poniżej 10 sekund ({time}), +35 pkt leci na konto!'
     ],
     winTier20: [
-      'Okej, fajnie! Pewne {time} — bez paniki i dokładnie w cel!',
-      'Okej, fajnie! Dobre tempo ({time}), kolejny szczebel zaliczony!'
+      'Okej, fajnie! Pewne {time} — idealne tempo na awans (+25 pkt)!',
+      'Okej, fajnie! Poniżej 20 sekund ({time}) — czyste +25 pkt!'
     ],
     winTier30: [
-      'Okej, fajnie! Spokojnie i celnie w {time} — liczy się wynik!',
-      'Okej, fajnie! Chłodna głowa i pełna kontrola w {time}.'
+      'Okej, fajnie! Spokojnie i celnie w {time} (+15 pkt).',
+      'Okej, fajnie! Chłodna głowa w {time} — wpada +15 pkt!'
     ],
     winTier60: [
-      'Okej, fajnie! Wypracowane w {time} — szczebel zaliczony!',
-      'Okej, fajnie! Cierpliwość popłaca ({time}), lecimy dalej!'
+      'Okej, fajnie! Wypracowane w {time} przed limitem (+8 pkt)!',
+      'Okej, fajnie! Zdążyłeś przed 60s ({time}) — +8 pkt do paska!'
     ],
-    winTierSlow: [
-      'Okej, fajnie! Długa walka ({time}), ale ostatecznie rozgryzłeś tę pozycję!',
-      'Okej, fajnie! Zajęło {time}, lecz szczebel jest Twój!'
+    winHalf: [
+      'Okej, fajnie! Ukończono w {time}, ale przez 1 błąd wpada połowa punktów (+{pts} pkt).',
+      'Okej, fajnie! Po korekcie w {time} dostajesz połowę puli (+{pts} pkt). Następne pójdzie czysto!'
     ],
-    winWithMistake: [
-      'Okej, fajnie! Z karą czasową wyszło {time} — na kolejnym szczeblu pójdzie bezbłędnie!',
-      'Okej, fajnie! Dokończone w {time} (z doliczonymi sekundami za błędy). Lecimy dalej!'
+    winLossTime: [
+      'Rozwiązane w {time}, ale przekroczono 60 sekund — tracisz {loss} pkt! Odbij na kolejnym zadaniu.',
+      'Pozycja rozgryziona ({time}), jednak powyżej 60s odejmujemy {loss} pkt. Kolejne zrób szybciej!'
     ],
-    winAlt: [
-      'Okej, fajnie! Wygrałeś własną alternatywą zatwierdzoną przez Stockfisha w {time}!',
-      'Okej, fajnie! Silnik potwierdził Twój kreatywny wariant — czas {time}!'
+    winLossErr: [
+      'Rozwiązane w {time}, ale przez {mistakes} błędy tracisz {loss} pkt! Na kolejnym zadaniu bez pudła.',
+      'Dokończone ({time}), lecz {mistakes} pomyłki kosztują Cię {loss} pkt. Czas na rewanż!'
     ],
     dailyWin: [
       'Okej, fajnie! Zadanie Dnia ({tier}★) pękło w {time}! Sprawdź swoje miejsce w topce.',
       'Okej, fajnie! {time} w zadaniu {tier}★ — wynik już siedzi w dzisiejszym rankingu!'
     ],
-    wrongLadder: [
-      'Błąd! {san} nie działa — kara +10s do czasu! Cofnij ruch i sprawdź szachy oraz bicia.',
-      'Nie tym razem! {san} wypuszcza przewagę (+10s kary). Kliknij Spróbuj ponownie!',
-      'Pudło ({san}) — doliczono +10 sekund! Zegar dalej biegnie, spójrz uważniej.',
-      '{san} to pułapka (+10s kary do czasu). Cofnij ruch i poszukaj innej kolejności!'
+    wrongLadderFirst: [
+      '1. błąd ({san})! Za to zadanie dostaniesz już tylko POŁOWĘ punktów. Kolejny błąd da punkty na minusie — cofnij i policz!',
+      'Ups, {san} nie działa! To 1. błąd (połowa punktów). Uwaga: drugi błąd zabierze punkty (-15 pkt)!'
+    ],
+    wrongLadderMulti: [
+      '{mistakes}. błąd ({san})! Za to zadanie otrzymasz już {loss} pkt. Cofnij ruch, dokończ i odbij na kolejnym!',
+      'Znowu pudło ({san}) — to już {mistakes}. błąd ({loss} pkt). Zrób korektę i przejdź do następnego zadania!'
     ],
     wrongDaily: [
       'Błędny ruch ({san}). Dzisiejsza próba spalona — pełne rozwiązanie odblokuje się jutro!',
       'Niestety, {san} nie wygrywa. Próba na dziś zakończona — wróć jutro po odpowiedź!'
     ],
     retryPrompt: [
-      'Ruch cofnięty! Zegar dalej tyka — szukaj szachów, bić i niebronionych figur.',
+      'Ruch cofnięty! Spójrz jeszcze raz — szukaj szachów, bić i niebronionych figur.',
       'Drugie podejście! Sprawdź najpierw najbardziej narzucające się groźby.'
     ]
   };
@@ -170,10 +169,8 @@ const ModesHub = (() => {
   let ladderSubView = 'board';
   let ladderBoardList = [];
   let ladderBoardLoading = false;
-  let hoveredLocalRung = null;
-  let activeGlobalRung = 1;
+  let hoveredMilestone = null;
   let activeDivIdx = 0;
-  let activeLocalRung = 1;
   let activeTask = null;
   let activeDailyKey = null;
   let activeDailyStartedAt = null;
@@ -197,7 +194,6 @@ const ModesHub = (() => {
   let countdownTimer = null;
   let finishDelayTimer = null;
   let toastTimer = null;
-  let penaltyFlashTimer = null;
   let ladderUsedSession = new Set();
   let toneCtx = null;
 
@@ -223,18 +219,38 @@ const ModesHub = (() => {
     return Math.max(histLen, nodeLen);
   }
 
-  function getDivisionBySolved(solvedCount) {
-    const sc = Math.max(0, Math.floor(Number(solvedCount) || 0));
-    const idx = Math.min(DIVISIONS.length - 1, Math.floor(sc / RUNGS_PER_DIV));
+  function getPoints(treeState) {
+    const t = treeState || (typeof Accounts !== 'undefined' ? Accounts.getTreeState() : {}) || {};
+    if (typeof t.points === 'number' && !isNaN(t.points)) return Math.max(0, Math.round(t.points));
+    return getSolvedCount(t) * STEP_PTS;
+  }
+
+  function getDivisionByPoints(totalPoints) {
+    const pts = Math.max(0, Math.round(Number(totalPoints) || 0));
+    const idx = Math.min(DIVISIONS.length - 1, Math.floor(pts / POINTS_PER_DIV));
     const div = DIVISIONS[idx];
     const nextDiv = idx < DIVISIONS.length - 1 ? DIVISIONS[idx + 1] : null;
-    const doneInDiv = nextDiv ? (sc - idx * RUNGS_PER_DIV) : Math.min(RUNGS_PER_DIV, sc - idx * RUNGS_PER_DIV);
-    const pct = Math.min(100, Math.round((doneInDiv / RUNGS_PER_DIV) * 100));
-    return { ...div, idx, nextDiv, doneInDiv, remainingInDiv: Math.max(0, RUNGS_PER_DIV - doneInDiv), pct, solvedCount: sc };
+    const minPts = idx * POINTS_PER_DIV;
+    const ptsInDiv = nextDiv ? (pts - minPts) : Math.min(POINTS_PER_DIV, pts - minPts);
+    const remainingPts = nextDiv ? Math.max(0, POINTS_PER_DIV - ptsInDiv) : 0;
+    const pct = Math.min(100, Math.round((ptsInDiv / POINTS_PER_DIV) * 100));
+    const doneMilestones = Math.min(MILESTONES_PER_DIV, Math.floor(ptsInDiv / STEP_PTS));
+    return {
+      ...div,
+      idx,
+      nextDiv,
+      totalPoints: pts,
+      minPts,
+      ptsInDiv,
+      remainingPts,
+      pct,
+      doneMilestones,
+      doneInDiv: doneMilestones
+    };
   }
 
   function getDivisionInfo(treeState) {
-    return getDivisionBySolved(getSolvedCount(treeState));
+    return getDivisionByPoints(getPoints(treeState));
   }
 
   function getRankForScore() {
@@ -244,13 +260,14 @@ const ModesHub = (() => {
 
   function getLadderMeta() {
     const root = (typeof Accounts !== 'undefined' ? Accounts.getTreeState() : {}) || {};
+    const points = getPoints(root);
     const solvedCount = getSolvedCount(root);
-    const divInfo = getDivisionBySolved(solvedCount);
+    const divInfo = getDivisionByPoints(points);
     const history = Array.isArray(root.history) ? root.history : [];
     const diffElo = Math.max(420, Math.min(2580, Math.round(root.elo || divInfo.minElo)));
     return {
+      points,
       solvedCount,
-      nextGlobalRung: solvedCount + 1,
       divInfo,
       diffElo,
       history,
@@ -260,8 +277,56 @@ const ModesHub = (() => {
     };
   }
 
+  function calculatePuzzlePoints(ms, mistakes) {
+    const m = Math.max(0, Number(mistakes) || 0);
+    const overTime = ms >= TIME_LIMIT_MS;
+
+    if (m >= 2) {
+      const extra = (m - 2) * 5 + (overTime ? 10 : 0);
+      const loss = -(15 + extra);
+      const label = overTime
+        ? `${m} błędy + >60s (${loss} pkt)`
+        : `${m} błędy (${loss} pkt)`;
+      return { delta: loss, basePts: 0, tier: 'multi_err', overTime, label };
+    }
+
+    if (overTime) {
+      const loss = m === 1 ? -20 : -15;
+      const label = m === 1
+        ? `Ponad 60s + 1 błąd (${loss} pkt)`
+        : `Ponad 60s — strata (${loss} pkt)`;
+      return { delta: loss, basePts: 0, tier: 'timeout', overTime: true, label };
+    }
+
+    let basePts, tier, speedName;
+    if (ms < 5000) { basePts = 45; tier = '5'; speedName = 'Błyskawica <5s'; }
+    else if (ms < 10000) { basePts = 35; tier = '10'; speedName = 'Ekspres <10s'; }
+    else if (ms < 20000) { basePts = 25; tier = '20'; speedName = 'Szybko <20s'; }
+    else if (ms < 30000) { basePts = 15; tier = '30'; speedName = 'Pewnie <30s'; }
+    else { basePts = 8; tier = '60'; speedName = 'Spokojnie <60s'; }
+
+    if (m === 1) {
+      const halved = Math.floor(basePts / 2);
+      return {
+        delta: halved,
+        basePts,
+        tier: 'half',
+        overTime: false,
+        label: `${speedName} • 1 błąd: ½ pkt (+${halved} pkt)`
+      };
+    }
+
+    return {
+      delta: basePts,
+      basePts,
+      tier,
+      overTime: false,
+      label: `${speedName} (+${basePts} pkt)`
+    };
+  }
+
   function ladderStorageKey() {
-    return `piotrek_ladder_active_${getUid()}`;
+    return `piotrek_ladder_active_v2_${getUid()}`;
   }
 
   function dailyStorageKey(dateKey, tier) {
@@ -284,19 +349,18 @@ const ModesHub = (() => {
     } catch (e) {}
   }
 
-  function loadPersistedActiveTask(expectedGlobalRung) {
+  function loadPersistedActiveTask() {
     const localTask = readLocalJson(ladderStorageKey());
     const tree = (typeof Accounts !== 'undefined' ? Accounts.getTreeState() : {}) || {};
     const cloudTask = tree.activeTask || null;
-    const validLocal = localTask && localTask.globalRung === expectedGlobalRung && localTask.spec ? localTask : null;
-    const validCloud = cloudTask && cloudTask.globalRung === expectedGlobalRung && cloudTask.spec ? cloudTask : null;
+    const validLocal = localTask && localTask.spec && !localTask.done ? localTask : null;
+    const validCloud = cloudTask && cloudTask.spec && !cloudTask.done ? cloudTask : null;
 
-    if (validLocal && validCloud) {
+    if (validLocal && validCloud && validLocal.spec.f === validCloud.spec.f) {
       if (validLocal.startedAt && validCloud.startedAt) {
         return {
           ...validLocal,
           startedAt: Math.min(validLocal.startedAt, validCloud.startedAt),
-          penaltyMs: Math.max(validLocal.penaltyMs || 0, validCloud.penaltyMs || 0),
           mistakes: Math.max(validLocal.mistakes || 0, validCloud.mistakes || 0),
           stepIdx: Math.max(validLocal.stepIdx || 0, validCloud.stepIdx || 0)
         };
@@ -316,10 +380,8 @@ const ModesHub = (() => {
   }
 
   function getTaskElapsedMs(taskObj) {
-    if (!taskObj) return 0;
-    const pen = Number(taskObj.penaltyMs) || 0;
-    if (!taskObj.startedAt) return pen;
-    return Math.max(pen, (Date.now() - taskObj.startedAt) + pen);
+    if (!taskObj || !taskObj.startedAt) return 0;
+    return Math.max(0, Date.now() - taskObj.startedAt);
   }
 
   function syncTopbarRank() {
@@ -329,7 +391,7 @@ const ModesHub = (() => {
     el.style.color = d.color;
     el.style.borderColor = `${d.color}66`;
     el.style.background = d.bg;
-    el.innerHTML = `${ICONS.shield}<span>${d.name}</span>`;
+    el.innerHTML = `${ICONS.shield}<span>${d.name} • ${d.ptsInDiv}/${POINTS_PER_DIV}</span>`;
   }
 
   function syncWideLadderMode() {
@@ -359,23 +421,6 @@ const ModesHub = (() => {
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
     }, 3800);
-  }
-
-  function triggerPenaltyFlash() {
-    const badge = document.getElementById('mh-penalty-flash');
-    const watch = document.getElementById('mh-live-watch');
-    if (watch) {
-      watch.classList.remove('penalty-hit');
-      void watch.offsetWidth;
-      watch.classList.add('penalty-hit');
-    }
-    if (badge) {
-      badge.classList.remove('show');
-      void badge.offsetWidth;
-      badge.classList.add('show');
-      if (penaltyFlashTimer) clearTimeout(penaltyFlashTimer);
-      penaltyFlashTimer = setTimeout(() => badge.classList.remove('show'), 1400);
-    }
   }
 
   function playBeep(freq, duration = 0.08, vol = 0.14, type = 'sine') {
@@ -454,7 +499,7 @@ const ModesHub = (() => {
       .mh-gate-start-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 46px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.28); border-bottom: 5px solid #3f661d; background: linear-gradient(180deg, #95d158 0%, #73a641 100%); color: #ffffff; font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.32); cursor: pointer; box-shadow: 0 14px 36px rgba(129, 182, 76, 0.48); transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease; }
       .mh-gate-start-btn:hover { filter: brightness(1.09); transform: translateY(-2px) scale(1.03); box-shadow: 0 18px 42px rgba(129, 182, 76, 0.62); }
       .mh-gate-start-btn:active { transform: translateY(2px) scale(0.99); border-bottom-width: 2px; }
-      .mh-gate-sub { font-size: 12.5px; font-weight: 600; color: #dedad3; max-width: 300px; line-height: 1.5; }
+      .mh-gate-sub { font-size: 12.5px; font-weight: 600; color: #dedad3; max-width: 310px; line-height: 1.5; }
       .mh-countdown-num { font-family: 'Space Grotesk', sans-serif; font-size: 106px; font-weight: 700; color: #ffffff; line-height: 1; text-shadow: 0 12px 36px rgba(0, 0, 0, 0.8), 0 0 28px rgba(149, 209, 88, 0.62); animation: mhCountPop 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
       @keyframes mhCountPop { 0% { transform: scale(1.65); opacity: 0; } 28% { transform: scale(1); opacity: 1; } 82% { transform: scale(0.96); opacity: 1; } 100% { transform: scale(0.84); opacity: 0.25; } }
       .mh-adv-toast { position: fixed; top: 18px; right: 18px; z-index: 10050; display: flex; align-items: center; gap: 11px; padding: 11px 16px; border-radius: 10px; background: #211f1d; border: 2px solid #59534c; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68), inset 0 0 0 2px #131210; color: #f4f2ee; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 250px; max-width: 350px; transform: translateX(130%); opacity: 0; transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease; pointer-events: none; }
@@ -532,18 +577,18 @@ const ModesHub = (() => {
       .mh-turn-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 800; }
       .mh-turn-badge.white { background: #f2f0ec; color: #1d1b19; }
       .mh-turn-badge.black { background: #181715; color: #ffffff; border: 1px solid rgba(255,255,255,0.24); }
-      .mh-watch-wrap { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+      .mh-watch-wrap { display: inline-flex; align-items: center; gap: 7px; }
       .mh-stopwatch { font-family: 'Space Grotesk', monospace; font-size: 19px; font-weight: 700; color: #f6bf34; letter-spacing: 0.4px; transition: color 0.18s ease; }
       .mh-stopwatch.frozen { color: #a7e36b; }
-      .mh-stopwatch.penalty-hit { color: #ff5c4d; animation: mhWatchShake 0.45s ease; }
-      @keyframes mhWatchShake { 0%, 100% { transform: translateX(0) scale(1); } 25% { transform: translateX(-4px) scale(1.12); } 65% { transform: translateX(4px) scale(1.08); } }
-      .mh-penalty-flash { font-family: 'Space Grotesk', monospace; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(250, 65, 45, 0.28); border: 1px solid rgba(250, 65, 45, 0.7); color: #ffb3aa; opacity: 0; transform: translateY(4px); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
-      .mh-penalty-flash.show { opacity: 1; transform: translateY(0); }
+      .mh-stopwatch.overtime { color: #ff5c4d !important; }
+      .mh-live-pts-chip { font-family: 'Space Grotesk', monospace; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(142, 199, 85, 0.18); border: 1px solid rgba(142, 199, 85, 0.45); color: #c7f794; }
+      .mh-live-pts-chip.warn { background: rgba(246, 191, 52, 0.18); border-color: rgba(246, 191, 52, 0.48); color: #ffe08a; }
+      .mh-live-pts-chip.neg { background: rgba(250, 65, 45, 0.24); border-color: rgba(250, 65, 45, 0.62); color: #ffb3aa; }
       .mh-rule-note { font-size: 12px; color: #c8c4be; background: rgba(246, 191, 52, 0.1); border-left: 3px solid #f6bf34; padding: 7px 10px; border-radius: 0 8px 8px 0; line-height: 1.45; }
       .mh-status-banner { padding: 11px 13px; border-radius: 10px; font-size: 12.8px; font-weight: 700; line-height: 1.48; }
       .mh-status-banner.ok { background: rgba(129, 182, 76, 0.2); border: 1px solid rgba(150, 188, 75, 0.52); color: #d6f7b0; animation: mhPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
       .mh-status-banner.league-up { background: linear-gradient(135deg, rgba(246, 191, 52, 0.26) 0%, rgba(224, 142, 69, 0.2) 100%); border: 1.5px solid rgba(246, 191, 52, 0.72); color: #ffebaa; display: flex; align-items: center; gap: 9px; animation: mhPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
-      .mh-status-banner.fail { background: rgba(250, 65, 45, 0.18); border: 1px solid rgba(250, 65, 45, 0.48); color: #ffb8b0; }
+      .mh-status-banner.fail { background: rgba(250, 65, 45, 0.18); border: 1px solid rgba(250, 65, 45, 0.48); color: #ffb8b0; animation: mhPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
       .mh-status-banner.info { background: rgba(92, 139, 176, 0.2); border: 1px solid rgba(92, 139, 176, 0.46); color: #cce6ff; }
       @keyframes mhPopIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
       .mh-lb-box { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px; padding: 11px; }
@@ -578,7 +623,7 @@ const ModesHub = (() => {
       .mh-streak-pill { display: inline-flex; align-items: center; gap: 3px; color: #ffaa4c; }
       .mh-prog-track { height: 8px; width: 100%; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
       .mh-prog-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
-      .mh-prog-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #9e9991; gap: 8px; }
+      .mh-prog-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #9e9991; gap: 8px; flex-wrap: wrap; }
       .mh-speed-legend { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; font-size: 10.5px; font-weight: 700; color: #b4c2c9; }
       .mh-speed-pill { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); }
       .mh-speed-pill.pen { background: rgba(250, 65, 45, 0.14); border-color: rgba(250, 65, 45, 0.38); color: #ffb3aa; }
@@ -610,16 +655,6 @@ const ModesHub = (() => {
     const mins = Math.floor(totalSec / 60);
     const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
     return mins > 0 ? `${mins}:${secs}` : `${totalSec.toFixed(1)}s`;
-  }
-
-  function getSpeedTier(ms, hadMistakes) {
-    if (hadMistakes) return { diffDelta: 10, tier: 'mistake', label: 'Z karą czasową' };
-    if (ms < 5000) return { diffDelta: 90, tier: '5', label: 'Błyskawica (<5s)' };
-    if (ms < 10000) return { diffDelta: 60, tier: '10', label: 'Ekspres (<10s)' };
-    if (ms < 20000) return { diffDelta: 40, tier: '20', label: 'Szybko (<20s)' };
-    if (ms < 30000) return { diffDelta: 25, tier: '30', label: 'Pewnie (<30s)' };
-    if (ms < 60000) return { diffDelta: 15, tier: '60', label: 'Spokojnie (<60s)' };
-    return { diffDelta: 5, tier: 'slow', label: 'Wypracowane' };
   }
 
   function getBankPool() {
@@ -678,13 +713,13 @@ const ModesHub = (() => {
     return pool[0] || null;
   }
 
-  function pickLadderSpec(divIdx, localRung, currentDiffElo) {
+  function pickLadderSpec(divIdx, ptsInDiv, currentDiffElo) {
     const bank = getBankPool();
     if (!bank.length) return null;
     const div = DIVISIONS[Math.min(DIVISIONS.length - 1, Math.max(0, divIdx))];
-    const rungStep = ((localRung - 1) / (RUNGS_PER_DIV - 1)) * (div.maxElo - div.minElo);
-    const baseTarget = div.minElo + rungStep + (localRung === RUNGS_PER_DIV ? 70 : 0);
-    const blendedTarget = Math.max(div.minElo, Math.min(div.maxElo + 100, Math.round(baseTarget * 0.65 + (currentDiffElo || baseTarget) * 0.35)));
+    const ratio = Math.max(0, Math.min(1, (ptsInDiv || 0) / POINTS_PER_DIV));
+    const baseTarget = div.minElo + ratio * (div.maxElo - div.minElo);
+    const blendedTarget = Math.max(div.minElo, Math.min(div.maxElo + 90, Math.round(baseTarget * 0.65 + (currentDiffElo || baseTarget) * 0.35)));
 
     const pickFrom = (list) => {
       if (!list.length) return null;
@@ -710,9 +745,9 @@ const ModesHub = (() => {
     return pickFrom(bank);
   }
 
-  function advShapeFor(localRung) {
-    if (localRung === RUNGS_PER_DIV) return 'challenge';
-    if (localRung === 5 || localRung === 3 || localRung === 8) return 'goal';
+  function advShapeFor(idx1) {
+    if (idx1 === MILESTONES_PER_DIV) return 'challenge';
+    if (idx1 === 5 || idx1 === 3 || idx1 === 8) return 'goal';
     return 'task';
   }
 
@@ -739,7 +774,6 @@ const ModesHub = (() => {
     if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
     if (finishDelayTimer) { clearTimeout(finishDelayTimer); finishDelayTimer = null; }
     if (yesterdayPlayTimer) { clearTimeout(yesterdayPlayTimer); yesterdayPlayTimer = null; }
-    if (penaltyFlashTimer) { clearTimeout(penaltyFlashTimer); penaltyFlashTimer = null; }
   }
 
   function computeCurrentElapsed() {
@@ -748,15 +782,29 @@ const ModesHub = (() => {
     return elapsedMs;
   }
 
+  function updateLiveWatchDom() {
+    const el = document.getElementById('mh-live-watch');
+    if (el) {
+      el.textContent = formatTimeMs(elapsedMs);
+      if (activeMode === 'tree') {
+        el.classList.toggle('overtime', elapsedMs >= TIME_LIMIT_MS);
+      }
+    }
+    const ptsChip = document.getElementById('mh-live-pts');
+    if (ptsChip && activeMode === 'tree' && puzzle && puzzle.status === 'pending') {
+      const preview = calculatePuzzlePoints(elapsedMs, puzzle.mistakes || 0);
+      ptsChip.textContent = preview.delta >= 0 ? `+${preview.delta} pkt` : `${preview.delta} pkt`;
+      ptsChip.className = 'mh-live-pts-chip ' + (preview.delta < 0 ? 'neg' : (puzzle.mistakes > 0 || elapsedMs >= 20000 ? 'warn' : ''));
+    }
+  }
+
   function startStopwatch() {
     if (stopwatchInterval) clearInterval(stopwatchInterval);
     elapsedMs = computeCurrentElapsed();
-    const elInit = document.getElementById('mh-live-watch');
-    if (elInit) elInit.textContent = formatTimeMs(elapsedMs);
+    updateLiveWatchDom();
     stopwatchInterval = setInterval(() => {
       elapsedMs = computeCurrentElapsed();
-      const el = document.getElementById('mh-live-watch');
-      if (el) el.textContent = formatTimeMs(elapsedMs);
+      updateLiveWatchDom();
     }, 100);
   }
 
@@ -766,11 +814,9 @@ const ModesHub = (() => {
       clearInterval(stopwatchInterval);
       stopwatchInterval = null;
     }
+    updateLiveWatchDom();
     const el = document.getElementById('mh-live-watch');
-    if (el) {
-      el.textContent = formatTimeMs(elapsedMs);
-      el.classList.add('frozen');
-    }
+    if (el) el.classList.add('frozen');
   }
 
   function ensureBoardOverlay() {
@@ -821,12 +867,11 @@ const ModesHub = (() => {
     const isWhite = puzzle.colorToMove === 'w';
     const turnText = isWhite ? 'Twój ruch: Białe' : 'Twój ruch: Czarne';
     const turnCls = isWhite ? 'white' : 'black';
-    const div = DIVISIONS[Math.min(DIVISIONS.length - 1, activeDivIdx)];
+    const meta = getLadderMeta();
+    const div = meta.divInfo;
     const kicker = activeMode === 'daily'
       ? `${ICONS.star}<span>Zadanie Dnia • ${'★'.repeat(dailyTier)}</span>`
-      : activeLocalRung === RUNGS_PER_DIV
-      ? `${ICONS.crown}<span>${div.name} • Finał 10/10</span>`
-      : `${ICONS.shield}<span>${div.name} • Szczebel ${activeLocalRung}/10</span>`;
+      : `${ICONS.shield}<span>${div.name} • ${div.ptsInDiv}/${POINTS_PER_DIV} pkt</span>`;
 
     if (gatePhase === 'ready') {
       ov.innerHTML = `
@@ -1027,16 +1072,16 @@ const ModesHub = (() => {
     return out;
   }
 
-  function buildWinMessageForLadder(speedInfo, frozenMs, usedAlt) {
+  function buildWinMessageForLadder(ptsRes, frozenMs, mistakes) {
     const timeStr = formatTimeMs(frozenMs);
-    if (usedAlt && speedInfo.tier !== 'mistake') return pickMsg('winAlt', { time: timeStr });
-    if (speedInfo.tier === 'mistake') return pickMsg('winWithMistake', { time: timeStr });
-    if (speedInfo.tier === '5') return pickMsg('winTier5', { time: timeStr });
-    if (speedInfo.tier === '10') return pickMsg('winTier10', { time: timeStr });
-    if (speedInfo.tier === '20') return pickMsg('winTier20', { time: timeStr });
-    if (speedInfo.tier === '30') return pickMsg('winTier30', { time: timeStr });
-    if (speedInfo.tier === '60') return pickMsg('winTier60', { time: timeStr });
-    return pickMsg('winTierSlow', { time: timeStr });
+    if (ptsRes.tier === 'multi_err') return pickMsg('winLossErr', { time: timeStr, mistakes, loss: Math.abs(ptsRes.delta) });
+    if (ptsRes.tier === 'timeout') return pickMsg('winLossTime', { time: timeStr, loss: Math.abs(ptsRes.delta) });
+    if (ptsRes.tier === 'half') return pickMsg('winHalf', { time: timeStr, pts: ptsRes.delta });
+    if (ptsRes.tier === '5') return pickMsg('winTier5', { time: timeStr });
+    if (ptsRes.tier === '10') return pickMsg('winTier10', { time: timeStr });
+    if (ptsRes.tier === '20') return pickMsg('winTier20', { time: timeStr });
+    if (ptsRes.tier === '30') return pickMsg('winTier30', { time: timeStr });
+    return pickMsg('winTier60', { time: timeStr });
   }
 
   async function finalizeDailyAttempt(solved, frozenTimeMs) {
@@ -1070,7 +1115,7 @@ const ModesHub = (() => {
     renderDailyView();
   }
 
-  async function finalizeLadderRungSolved(frozenTimeMs) {
+  async function finalizeLadderSolved(frozenTimeMs) {
     stopStopwatch();
     busy = false;
     verifyingEngine = false;
@@ -1083,55 +1128,60 @@ const ModesHub = (() => {
     const root = Accounts.getTreeState() || {};
     const meta = getLadderMeta();
     const prevDiv = meta.divInfo;
-    const speedInfo = getSpeedTier(finalMs, puzzle.mistakes > 0);
+    const ptsRes = calculatePuzzlePoints(finalMs, puzzle.mistakes || 0);
+
+    const nextPoints = Math.max(0, meta.points + ptsRes.delta);
     const nextSolved = meta.solvedCount + 1;
-    const nextDiv = getDivisionBySolved(nextSolved);
+    const nextDiv = getDivisionByPoints(nextPoints);
     const promoted = nextDiv.idx > prevDiv.idx;
+    const demoted = nextDiv.idx < prevDiv.idx;
 
-    const nextDiffElo = promoted
-      ? Math.max(nextDiv.minElo, Math.min(nextDiv.maxElo, meta.diffElo + speedInfo.diffDelta))
-      : Math.max(prevDiv.minElo, Math.min(prevDiv.maxElo + 60, meta.diffElo + speedInfo.diffDelta));
+    const diffShift = ptsRes.delta > 0 ? Math.round(ptsRes.delta * 1.4) : Math.round(ptsRes.delta * 1.5);
+    const nextDiffElo = Math.max(nextDiv.minElo, Math.min(nextDiv.maxElo + 60, meta.diffElo + diffShift));
 
-    const nextStreak = puzzle.mistakes === 0 ? (meta.streak + 1) : 0;
+    const cleanSolve = puzzle.mistakes === 0 && !ptsRes.overTime;
+    const nextStreak = cleanSolve ? (meta.streak + 1) : 0;
     const isNewRecord = nextStreak >= 3 && nextStreak > meta.bestStreak;
     const nextBest = Math.max(meta.bestStreak, nextStreak);
-    const penaltySec = Math.round(((activeTask && activeTask.penaltyMs) || 0) / 1000);
 
     const history = meta.history.slice(-149);
     history.push({
-      rung: activeGlobalRung,
-      divIdx: activeDivIdx,
-      localRung: activeLocalRung,
       timeMs: Math.round(finalMs),
-      penaltySec,
-      mistakes: puzzle.mistakes,
-      speedLabel: speedInfo.label
+      delta: ptsRes.delta,
+      pointsAfter: nextPoints,
+      divIdx: nextDiv.idx,
+      mistakes: puzzle.mistakes || 0,
+      label: ptsRes.label
     });
 
     let streakBanner = '';
-    if (isNewRecord) streakBanner = `Nowy rekord serii: ${nextStreak} bezbłędnych szczebli z rzędu!`;
+    if (isNewRecord) streakBanner = `Nowy rekord serii: ${nextStreak} czystych zadań z rzędu!`;
     else if (nextStreak === 3) streakBanner = 'Seria 3 z rzędu! Łapiesz świetny rytm!';
-    else if (nextStreak === 5) streakBanner = 'Seria 5 z rzędu! Jesteś dziś nie do zatrzymania!';
+    else if (nextStreak === 5) streakBanner = 'Seria 5 z rzędu! Punkty sypią się jak szalone!';
     else if (nextStreak === 10) streakBanner = 'Seria 10 bez błędu! Absolutna dominacja!';
     else if (nextStreak > 10 && nextStreak % 5 === 0) streakBanner = `Niesamowita seria ${nextStreak} z rzędu!`;
 
-    puzzle.feedback = buildWinMessageForLadder(speedInfo, finalMs, puzzle.usedAlternative);
+    puzzle.feedback = buildWinMessageForLadder(ptsRes, finalMs, puzzle.mistakes || 0);
     lastLadderReward = {
-      speedLabel: speedInfo.label,
-      globalRung: activeGlobalRung,
-      localRung: activeLocalRung,
+      ...ptsRes,
       timeMs: finalMs,
-      penaltySec,
+      mistakes: puzzle.mistakes || 0,
       newDiv: nextDiv,
       promotedDiv: promoted ? nextDiv : null,
+      demotedDiv: demoted ? nextDiv : null,
       streakBanner
     };
 
     if (promoted) {
       selectedDivIdx = nextDiv.idx;
-      showAdvancementToast('Awans do Wyższej Dywizji!', `Ukończono ${prevDiv.name} — witaj w ${nextDiv.name}!`, nextDiv.color, true);
+      showAdvancementToast('Awans do Wyższej Dywizji!', `Przekroczono próg 250 pkt — witaj w ${nextDiv.name}!`, nextDiv.color, true);
+    } else if (demoted) {
+      selectedDivIdx = nextDiv.idx;
+      showAdvancementToast('Spadek Dywizji', `Strata punktów — spadasz do ${nextDiv.name}.`, '#ff6b6b', false);
+    } else if (ptsRes.delta > 0) {
+      showAdvancementToast(`+${ptsRes.delta} pkt`, `${nextDiv.name}: ${nextDiv.ptsInDiv}/${POINTS_PER_DIV} pkt (${formatTimeMs(finalMs)})`, nextDiv.color, false);
     } else {
-      showAdvancementToast('Szczebel Zaliczony!', `${prevDiv.name} • ${activeLocalRung}/10 (${formatTimeMs(finalMs)})`, prevDiv.color, false);
+      showAdvancementToast(`${ptsRes.delta} pkt`, `${ptsRes.label} • ${nextDiv.name}: ${nextDiv.ptsInDiv}/${POINTS_PER_DIV} pkt`, '#ff6b6b', false);
     }
 
     activeTask = null;
@@ -1140,6 +1190,7 @@ const ModesHub = (() => {
     try {
       await Accounts.saveTreeState({
         ...root,
+        points: nextPoints,
         elo: nextDiffElo,
         rungSolved: nextSolved,
         history,
@@ -1150,6 +1201,7 @@ const ModesHub = (() => {
       syncTopbarRank();
       if (typeof Accounts.saveLadderLeaderboard === 'function') {
         await Accounts.saveLadderLeaderboard('all', {
+          points: nextPoints,
           elo: nextDiffElo,
           solved: nextSolved,
           divIdx: nextDiv.idx,
@@ -1246,12 +1298,15 @@ const ModesHub = (() => {
 
         finishDelayTimer = setTimeout(async () => {
           if (!isActive() || !puzzle) return;
-          playVictoryChime();
+          const preview = activeMode === 'tree' ? calculatePuzzlePoints(frozenMs, puzzle.mistakes || 0) : { delta: 1 };
+          if (preview.delta >= 0) playVictoryChime();
+          else SoundFX.play('blunder');
+
           if (activeMode === 'daily') {
             puzzle.feedback = pickMsg('dailyWin', { tier: dailyTier, time: formatTimeMs(frozenMs) });
             await finalizeDailyAttempt(true, frozenMs);
           } else if (activeMode === 'tree') {
-            await finalizeLadderRungSolved(frozenMs);
+            await finalizeLadderSolved(frozenMs);
           }
         }, 1000);
         return true;
@@ -1304,15 +1359,18 @@ const ModesHub = (() => {
     awaitingLadderRetry = true;
     busy = false;
     if (activeTask) {
-      activeTask.penaltyMs = (activeTask.penaltyMs || 0) + WRONG_MOVE_PENALTY_MS;
       activeTask.mistakes = puzzle.mistakes;
       persistActiveTask(activeTask);
     }
     elapsedMs = computeCurrentElapsed();
-    puzzle.feedback = pickMsg('wrongLadder', { san: attempt.san });
+    const proj = calculatePuzzlePoints(elapsedMs, puzzle.mistakes);
+    if (puzzle.mistakes === 1) {
+      puzzle.feedback = pickMsg('wrongLadderFirst', { san: attempt.san });
+    } else {
+      puzzle.feedback = pickMsg('wrongLadderMulti', { san: attempt.san, mistakes: puzzle.mistakes, loss: proj.delta });
+    }
     renderBoard(false);
     renderLadderView();
-    triggerPenaltyFlash();
     return true;
   }
 
@@ -1471,21 +1529,24 @@ const ModesHub = (() => {
     if (ladderBoardLoading) {
       return `<div class="mh-lb-box"><div class="mh-lb-title"><span class="mh-lb-title-left">${ICONS.trophy}<span>${title}</span></span></div><div style="font-size:12px;color:#9d9891;">Ładowanie rankingu...</div></div>`;
     }
-    const sorted = ladderBoardList.slice().sort((a, b) =>
-      ((b.solved || 0) - (a.solved || 0)) || ((b.bestStreak || 0) - (a.bestStreak || 0)) || ((b.elo || 0) - (a.elo || 0))
-    );
+    const sorted = ladderBoardList.slice().sort((a, b) => {
+      const pa = typeof a.points === 'number' ? a.points : ((a.solved || 0) * STEP_PTS);
+      const pb = typeof b.points === 'number' ? b.points : ((b.solved || 0) * STEP_PTS);
+      return (pb - pa) || ((b.bestStreak || 0) - (a.bestStreak || 0));
+    });
     const source = compact ? sorted.slice(0, 3) : sorted;
     if (!source.length) {
-      return `<div class="mh-lb-box"><div class="mh-lb-title"><span class="mh-lb-title-left">${ICONS.trophy}<span>${title}</span></span>${moreBtn}</div><div style="font-size:12px;color:#9d9891;">Brak wyników — przejdź pierwszy szczebel, aby pojawić się w topce!</div></div>`;
+      return `<div class="mh-lb-box"><div class="mh-lb-title"><span class="mh-lb-title-left">${ICONS.trophy}<span>${title}</span></span>${moreBtn}</div><div style="font-size:12px;color:#9d9891;">Brak wyników — zdobądź pierwsze punkty, aby pojawić się w topce!</div></div>`;
     }
     const rows = source.map((item, i) => {
-      const d = getDivisionBySolved(item.solved || 0);
+      const pts = typeof item.points === 'number' ? item.points : ((item.solved || 0) * STEP_PTS);
+      const d = getDivisionByPoints(pts);
       return `
         <div class="mh-lb-row ${item.uid === uid ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}">
           <span class="mh-lb-rank">#${i + 1}</span>
           <div class="mh-lb-name">
             <div>${escapeHtml(item.name || 'Gracz')}</div>
-            <div class="mh-lb-sub">Szczeble: ${item.solved || 0} &bull; Rekord serii: ${item.bestStreak || 0}</div>
+            <div class="mh-lb-sub">${pts} pkt &bull; Zadania: ${item.solved || 0} &bull; Rekord serii: ${item.bestStreak || 0}</div>
           </div>
           <span class="mh-rank-chip" style="background:${d.bg};color:${d.color};border:1px solid ${d.color}66;">${ICONS.shield}<span>${d.name}</span></span>
         </div>
@@ -1576,40 +1637,31 @@ const ModesHub = (() => {
     `;
   }
 
-  function startCurrentLadderRung() {
+  function startCurrentLadderTask() {
     const meta = getLadderMeta();
-    const globalRung = meta.nextGlobalRung;
-    const divIdx = Math.min(DIVISIONS.length - 1, Math.floor((globalRung - 1) / RUNGS_PER_DIV));
-    const localRung = ((globalRung - 1) % RUNGS_PER_DIV) + 1;
-    const div = DIVISIONS[divIdx];
-    const nextDiv = divIdx < DIVISIONS.length - 1 ? DIVISIONS[divIdx + 1] : null;
-
-    selectedDivIdx = divIdx;
-    activeGlobalRung = globalRung;
-    activeDivIdx = divIdx;
-    activeLocalRung = localRung;
+    const divInfo = meta.divInfo;
+    selectedDivIdx = divInfo.idx;
+    activeDivIdx = divInfo.idx;
     lastLadderReward = null;
 
-    let saved = loadPersistedActiveTask(globalRung);
+    let saved = loadPersistedActiveTask();
     let built = saved ? buildRuntimePuzzle(saved.spec) : null;
 
     if (!built) {
-      const spec = pickLadderSpec(divIdx, localRung, meta.diffElo);
+      const spec = pickLadderSpec(divInfo.idx, divInfo.ptsInDiv, meta.diffElo);
       built = buildRuntimePuzzle(spec);
       if (!built) {
         alert('Brak zadań w bazie js/puzzle_bank.js.');
         return;
       }
       saved = {
-        globalRung,
-        divIdx,
-        localRung,
+        divIdx: divInfo.idx,
         spec,
         solution: built.solution,
         stepIdx: 0,
         startedAt: null,
-        penaltyMs: 0,
-        mistakes: 0
+        mistakes: 0,
+        done: false
       };
       persistActiveTask(saved);
     } else {
@@ -1623,66 +1675,77 @@ const ModesHub = (() => {
     const sideTxt = puzzle.colorToMove === 'w' ? 'Białe' : 'Czarne';
 
     if (saved.startedAt) {
-      puzzle.feedback = pickMsg('resumedLadder', { local: localRung, div: div.name, side: sideTxt });
+      puzzle.feedback = pickMsg('resumedLadder', { div: divInfo.name, side: sideTxt });
       resumeStartedPuzzle(puzzle, saved.stepIdx || 0);
       return;
     }
 
-    const isBoss = localRung === RUNGS_PER_DIV && Boolean(nextDiv);
-    const msg = isBoss
-      ? pickMsg('preStartBoss', { div: div.name, nextDiv: nextDiv.name, side: sideTxt })
-      : pickMsg('preStartLadder', { div: div.name, local: localRung, side: sideTxt });
+    const msg = pickMsg('preStartLadder', {
+      div: divInfo.name,
+      ptsInDiv: divInfo.ptsInDiv,
+      rem: divInfo.remainingPts,
+      nextDiv: divInfo.nextDiv ? divInfo.nextDiv.name : 'szczytu',
+      side: sideTxt
+    });
 
     puzzle.gateSub = msg;
     puzzle.feedback = msg;
     prepareBoardGate(puzzle);
   }
 
-  function buildAdvancementInspectorHtml(divIdx, localRung, meta, recentByGlobal) {
+  function buildAdvancementInspectorHtml(divIdx, milestoneIdx, meta) {
     const div = DIVISIONS[divIdx];
     const nextDiv = divIdx < DIVISIONS.length - 1 ? DIVISIONS[divIdx + 1] : null;
-    const globalRung = divIdx * RUNGS_PER_DIV + localRung;
-    const curGlobal = meta.nextGlobalRung;
-    const shape = advShapeFor(localRung);
-    const isBoss = localRung === RUNGS_PER_DIV;
-    const title = isBoss && nextDiv ? `Awans: ${nextDiv.name}` : RUNG_TITLES[localRung - 1];
-    const typeLabel = isBoss ? 'Finał Rozdziału' : shape === 'goal' ? 'Próg' : 'Szczebel';
-    const existingActive = globalRung === curGlobal ? loadPersistedActiveTask(curGlobal) : null;
+    const curDiv = meta.divInfo;
+    const reqPts = milestoneIdx * STEP_PTS;
+    const shape = advShapeFor(milestoneIdx);
+    const isBoss = milestoneIdx === MILESTONES_PER_DIV;
+    const title = isBoss && nextDiv ? `Awans: ${nextDiv.name}` : MILESTONE_TITLES[milestoneIdx - 1];
+    const typeLabel = isBoss ? 'Próg Awansu' : `${reqPts} pkt`;
+
+    const existingActive = loadPersistedActiveTask();
     const hasRunningClock = Boolean(existingActive && existingActive.startedAt);
 
     let desc = '';
     let actionHtml = '';
-    if (globalRung < curGlobal) {
-      const rec = recentByGlobal[globalRung];
-      const penTxt = rec && rec.penaltySec > 0 ? ` (w tym +${rec.penaltySec}s kary)` : '';
-      desc = rec
-        ? `Zaliczono w ${formatTimeMs(rec.timeMs)}${penTxt} • ${rec.speedLabel || 'Ukończono'}`
-        : `Szczebel ${localRung}/10 w rozdziale ${div.name} został ukończony.`;
-    } else if (globalRung === curGlobal) {
+    const isDivDone = divIdx < curDiv.idx;
+    const isDivCurrent = divIdx === curDiv.idx;
+    const isReached = isDivDone || (isDivCurrent && curDiv.ptsInDiv >= reqPts);
+    const activeMilestone = Math.min(MILESTONES_PER_DIV, curDiv.doneMilestones + 1);
+
+    if (isReached) {
+      desc = isBoss && nextDiv
+        ? `Próg ${POINTS_PER_DIV} pkt osiągnięty! Odblokowano dywizję ${nextDiv.name}.`
+        : `Próg ${reqPts}/${POINTS_PER_DIV} pkt w dywizji ${div.name} został już zdobyty!`;
+      if (isDivCurrent) {
+        actionHtml = hasRunningClock
+          ? `<button type="button" class="mh-btn" data-mh-action="ladder-start">${ICONS.clock}<span>Wznów (${formatTimeMs(getTaskElapsedMs(existingActive))})</span></button>`
+          : `<button type="button" class="mh-btn" data-mh-action="ladder-start">${ICONS.play}<span>Graj dalej</span></button>`;
+      }
+    } else if (isDivCurrent) {
+      const missingToNode = Math.max(0, reqPts - curDiv.ptsInDiv);
       if (hasRunningClock) {
         const liveSec = formatTimeMs(getTaskElapsedMs(existingActive));
-        desc = `Zadanie w toku (czas cały czas leci: ${liveSec}) — wróć i dokończ bez resetu!`;
+        desc = `Zadanie w toku (czas cały czas leci: ${liveSec}) — dokończ, żeby zdobyć punkty!`;
         actionHtml = `<button type="button" class="mh-btn" data-mh-action="ladder-start">${ICONS.clock}<span>Wznów (${liveSec})</span></button>`;
       } else {
-        desc = isBoss && nextDiv
-          ? `Ostatni szczebel rozdziału ${div.name}! Ukończ go, aby awansować do dywizji ${nextDiv.name}. Błąd = +10s kary.`
-          : `Aktywny szczebel ${localRung}/10 w rozdziale ${div.name}. Błędny ruch dolicza +10s do czasu.`;
-        actionHtml = `<button type="button" class="mh-btn" data-mh-action="ladder-start">${ICONS.play}<span>Rozpocznij ${localRung}/10</span></button>`;
+        desc = milestoneIdx === activeMilestone
+          ? `Do tego progu brakuje ${missingToNode} pkt (${curDiv.ptsInDiv}/${POINTS_PER_DIV} pkt). Rozwiązuj poniżej 20s (+25 pkt), by awansować w ok. 10 zadań!`
+          : `Zdobądź łącznie ${reqPts} pkt w ${div.name} (brakuje jeszcze ${missingToNode} pkt).`;
+        actionHtml = `<button type="button" class="mh-btn" data-mh-action="ladder-start">${ICONS.play}<span>Nowe zadanie</span></button>`;
       }
-    } else if (divIdx > meta.divInfo.idx) {
-      desc = `Rozdział zablokowany — ukończ wszystkie 10 szczebli w ${DIVISIONS[divIdx - 1].name}, aby tu awansować.`;
     } else {
-      desc = `Zablokowane — przejdź najpierw szczebel ${localRung - 1}/10 w tym rozdziale.`;
+      desc = `Dywizja zablokowana — przekrocz próg ${POINTS_PER_DIV} pkt w ${DIVISIONS[divIdx - 1].name}, aby tu awansować.`;
     }
 
-    const liveTag = hasRunningClock ? `<span class="mh-adv-type-tag live">W TOKU</span>` : '';
+    const liveTag = (isDivCurrent && hasRunningClock) ? `<span class="mh-adv-type-tag live">W TOKU</span>` : '';
 
     return `
       <div class="mh-adv-insp-left">
         <div class="mh-adv-insp-ico" style="--div-col:${isBoss ? '#f6bf34' : div.color};">${isBoss ? ICONS.crown : (shape === 'goal' ? ICONS.target : ICONS.sword)}</div>
         <div>
           <div class="mh-adv-insp-title">
-            <span>${localRung}/10 • ${escapeHtml(title)}</span>
+            <span>${reqPts} pkt • ${escapeHtml(title)}</span>
             <span class="mh-adv-type-tag ${shape}">${typeLabel}</span>
             ${liveTag}
           </div>
@@ -1695,22 +1758,20 @@ const ModesHub = (() => {
 
   function buildMinecraftAdvancementsHtml(divIdx, meta) {
     const div = DIVISIONS[divIdx];
-    const curGlobal = meta.nextGlobalRung;
+    const curDiv = meta.divInfo;
+    const isDivDone = divIdx < curDiv.idx;
+    const isDivCurrent = divIdx === curDiv.idx;
+    const activeMilestone = isDivCurrent ? Math.min(MILESTONES_PER_DIV, curDiv.doneMilestones + 1) : -1;
+
     const startX = 68;
     const stepX = 112;
-    const canvasW = startX * 2 + (RUNGS_PER_DIV - 1) * stepX;
-
-    const recentByGlobal = {};
-    meta.history.forEach((h, i) => {
-      const rNum = typeof h.rung === 'number' ? h.rung : (meta.solvedCount - meta.history.length + i + 1);
-      recentByGlobal[rNum] = h;
-    });
+    const canvasW = startX * 2 + (MILESTONES_PER_DIV - 1) * stepX;
 
     const pts = [];
-    for (let r = 1; r <= RUNGS_PER_DIV; r++) {
-      const x = startX + (r - 1) * stepX;
-      const laneIdx = LANE_PATTERN[(r - 1) % LANE_PATTERN.length];
-      pts.push({ localRung: r, globalRung: divIdx * RUNGS_PER_DIV + r, x, y: LANE_Y[laneIdx] });
+    for (let m = 1; m <= MILESTONES_PER_DIV; m++) {
+      const x = startX + (m - 1) * stepX;
+      const laneIdx = LANE_PATTERN[(m - 1) % LANE_PATTERN.length];
+      pts.push({ m, reqPts: m * STEP_PTS, x, y: LANE_Y[laneIdx] });
     }
 
     let pathsBg = '';
@@ -1724,38 +1785,38 @@ const ModesHub = (() => {
         const midX = Math.round((a.x + b.x) / 2);
         d = `M ${a.x} ${a.y} L ${midX} ${a.y} L ${midX} ${b.y} L ${b.x} ${b.y}`;
       }
-      const lit = b.globalRung <= curGlobal;
-      const innerCol = b.globalRung < curGlobal ? '#f6bf34' : (b.globalRung === curGlobal ? div.color : '#524d47');
+      const bDone = isDivDone || (isDivCurrent && curDiv.ptsInDiv >= b.reqPts);
+      const bCurrent = isDivCurrent && b.m === activeMilestone;
+      const innerCol = bDone ? '#f6bf34' : (bCurrent ? div.color : '#524d47');
       pathsBg += `<path d="${d}" fill="none" stroke="#0c0b0a" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>`;
-      pathsFg += `<path d="${d}" fill="none" stroke="${innerCol}" stroke-width="${lit ? '4' : '3'}" stroke-linecap="square" stroke-linejoin="miter"/>`;
+      pathsFg += `<path d="${d}" fill="none" stroke="${innerCol}" stroke-width="${(bDone || bCurrent) ? '4' : '3'}" stroke-linecap="square" stroke-linejoin="miter"/>`;
     }
 
-    const activeSaved = loadPersistedActiveTask(curGlobal);
+    const activeSaved = loadPersistedActiveTask();
     let nodesHtml = '';
     for (const pt of pts) {
-      const r = pt.localRung;
-      const gR = pt.globalRung;
-      const isBoss = r === RUNGS_PER_DIV;
-      const shape = advShapeFor(r);
-      const stateCls = gR < curGlobal ? 'done' : (gR === curGlobal ? 'current' : 'locked');
-      const innerIcon = gR > curGlobal ? ICONS.lock : (isBoss ? ICONS.crown : (shape === 'goal' ? ICONS.target : ICONS.sword));
-      const pip = gR < curGlobal ? `<span class="mh-adv-check-pip">${ICONS.check}</span>` : '';
-      const livePip = (gR === curGlobal && activeSaved && activeSaved.startedAt) ? `<span class="mh-adv-live-pip">LIVE</span>` : '';
-      const lbl = gR === curGlobal ? (livePip ? `▶ WZNÓW` : `▶ ${r}/10`) : (isBoss ? `AWANS` : `${r}/10`);
+      const m = pt.m;
+      const isBoss = m === MILESTONES_PER_DIV;
+      const shape = advShapeFor(m);
+      const reached = isDivDone || (isDivCurrent && curDiv.ptsInDiv >= pt.reqPts);
+      const isCur = isDivCurrent && m === activeMilestone;
+      const stateCls = reached ? 'done' : (isCur ? 'current' : 'locked');
+      const innerIcon = (!reached && !isCur) ? ICONS.lock : (isBoss ? ICONS.crown : (shape === 'goal' ? ICONS.target : ICONS.sword));
+      const pip = reached ? `<span class="mh-adv-check-pip">${ICONS.check}</span>` : '';
+      const livePip = (isCur && activeSaved && activeSaved.startedAt) ? `<span class="mh-adv-live-pip">LIVE</span>` : '';
+      const lbl = isCur ? (livePip ? `▶ WZNÓW` : `▶ ${pt.reqPts} pkt`) : (isBoss ? `250 pkt` : `${pt.reqPts} pkt`);
 
       nodesHtml += `
-        <button type="button" class="mh-adv-node shape-${shape} ${stateCls}" style="left:${pt.x}px;top:${pt.y}px;--div-col:${div.color};" data-mh-adv-local="${r}">
+        <button type="button" class="mh-adv-node shape-${shape} ${stateCls}" style="left:${pt.x}px;top:${pt.y}px;--div-col:${div.color};" data-mh-adv-m="${m}">
           <span class="mh-adv-box">${innerIcon}${pip}${livePip}</span>
           <span class="mh-adv-lbl">${lbl}</span>
         </button>
       `;
     }
 
-    const defaultLocal = divIdx === meta.divInfo.idx
-      ? Math.min(RUNGS_PER_DIV, meta.divInfo.doneInDiv + 1)
-      : (divIdx < meta.divInfo.idx ? RUNGS_PER_DIV : 1);
-    const focusLocal = hoveredLocalRung && hoveredLocalRung <= RUNGS_PER_DIV ? hoveredLocalRung : defaultLocal;
-    const inspectorHtml = buildAdvancementInspectorHtml(divIdx, focusLocal, meta, recentByGlobal);
+    const defaultM = isDivCurrent ? activeMilestone : (isDivDone ? MILESTONES_PER_DIV : 1);
+    const focusM = hoveredMilestone && hoveredMilestone <= MILESTONES_PER_DIV ? hoveredMilestone : defaultM;
+    const inspectorHtml = buildAdvancementInspectorHtml(divIdx, focusM, meta);
 
     return `
       <div class="mh-adv-frame" style="--div-col:${div.color};">
@@ -1774,10 +1835,10 @@ const ModesHub = (() => {
     `;
   }
 
-  function wireAdvancementViewport(focusLocalRung) {
+  function wireAdvancementViewport(focusM) {
     const vp = document.getElementById('mh-adv-viewport');
     if (!vp) return;
-    const targetX = Math.max(0, 68 + (focusLocalRung - 1) * 112 - vp.clientWidth * 0.45);
+    const targetX = Math.max(0, 68 + (focusM - 1) * 112 - vp.clientWidth * 0.45);
     vp.scrollLeft = targetX;
 
     let dragging = false;
@@ -1818,16 +1879,11 @@ const ModesHub = (() => {
     window.addEventListener('pointerup', onUp);
   }
 
-  function updateInspectorOnly(localRung) {
+  function updateInspectorOnly(mIdx) {
     const insp = document.getElementById('mh-adv-inspector');
     if (!insp) return;
     const meta = getLadderMeta();
-    const recentByGlobal = {};
-    meta.history.forEach((h, i) => {
-      const rNum = typeof h.rung === 'number' ? h.rung : (meta.solvedCount - meta.history.length + i + 1);
-      recentByGlobal[rNum] = h;
-    });
-    insp.innerHTML = buildAdvancementInspectorHtml(selectedDivIdx, localRung, meta, recentByGlobal);
+    insp.innerHTML = buildAdvancementInspectorHtml(selectedDivIdx, mIdx, meta);
   }
 
   function renderLadderView() {
@@ -1844,7 +1900,7 @@ const ModesHub = (() => {
       const isDone = idx < curDiv.idx;
       const isCurrent = idx === curDiv.idx;
       const isLocked = idx > curDiv.idx;
-      const statTxt = isDone ? '10/10' : isCurrent ? `${curDiv.doneInDiv}/10` : ICONS.lock;
+      const statTxt = isDone ? `${POINTS_PER_DIV}/${POINTS_PER_DIV}` : isCurrent ? `${curDiv.ptsInDiv}/${POINTS_PER_DIV}` : ICONS.lock;
       return `
         <button type="button" class="mh-adv-tab ${selectedDivIdx === idx ? 'active' : ''} ${isDone ? 'done-div' : ''} ${isLocked ? 'locked-div' : ''}" style="--div-col:${d.color};" data-mh-div="${idx}">
           <span class="mh-adv-tab-ico">${isDone ? ICONS.check : ICONS.shield}</span>
@@ -1862,20 +1918,20 @@ const ModesHub = (() => {
             <div>
               <div class="mh-ladder-rank-title" style="color:${curDiv.color};">${curDiv.name}</div>
               <div class="mh-ladder-meta">
-                <span>Rozdział ${curDiv.idx + 1}/${DIVISIONS.length}</span>
-                <span>Ukończone szczeble: ${meta.solvedCount}</span>
+                <span>Łącznie: ${meta.points} pkt</span>
+                <span>Zadania: ${meta.solvedCount}</span>
                 <span class="mh-streak-pill">${ICONS.flame}<span>Seria ${meta.streak} (rek. ${meta.bestStreak})</span></span>
               </div>
             </div>
           </div>
           <span class="mh-rank-chip" style="background:${curDiv.bg};color:${curDiv.color};border:1px solid ${curDiv.color}66;">
-            ${ICONS.crown}<span>${curDiv.doneInDiv}/${RUNGS_PER_DIV} szczebli</span>
+            ${ICONS.crown}<span>${curDiv.ptsInDiv}/${POINTS_PER_DIV} pkt</span>
           </span>
         </div>
         <div class="mh-prog-track"><div class="mh-prog-fill" style="width:${curDiv.pct}%;background:${curDiv.color};"></div></div>
         <div class="mh-prog-lbl">
-          <span>Postęp w rozdziale ${curDiv.name}: ${curDiv.doneInDiv}/${RUNGS_PER_DIV}</span>
-          <span>${curDiv.nextDiv ? `Do awansu do ${curDiv.nextDiv.name}: jeszcze ${curDiv.remainingInDiv}` : 'Najwyższa dywizja osiągnięta!'}</span>
+          <span>Postęp w dywizji ${curDiv.name}: ${curDiv.ptsInDiv}/${POINTS_PER_DIV} pkt (${curDiv.pct}%)</span>
+          <span>${curDiv.nextDiv ? `Do awansu do ${curDiv.nextDiv.name}: brakuje ${curDiv.remainingPts} pkt` : 'Najwyższa dywizja osiągnięta!'}</span>
         </div>
       </div>
     `;
@@ -1903,8 +1959,13 @@ const ModesHub = (() => {
         </div>
         ${renderLadderLeaderboardHtml(true)}
         <div class="mh-speed-legend">
-          <span class="mh-speed-pill">Przejdź wszystkie 10 szczebli = Awans dywizji</span>
-          <span class="mh-speed-pill pen">Błędny ruch: +10s kary</span>
+          <span class="mh-speed-pill">&lt;5s: +45 pkt</span>
+          <span class="mh-speed-pill">&lt;10s: +35 pkt</span>
+          <span class="mh-speed-pill">&lt;20s: +25 pkt</span>
+          <span class="mh-speed-pill">&lt;30s: +15 pkt</span>
+          <span class="mh-speed-pill">&lt;60s: +8 pkt</span>
+          <span class="mh-speed-pill pen">&gt;60s: -15 pkt</span>
+          <span class="mh-speed-pill pen">1 błąd: ½ pkt • 2+ błędy: -15 pkt</span>
         </div>
       `;
     } else {
@@ -1912,13 +1973,16 @@ const ModesHub = (() => {
       const isSolved = puzzle.status === 'solved';
       const isFinishing = puzzle.status === 'finishing';
       const playDiv = DIVISIONS[Math.min(DIVISIONS.length - 1, activeDivIdx)];
+      const livePreview = calculatePuzzlePoints(elapsedMs, puzzle.mistakes || 0);
+      const livePtsCls = livePreview.delta < 0 ? 'neg' : (puzzle.mistakes > 0 || elapsedMs >= 20000 ? 'warn' : '');
+      const livePtsText = livePreview.delta >= 0 ? `+${livePreview.delta} pkt` : `${livePreview.delta} pkt`;
 
       let actionRow = '';
       if (isSolved) {
         const nextMeta = getLadderMeta();
         actionRow = `
           <div class="mh-btn-row">
-            <button type="button" class="mh-btn" data-mh-action="ladder-start"><span>Następny (${nextMeta.divInfo.name} ${Math.min(RUNGS_PER_DIV, nextMeta.divInfo.doneInDiv + 1)}/10)</span>${ICONS.next}</button>
+            <button type="button" class="mh-btn" data-mh-action="ladder-start"><span>Następne zadanie (${nextMeta.divInfo.ptsInDiv}/${POINTS_PER_DIV} pkt)</span>${ICONS.next}</button>
             <button type="button" class="mh-btn secondary" data-mh-action="ladder-board">${ICONS.ladder}<span>Drabinka</span></button>
           </div>
         `;
@@ -1938,36 +2002,38 @@ const ModesHub = (() => {
       }
 
       const promoBanner = (isSolved && lastLadderReward && lastLadderReward.promotedDiv)
-        ? `<div class="mh-status-banner league-up">${ICONS.crown}<span><strong>AWANS DYWIZJI!</strong> Ukończyłeś wszystkie 10 szczebli — wchodzisz do <strong>${lastLadderReward.promotedDiv.name}</strong>!</span></div>`
+        ? `<div class="mh-status-banner league-up">${ICONS.crown}<span><strong>AWANS DYWIZJI!</strong> Przekroczyłeś próg ${POINTS_PER_DIV} pkt — wchodzisz do <strong>${lastLadderReward.promotedDiv.name}</strong>!</span></div>`
+        : (isSolved && lastLadderReward && lastLadderReward.demotedDiv)
+        ? `<div class="mh-status-banner fail"><strong>Spadek dywizji:</strong> wracasz do <strong>${lastLadderReward.demotedDiv.name}</strong>. Odbij punkty w kolejnych zadaniach!</div>`
         : '';
 
       const rewardBanner = (isSolved && lastLadderReward)
-        ? `<div class="mh-status-banner ok">
-             <strong>${escapeHtml(lastLadderReward.speedLabel)}</strong> &bull; Czas: <strong>${formatTimeMs(lastLadderReward.timeMs)}</strong>${lastLadderReward.penaltySec > 0 ? ` (+${lastLadderReward.penaltySec}s kary)` : ''} &bull; Dywizja: <strong>${lastLadderReward.newDiv.name}</strong>
+        ? `<div class="mh-status-banner ${lastLadderReward.delta >= 0 ? 'ok' : 'fail'}">
+             <strong>${escapeHtml(lastLadderReward.label)}</strong> &bull; Czas: <strong>${formatTimeMs(lastLadderReward.timeMs)}</strong> &bull; Dywizja: <strong>${lastLadderReward.newDiv.name} (${lastLadderReward.newDiv.ptsInDiv}/${POINTS_PER_DIV} pkt)</strong>
              ${lastLadderReward.streakBanner ? `<div style="margin-top:4px;color:#ffe699;">${escapeHtml(lastLadderReward.streakBanner)}</div>` : ''}
            </div>`
         : '';
 
-      const penaltyNote = activeTask && activeTask.penaltyMs > 0 && !isSolved
-        ? `<div style="font-size:11.5px;font-weight:700;color:#ff9c91;text-align:right;">Łączna kara za błędy: +${Math.round(activeTask.penaltyMs / 1000)}s</div>`
+      const errNote = !isSolved && puzzle.mistakes > 0
+        ? `<div style="font-size:11.5px;font-weight:700;color:${puzzle.mistakes >= 2 ? '#ff9c91' : '#ffe08a'};text-align:right;">${puzzle.mistakes === 1 ? '1 błąd: połowa punktów (następny błąd to -15 pkt!)' : `Błędy: ${puzzle.mistakes} (${livePreview.delta} pkt za to zadanie)`}</div>`
         : '';
 
       contentHtml = `
         ${headCard}
         <div class="mh-timer-strip">
           <span class="mh-turn-badge ${puzzle.colorToMove === 'w' ? 'white' : 'black'}">${sideLabel}</span>
-          <span style="font-size:11.5px;font-weight:700;color:${playDiv.color};">${playDiv.name} • ${activeLocalRung}/10</span>
+          <span style="font-size:11.5px;font-weight:700;color:${playDiv.color};">${playDiv.name}</span>
           <span class="mh-watch-wrap">
-            <span class="mh-penalty-flash" id="mh-penalty-flash">+10s</span>
-            <span class="mh-stopwatch ${isSolved || isFinishing ? 'frozen' : ''}" id="mh-live-watch">${formatTimeMs(elapsedMs)}</span>
+            ${!isSolved ? `<span class="mh-live-pts-chip ${livePtsCls}" id="mh-live-pts">${livePtsText}</span>` : ''}
+            <span class="mh-stopwatch ${isSolved || isFinishing ? 'frozen' : ''} ${elapsedMs >= TIME_LIMIT_MS ? 'overtime' : ''}" id="mh-live-watch">${formatTimeMs(elapsedMs)}</span>
           </span>
         </div>
-        ${penaltyNote}
+        ${errNote}
         ${promoBanner}
         ${rewardBanner}
         <div class="pz-coach-row">
-          <div class="pz-coach-avatar">${getCoachPiotrekSVG(isSolved || isFinishing ? 'brilliant' : awaitingLadderRetry ? 'blunder' : verifyingEngine ? 'thinking' : 'happy')}</div>
-          <div class="pz-coach-bubble ${isSolved || isFinishing ? 'solved' : awaitingLadderRetry ? 'wrong' : ''}">${escapeHtml(puzzle.feedback || '')}</div>
+          <div class="pz-coach-avatar">${getCoachPiotrekSVG(isSolved ? (lastLadderReward && lastLadderReward.delta < 0 ? 'blunder' : 'brilliant') : isFinishing ? 'brilliant' : awaitingLadderRetry ? 'blunder' : verifyingEngine ? 'thinking' : 'happy')}</div>
+          <div class="pz-coach-bubble ${isSolved ? (lastLadderReward && lastLadderReward.delta < 0 ? 'wrong' : 'solved') : isFinishing ? 'solved' : awaitingLadderRetry ? 'wrong' : ''}">${escapeHtml(puzzle.feedback || '')}</div>
         </div>
         ${actionRow}
       `;
@@ -1984,10 +2050,10 @@ const ModesHub = (() => {
     `;
 
     if (ladderSubView === 'board' || (!puzzle && ladderSubView !== 'lb')) {
-      const focusLocal = selectedDivIdx === curDiv.idx
-        ? Math.min(RUNGS_PER_DIV, curDiv.doneInDiv + 1)
-        : (selectedDivIdx < curDiv.idx ? RUNGS_PER_DIV : 1);
-      wireAdvancementViewport(focusLocal);
+      const focusM = selectedDivIdx === curDiv.idx
+        ? Math.min(MILESTONES_PER_DIV, curDiv.doneMilestones + 1)
+        : (selectedDivIdx < curDiv.idx ? MILESTONES_PER_DIV : 1);
+      wireAdvancementViewport(focusM);
     }
   }
 
@@ -2035,7 +2101,7 @@ const ModesHub = (() => {
     activeMode = 'tree';
     const meta = getLadderMeta();
     selectedDivIdx = meta.divInfo.idx;
-    hoveredLocalRung = null;
+    hoveredMilestone = null;
     ladderSubView = 'board';
     puzzle = null;
     chess = null;
@@ -2126,25 +2192,27 @@ const ModesHub = (() => {
     if (vTree && !vTree.dataset.bound) {
       vTree.dataset.bound = '1';
       vTree.addEventListener('mouseover', (e) => {
-        const nodeBtn = e.target.closest('[data-mh-adv-local]');
+        const nodeBtn = e.target.closest('[data-mh-adv-m]');
         if (!nodeBtn) return;
-        const r = parseInt(nodeBtn.dataset.mhAdvLocal, 10);
-        if (!isNaN(r) && r !== hoveredLocalRung) {
-          hoveredLocalRung = r;
-          updateInspectorOnly(r);
+        const m = parseInt(nodeBtn.dataset.mhAdvM, 10);
+        if (!isNaN(m) && m !== hoveredMilestone) {
+          hoveredMilestone = m;
+          updateInspectorOnly(m);
         }
       });
 
       vTree.addEventListener('click', (e) => {
-        const nodeBtn = e.target.closest('[data-mh-adv-local]');
+        const nodeBtn = e.target.closest('[data-mh-adv-m]');
         if (nodeBtn) {
           if (advDragMoved) return;
-          const r = parseInt(nodeBtn.dataset.mhAdvLocal, 10);
+          const m = parseInt(nodeBtn.dataset.mhAdvM, 10);
           const meta = getLadderMeta();
-          const globalRung = selectedDivIdx * RUNGS_PER_DIV + r;
-          hoveredLocalRung = r;
-          if (globalRung === meta.nextGlobalRung) startCurrentLadderRung();
-          else updateInspectorOnly(r);
+          hoveredMilestone = m;
+          if (selectedDivIdx === meta.divInfo.idx && m === Math.min(MILESTONES_PER_DIV, meta.divInfo.doneMilestones + 1)) {
+            startCurrentLadderTask();
+          } else {
+            updateInspectorOnly(m);
+          }
           return;
         }
         const divBtn = e.target.closest('[data-mh-div]');
@@ -2152,7 +2220,7 @@ const ModesHub = (() => {
           const nextIdx = parseInt(divBtn.dataset.mhDiv, 10);
           if (!isNaN(nextIdx) && nextIdx >= 0 && nextIdx < DIVISIONS.length && nextIdx !== selectedDivIdx) {
             selectedDivIdx = nextIdx;
-            hoveredLocalRung = null;
+            hoveredMilestone = null;
             renderLadderView();
           }
           return;
@@ -2168,13 +2236,13 @@ const ModesHub = (() => {
         if (!actBtn) return;
         const act = actBtn.dataset.mhAction;
         if (act === 'exit') exit('tasks');
-        else if (act === 'ladder-start') startCurrentLadderRung();
+        else if (act === 'ladder-start') startCurrentLadderTask();
         else if (act === 'ladder-retry') undoLadderWrongMove();
         else if (act === 'ladder-board') {
           stopTimers();
           clearBoardGate();
           ladderSubView = 'board';
-          hoveredLocalRung = null;
+          hoveredMilestone = null;
           puzzle = null;
           chess = null;
           lastMove = null;
@@ -2193,7 +2261,7 @@ const ModesHub = (() => {
     openLadder,
     openTree: openLadder,
     getDivisionInfo,
-    getDivisionBySolved,
+    getDivisionByPoints,
     getRankForScore,
     exit,
     clearBoardGate,

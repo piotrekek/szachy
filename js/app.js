@@ -757,6 +757,61 @@ function injectExtraStyles() {
       .pz-level-inline { margin-left: 8px !important; }
       .pz-star-svg { width: 17px !important; height: 17px !important; }
     }
+    .legal-dot, .legal-ring {
+      pointer-events: none !important;
+    }
+    .mate-threat-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 4px 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.14s ease;
+    }
+    .mate-threat-banner.hidden {
+      display: none !important;
+    }
+    .mate-threat-banner:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .mate-threat-banner.danger {
+      background: linear-gradient(135deg, rgba(250, 65, 45, 0.24) 0%, rgba(168, 28, 16, 0.2) 100%);
+      border: 1.5px solid rgba(250, 65, 45, 0.62);
+      color: #ffd0ca;
+    }
+    .mate-threat-banner.warn {
+      background: linear-gradient(135deg, rgba(246, 191, 52, 0.22) 0%, rgba(196, 132, 22, 0.18) 100%);
+      border: 1.5px solid rgba(246, 191, 52, 0.58);
+      color: #ffeaad;
+    }
+    .mate-threat-banner.win {
+      background: linear-gradient(135deg, rgba(129, 182, 76, 0.24) 0%, rgba(79, 128, 36, 0.2) 100%);
+      border: 1.5px solid rgba(150, 188, 75, 0.62);
+      color: #dcf7be;
+    }
+    .mate-threat-banner.miss {
+      background: linear-gradient(135deg, rgba(92, 155, 209, 0.24) 0%, rgba(52, 102, 148, 0.2) 100%);
+      border: 1.5px solid rgba(92, 155, 209, 0.58);
+      color: #d1e9ff;
+    }
+    .mate-threat-tag {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.45px;
+      background: rgba(0, 0, 0, 0.34);
+      color: #ffffff;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -1058,8 +1113,8 @@ function renderTasksHubView() {
     ? ' • <strong style="color:#ff8c80;">Zadanie w toku</strong>'
     : '';
   const ladderSub = tree
-    ? `Dywizja: <strong style="color:${divInfo.color};">${divInfo.name}</strong> • Postęp: <strong>${divInfo.doneInDiv}/10</strong> • Seria: <strong>${tree.streak || 0}</strong>${liveTag}`
-    : 'Pozioma drabinka dywizji — ukończ 10 szczebli w rozdziale, aby awansować (+10s kary za błąd).';
+    ? `Dywizja: <strong style="color:${divInfo.color};">${divInfo.name}</strong> • Punkty: <strong>${divInfo.ptsInDiv ?? 0}/250 pkt</strong> • Seria: <strong>${tree.streak || 0}</strong>${liveTag}`
+    : 'Pozioma drabinka dywizji — zdobądź 250 pkt na awans (~10 zadań poniżej 20s).';
 
   const guestNote = !logged
     ? `<div class="hub-guest-note">
@@ -1897,8 +1952,18 @@ function onSquareClick(sqName) {
   if (typeof ModesHub !== 'undefined' && ModesHub.isActive() && !ModesHub.canMove()) return;
   const g = new Chess(getCurrentFen());
   if (State.selectedSquare) {
-    if (State.selectedSquare === sqName) { State.selectedSquare = null; renderBoard(false); return; }
-    if (tryUserMove(State.selectedSquare, sqName)) return;
+    if (State.selectedSquare === sqName) {
+      State.selectedSquare = null;
+      renderBoard(false);
+      return;
+    }
+    const legalTargets = g.moves({ square: State.selectedSquare, verbose: true }).map(m => m.to);
+    if (legalTargets.includes(sqName)) {
+      const fromSq = State.selectedSquare;
+      State.selectedSquare = null;
+      tryUserMove(fromSq, sqName);
+      return;
+    }
   }
   const p = g.get(sqName);
   State.selectedSquare = (p && p.color === g.turn()) ? sqName : null;
@@ -1919,7 +1984,7 @@ function onPiecePointerDown(ev, sqName, piece) {
   const startX = ev.clientX;
   const startY = ev.clientY;
   const isTouch = ev.pointerType === 'touch';
-  const dragThreshold = isTouch ? 7 : 4;
+  const dragThreshold = isTouch ? 10 : 8;
   const yOffset = isTouch ? -26 : 0;
   let didDrag = false;
   const ghost = els.dragGhost;
@@ -1962,10 +2027,15 @@ function onPiecePointerDown(ev, sqName, piece) {
     const fromSq = State.dragSource;
     State.dragSource = null;
     if (!didDrag) return;
-    State.suppressNextClickUntil = Date.now() + 260;
     const sqEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.square');
     const toSq = sqEl ? sqEl.dataset.sq : null;
-    if (!toSq || toSq === fromSq || !tryUserMove(fromSq, toSq)) renderBoard(false);
+    if (toSq && toSq !== fromSq) {
+      State.suppressNextClickUntil = Date.now() + 120;
+      if (!tryUserMove(fromSq, toSq)) renderBoard(false);
+    } else {
+      State.suppressNextClickUntil = Date.now() + 60;
+      renderBoard(false);
+    }
   };
 
   window.addEventListener('pointermove', onMove);
@@ -2244,13 +2314,173 @@ function returnToGame() {
   goToMove(State.currentIndex, false);
 }
 
+function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, evalBefore = null) {
+  if (!fenAfter) return null;
+  let gAfter;
+  try { gAfter = new Chess(fenAfter); } catch (e) { return null; }
+  if (gAfter.in_checkmate()) return null;
+
+  const oppColor = moverColor === 'w' ? 'b' : 'w';
+  const moverName = moverColor === 'w' ? 'Białe' : 'Czarne';
+  const oppName = oppColor === 'w' ? 'Białe' : 'Czarne';
+
+  const oppMate1 = gAfter.moves({ verbose: true }).find(m => m.san && m.san.endsWith('#'));
+  if (oppMate1) {
+    return {
+      level: 'danger',
+      tag: 'GROŹBA MATA W 1',
+      text: `Uwaga! ${oppName} mogą teraz zamatować w 1 ruchu przez ${oppMate1.san}!`,
+      fx: {
+        arrows: [{ from: oppMate1.from, to: oppMate1.to, color: 'rgba(250, 65, 45, 0.92)', width: 20 }],
+        highlights: [{ sq: oppMate1.to, color: 'rgba(250, 65, 45, 0.36)' }]
+      }
+    };
+  }
+
+  const evMateAfter = evalAfter && evalAfter.mate !== null && evalAfter.mate !== undefined ? evalAfter.mate : null;
+  if (evMateAfter !== null && evMateAfter !== 0) {
+    const mateForWhite = evMateAfter > 0;
+    const steps = Math.abs(evMateAfter);
+    const firstUci = evalAfter.lines && evalAfter.lines[0] ? evalAfter.lines[0].uci : null;
+    let firstSan = '';
+    let firstFx = null;
+    if (firstUci && firstUci.length >= 4) {
+      const sim = new Chess(fenAfter);
+      const mv = sim.move({ from: firstUci.slice(0, 2), to: firstUci.slice(2, 4), promotion: firstUci[4] || 'q' });
+      if (mv) {
+        firstSan = mv.san;
+        firstFx = {
+          arrows: [{ from: mv.from, to: mv.to, color: 'rgba(250, 65, 45, 0.9)', width: 19 }],
+          highlights: [{ sq: mv.to, color: 'rgba(250, 65, 45, 0.32)' }]
+        };
+      }
+    }
+    const oppHasMate = (mateForWhite && oppColor === 'w') || (!mateForWhite && oppColor === 'b');
+    if (oppHasMate) {
+      return {
+        level: 'danger',
+        tag: `GROŹBA MATA W ${steps}`,
+        text: `Niebezpieczeństwo! ${oppName} mają forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}${firstSan ? ` (zaczynając od ${firstSan})` : ''}.`,
+        fx: firstFx
+      };
+    }
+  }
+
+  let directThreatMove = null;
+  if (!gAfter.in_check()) {
+    try {
+      const parts = fenAfter.split(' ');
+      if (parts.length >= 4) {
+        parts[1] = moverColor;
+        parts[3] = '-';
+        const nullG = new Chess(parts.join(' '));
+        directThreatMove = nullG.moves({ verbose: true }).find(m => m.san && m.san.endsWith('#')) || null;
+      }
+    } catch (e) {}
+  }
+
+  if (evMateAfter !== null && evMateAfter !== 0) {
+    const mateForWhite = evMateAfter > 0;
+    const steps = Math.abs(evMateAfter);
+    const moverHasMate = (mateForWhite && moverColor === 'w') || (!mateForWhite && moverColor === 'b');
+    if (moverHasMate) {
+      return {
+        level: 'win',
+        tag: `FORSOWNY MAT W ${steps}`,
+        text: directThreatMove
+          ? `Nieuchronny mat w ${steps}! ${moverName} grożą matem przez ${directThreatMove.san} i rywal nie ma obrony.`
+          : `${moverName} mają forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}!`,
+        fx: directThreatMove ? {
+          arrows: [{ from: directThreatMove.from, to: directThreatMove.to, color: 'rgba(129, 182, 76, 0.92)', width: 19 }],
+          highlights: [{ sq: directThreatMove.to, color: 'rgba(129, 182, 76, 0.34)' }]
+        } : null
+      };
+    }
+  }
+
+  if (directThreatMove) {
+    return {
+      level: 'warn',
+      tag: 'GROŹBA MATA W 1',
+      text: `${moverName} grożą matem w 1 ruchu (${directThreatMove.san}) — ${oppName} muszą się teraz bronić!`,
+      fx: {
+        arrows: [{ from: directThreatMove.from, to: directThreatMove.to, color: 'rgba(246, 191, 52, 0.92)', width: 19 }],
+        highlights: [{ sq: directThreatMove.to, color: 'rgba(246, 191, 52, 0.34)' }]
+      }
+    };
+  }
+
+  const evMateBefore = evalBefore && evalBefore.mate !== null && evalBefore.mate !== undefined ? evalBefore.mate : null;
+  if (fenBefore && evMateBefore !== null && evMateBefore !== 0) {
+    const beforeForMover = (evMateBefore > 0 && moverColor === 'w') || (evMateBefore < 0 && moverColor === 'b');
+    if (beforeForMover) {
+      const steps = Math.abs(evMateBefore);
+      const bestUci = evalBefore.lines && evalBefore.lines[0] ? evalBefore.lines[0].uci : null;
+      let bestSan = '';
+      let bestFx = null;
+      if (bestUci && bestUci.length >= 4) {
+        const simB = new Chess(fenBefore);
+        const mv = simB.move({ from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), promotion: bestUci[4] || 'q' });
+        if (mv) {
+          bestSan = mv.san;
+          bestFx = {
+            arrows: [{ from: mv.from, to: mv.to, color: 'rgba(92, 155, 209, 0.9)', width: 19 }],
+            highlights: [{ sq: mv.to, color: 'rgba(92, 155, 209, 0.32)' }]
+          };
+        }
+      }
+      return {
+        level: 'miss',
+        tag: `PRZEOCZONY MAT W ${steps}`,
+        text: `W tej pozycji był forsowny mat w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}${bestSan ? ` — wygrywało ${bestSan}` : ''}!`,
+        fx: bestFx
+      };
+    }
+  }
+
+  return null;
+}
+
+function renderMateThreatBanner(alertObj) {
+  let el = document.getElementById('mate-threat-banner');
+  if (!el && els.btnShowBest && els.btnShowBest.parentElement) {
+    el = document.createElement('div');
+    el.id = 'mate-threat-banner';
+    el.className = 'mate-threat-banner hidden';
+    els.btnShowBest.parentElement.insertAdjacentElement('beforebegin', el);
+    el.addEventListener('mouseenter', () => {
+      if (el._mateFx) { State.hoverFx = el._mateFx; renderArrowsOnly(); }
+    });
+    el.addEventListener('mouseleave', () => {
+      if (el._mateFx) { State.hoverFx = null; renderArrowsOnly(); }
+    });
+    el.addEventListener('click', () => {
+      if (!el._mateFx) return;
+      const same = State.hoverFx && JSON.stringify(State.hoverFx) === JSON.stringify(el._mateFx);
+      State.hoverFx = same ? null : el._mateFx;
+      renderArrowsOnly();
+    });
+  }
+  if (!el) return;
+  if (!alertObj) {
+    el._mateFx = null;
+    el.className = 'mate-threat-banner hidden';
+    el.innerHTML = '';
+    return;
+  }
+  el._mateFx = alertObj.fx || null;
+  el.className = `mate-threat-banner ${alertObj.level}`;
+  el.title = alertObj.fx ? 'Najedź lub kliknij, aby pokazać groźbę na szachownicy' : '';
+  el.innerHTML = `<span class="mate-threat-tag">${escapeHtml(alertObj.tag)}</span><span>${escapeHtml(alertObj.text)}</span>`;
+}
+
 function refreshEntryPanel(entry) {
   if (!entry) return;
   entry.explanation = buildCoachExplanation(entry);
   document.getElementById('review-coach-text').innerHTML = entry.explanation.shortHtml;
   els.deepBox.innerHTML = entry.explanation.deepText;
+  renderMateThreatBanner(detectMateAlert(entry.fenAfter, entry.evalAfter, entry.moveObj.color, entry.fenBefore, entry.evalBefore));
 }
-
 function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
   if (!fromKeyJumpAnim) cancelKeyJumpAnim();
   exitLineExplorer();
@@ -2306,6 +2536,7 @@ function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
     document.getElementById('review-coach-text').textContent = 'Kliknij „Następny”, aby płynnie przejść do pierwszego kluczowego momentu, albo użyj strzałek po jednym ruchu.';
     els.deepBox.innerHTML = 'Przejdź do pierwszego ruchu, aby zobaczyć szczegóły.';
     setCoachMood('neutral');
+    renderMateThreatBanner(null);
   }
 
   updatePuzzleButtons(reachedEndNow);
