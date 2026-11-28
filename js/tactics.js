@@ -840,11 +840,95 @@ function analyzeConcreteStrategicEffect(fenBefore, moveObj, fenAfter, phase) {
     };
   }
 
+  const directTargets = findDirectTargetsFromSquare(fenAfter, moveObj.to, moveObj.piece, mover);
+  const tempoTarget = directTargets
+    .filter(t => t.type !== 'k' && PIECE_VAL[t.type] > PIECE_VAL[moveObj.piece] && PIECE_VAL[t.type] >= 5)
+    .sort((a, b) => b.val - a.val)[0];
+  if (tempoTarget && seeOnSquare(gAfter, moveObj.to, 0) === 0) {
+    return {
+      kind: 'tempo_attack',
+      text: `atakuje ${pf(tempoTarget.type, 'acc')} na ${tempoTarget.sq} z zyskiem cennego tempa`,
+      arrows: [...baseArrow, { from: moveObj.to, to: tempoTarget.sq, color: 'rgba(255, 164, 89, 0.92)' }],
+      highlights: [{ sq: tempoTarget.sq, color: 'rgba(255, 164, 89, 0.38)' }]
+    };
+  }
+
+  let freedBishopSq = null;
+  if (moveObj.piece === 'p') {
+    for (const bSq of (mover === 'w' ? ['c1', 'f1'] : ['c8', 'f8'])) {
+      const bp = gAfter.get(bSq);
+      if (bp && bp.type === 'b' && bp.color === mover) {
+        if (new Chess(flipFenTurn(fenAfter)).moves({ square: bSq }).length > gBefore.moves({ square: bSq }).length + 1) {
+          freedBishopSq = bSq;
+          break;
+        }
+      }
+    }
+  }
+
+  if (moveObj.piece === 'p' && !moveObj.captured && ['c4', 'd4', 'e4', 'c5', 'd5', 'e5'].includes(moveObj.to)) {
+    const centralPawnHit = directTargets.find(t => t.type === 'p' && ['c', 'd', 'e', 'f'].includes(t.sq[0]));
+    const pushDir = mover === 'w' ? -1 : 1;
+    const nextPushSq = rcToSq(rcTo.r + pushDir, rcTo.c);
+    let nextPushQueenThreat = null;
+    if (nextPushSq && !gAfter.get(nextPushSq)) {
+      const gPush = new Chess(flipFenTurn(fenAfter));
+      const pm = gPush.move({ from: moveObj.to, to: nextPushSq });
+      if (pm) {
+        nextPushQueenThreat = findDirectTargetsFromSquare(gPush.fen(), nextPushSq, 'p', mover)
+          .find(t => t.type === 'q' || t.type === 'n');
+      }
+    }
+
+    if (centralPawnHit) {
+      const extras = [];
+      const arrs = [...baseArrow, { from: moveObj.to, to: centralPawnHit.sq, color: 'rgba(255, 164, 89, 0.9)' }];
+      const hls = [{ sq: centralPawnHit.sq, color: 'rgba(255, 164, 89, 0.36)' }];
+      if (freedBishopSq) {
+        extras.push(`uwalnia gońca z ${freedBishopSq}`);
+        hls.push({ sq: freedBishopSq, color: 'rgba(92, 139, 176, 0.34)' });
+      }
+      if (nextPushQueenThreat && nextPushQueenThreat.type === 'q') {
+        extras.push(`grozi pchnięciem ${nextPushSq} z tempem na hetmana (${nextPushQueenThreat.sq})`);
+        arrs.push({ from: moveObj.to, to: nextPushSq, color: 'rgba(129, 182, 76, 0.72)' });
+        hls.push({ sq: nextPushQueenThreat.sq, color: 'rgba(250, 65, 45, 0.32)' });
+      }
+      const tail = extras.length ? `, ${extras.join(' oraz ')}` : ' i otwiera linie dla swoich figur';
+      return {
+        kind: 'central_strike',
+        text: `uderza w centrum na piona ${centralPawnHit.sq}${tail}`,
+        arrows: arrs,
+        highlights: hls
+      };
+    }
+
+    if (['d4', 'e4', 'd5', 'e5'].includes(moveObj.to)) {
+      const bPart = freedBishopSq ? ` i otwiera przekątną dla gońca z ${freedBishopSq}` : ' i zdobywa przestrzeń dla figur';
+      return {
+        kind: 'seize_center',
+        text: `przejmuje kontrolę nad centrum (${moveObj.to})${bPart}`,
+        arrows: baseArrow,
+        highlights: [{ sq: moveObj.to, color: 'rgba(129, 182, 76, 0.38)' }]
+      };
+    }
+  }
+
+  if (freedBishopSq) {
+    const homeRank = mover === 'w' ? '1' : '8';
+    return {
+      kind: 'open_bishop',
+      text: `otwiera przekątną dla gońca z ${freedBishopSq}, przyspieszając wyjście figur z ${homeRank}. linii`,
+      arrows: [...baseArrow, { from: freedBishopSq, to: moveObj.from, color: 'rgba(92, 139, 176, 0.85)' }],
+      highlights: [{ sq: freedBishopSq, color: 'rgba(92, 139, 176, 0.36)' }, { sq: moveObj.to, color: 'rgba(129, 182, 76, 0.34)' }]
+    };
+  }
+
   const enemyAdvanceDir = enemy === 'w' ? -1 : 1;
   const enemyPawnBehindSq = rcToSq(rcTo.r - enemyAdvanceDir, rcTo.c);
   if (enemyPawnBehindSq) {
     const ep = gAfter.get(enemyPawnBehindSq);
-    if (ep && ep.type === 'p' && ep.color === enemy) {
+    const isAdvancedEnemyPawn = (enemy === 'w' && parseInt(enemyPawnBehindSq[1], 10) >= 4) || (enemy === 'b' && parseInt(enemyPawnBehindSq[1], 10) <= 5);
+    if (ep && ep.type === 'p' && ep.color === enemy && isAdvancedEnemyPawn) {
       return {
         kind: 'block_pawn',
         text: `blokuje ${apText('wrogi', 'p', 'acc')} na ${enemyPawnBehindSq} i nie pozwala mu wejść na ${moveObj.to}`,
@@ -855,44 +939,6 @@ function analyzeConcreteStrategicEffect(fenBefore, moveObj, fenAfter, phase) {
   }
 
   const ctrlSquares = getAttackedSquaresByPiece(fenAfter, moveObj.to, moveObj.piece, mover);
-  for (const cSq of ctrlSquares) {
-    const cRC = sqToRC(cSq);
-    const src1 = rcToSq(cRC.r - enemyAdvanceDir, cRC.c);
-    const src2 = rcToSq(cRC.r - enemyAdvanceDir * 2, cRC.c);
-    const p1 = src1 ? gAfter.get(src1) : null;
-    const p2 = src2 ? gAfter.get(src2) : null;
-    const isCentralBreak = ['c','d','e','f'].includes(cSq[0]) && ['3','4','5','6'].includes(cSq[1]);
-    if (isCentralBreak && ((p1 && p1.type === 'p' && p1.color === enemy) || (p2 && p2.type === 'p' && p2.color === enemy && ((enemy === 'w' && src2[1] === '2') || (enemy === 'b' && src2[1] === '7'))))) {
-      const blockerSrc = (p1 && p1.type === 'p' && p1.color === enemy) ? src1 : src2;
-      return {
-        kind: 'stop_break',
-        text: `bierze pod kontrolę pole ${cSq} i zabrania pionowi z ${blockerSrc} wejść do przodu`,
-        arrows: [...baseArrow, { from: moveObj.to, to: cSq, color: 'rgba(92, 139, 176, 0.9)' }],
-        highlights: [{ sq: cSq, color: 'rgba(92, 139, 176, 0.42)' }, { sq: blockerSrc, color: 'rgba(255, 164, 89, 0.32)' }]
-      };
-    }
-  }
-
-  for (let r = 0; r < 8; r++) {
-    for (let c = 0; c < 8; c++) {
-      const ep = bAfter[r][c];
-      if (!ep || ep.color !== enemy || !['n', 'b'].includes(ep.type)) continue;
-      const eSq = rcToSq(r, c);
-      const enemyReach = getAttackedSquaresByPiece(fenAfter, eSq, ep.type, enemy);
-      const deniedSq = ctrlSquares.find(sq =>
-        enemyReach.includes(sq) && !gAfter.get(sq) && ['c','d','e','f','g'].includes(sq[0]) &&
-        ((mover === 'w' && ['3','4','5'].includes(sq[1])) || (mover === 'b' && ['4','5','6'].includes(sq[1])))
-      );
-      if (deniedSq) {
-        return {
-          kind: 'deny_square',
-          text: `odbiera ${pf(ep.type, 'dat')} z ${eSq} aktywne pole skoku ${deniedSq}`,
-          arrows: [...baseArrow, { from: moveObj.to, to: deniedSq, color: 'rgba(92, 139, 176, 0.9)' }],
-          highlights: [{ sq: deniedSq, color: 'rgba(92, 139, 176, 0.42)' }, { sq: eSq, color: 'rgba(255, 164, 89, 0.3)' }]
-        };
-      }
-    }
-  }
 
   for (const cSq of ctrlSquares) {
     const ally = gAfter.get(cSq);
@@ -914,20 +960,40 @@ function analyzeConcreteStrategicEffect(fenBefore, moveObj, fenAfter, phase) {
     }
   }
 
-  if (phase === 'opening' && moveObj.piece === 'p') {
-    const homeRank = mover === 'w' ? '1' : '8';
-    for (const bSq of (mover === 'w' ? ['c1', 'f1'] : ['c8', 'f8'])) {
-      const bp = gAfter.get(bSq);
-      if (bp && bp.type === 'b' && bp.color === mover) {
-        if (new Chess(flipFenTurn(fenAfter)).moves({ square: bSq }).length > gBefore.moves({ square: bSq }).length + 1) {
-          return {
-            kind: 'open_bishop',
-            text: `otwiera przekątną dla gońca z ${bSq}, przyspieszając wyjście figur z ${homeRank}. linii`,
-            arrows: [...baseArrow, { from: bSq, to: moveObj.from, color: 'rgba(92, 139, 176, 0.85)' }],
-            highlights: [{ sq: bSq, color: 'rgba(92, 139, 176, 0.36)' }, { sq: moveObj.to, color: 'rgba(129, 182, 76, 0.34)' }]
-          };
-        }
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const ep = bAfter[r][c];
+      if (!ep || ep.color !== enemy || !['n', 'b'].includes(ep.type)) continue;
+      const eSq = rcToSq(r, c);
+      const enemyReach = getAttackedSquaresByPiece(fenAfter, eSq, ep.type, enemy);
+      const deniedSq = ctrlSquares.find(sq =>
+        enemyReach.includes(sq) && !gAfter.get(sq) && ['c', 'd', 'e', 'f'].includes(sq[0]) &&
+        ((mover === 'w' && ['3', '4', '5'].includes(sq[1])) || (mover === 'b' && ['4', '5', '6'].includes(sq[1])))
+      );
+      if (deniedSq) {
+        return {
+          kind: 'deny_square',
+          text: `odbiera ${pf(ep.type, 'dat')} z ${eSq} aktywne pole skoku ${deniedSq}`,
+          arrows: [...baseArrow, { from: moveObj.to, to: deniedSq, color: 'rgba(92, 139, 176, 0.9)' }],
+          highlights: [{ sq: deniedSq, color: 'rgba(92, 139, 176, 0.42)' }, { sq: eSq, color: 'rgba(255, 164, 89, 0.3)' }]
+        };
       }
+    }
+  }
+
+  for (const cSq of ctrlSquares) {
+    if (gAfter.get(cSq)) continue;
+    if (!['d4', 'e4', 'd5', 'e5'].includes(cSq)) continue;
+    const cRC = sqToRC(cSq);
+    const src1 = rcToSq(cRC.r - enemyAdvanceDir, cRC.c);
+    const p1 = src1 ? gAfter.get(src1) : null;
+    if (p1 && p1.type === 'p' && p1.color === enemy) {
+      return {
+        kind: 'stop_break',
+        text: `kontroluje centralne pole ${cSq} i powstrzymuje przełamanie pionem z ${src1}`,
+        arrows: [...baseArrow, { from: moveObj.to, to: cSq, color: 'rgba(92, 139, 176, 0.9)' }],
+        highlights: [{ sq: cSq, color: 'rgba(92, 139, 176, 0.42)' }, { sq: src1, color: 'rgba(255, 164, 89, 0.32)' }]
+      };
     }
   }
 
@@ -950,6 +1016,136 @@ function analyzeConcreteStrategicEffect(fenBefore, moveObj, fenAfter, phase) {
     }
   }
   return null;
+}
+
+function describeReplyPurpose(fenAfter, evalAfter, moverColor) {
+  const pv = evalAfter && evalAfter.lines && evalAfter.lines[0] ? evalAfter.lines[0].pv : [];
+  if (!pv.length) return { tail: '', extraArrows: [], extraHl: [] };
+
+  const g = new Chess(fenAfter);
+  const u0 = pv[0];
+  const m0 = g.move({ from: u0.slice(0, 2), to: u0.slice(2, 4), promotion: u0[4] || 'q' });
+  if (!m0) return { tail: '', extraArrows: [], extraHl: [] };
+
+  const oppColor = m0.color;
+  const fenAfter0 = g.fen();
+  const extraArrows = [];
+  const extraHl = [];
+  const pvSim = simulatePvExchange(fenAfter, pv, moverColor, 12);
+  const realLoss = -pvSim.netDeltaAfterExchange;
+
+  if (g.in_checkmate()) return { tail: ' i od razu dać mata', extraArrows, extraHl };
+
+  const dblChk = detectDoubleCheck(fenAfter0, m0);
+  if (dblChk) {
+    dblChk.checkers.forEach(ch => extraArrows.push({ from: ch.sq, to: dblChk.kingSq, color: 'rgba(250, 65, 45, 0.94)' }));
+    extraHl.push({ sq: dblChk.kingSq, color: 'rgba(250, 65, 45, 0.42)' });
+    return { tail: `, dając zabójczy podwójny szach na króla`, extraArrows, extraHl };
+  }
+
+  const trapped = detectTrappedPieceAfterRefutation(fenAfter0, moverColor, null);
+  if (trapped && trapped.isAttacked) {
+    extraArrows.push({ from: m0.to, to: trapped.sq, color: 'rgba(255, 164, 89, 0.94)' });
+    extraHl.push({ sq: trapped.sq, color: 'rgba(250, 65, 45, 0.42)' });
+    trapped.unsafeEscapes.forEach(sq => extraHl.push({ sq, color: 'rgba(255, 164, 89, 0.28)' }));
+    const escTxt = trapped.unsafeEscapes.length ? ` (pola ucieczki ${trapped.unsafeEscapes.join(', ')} są pod biciem)` : ' (nie ma ani jednego pola ucieczki)';
+    return { tail: `, łapiąc ${pf(trapped.piece, 'acc')} na ${trapped.sq} w pułapkę${escTxt}`, extraArrows, extraHl };
+  }
+
+  const ps = detectPinOrSkewer(fenAfter0, m0);
+  if (ps.pin) {
+    extraArrows.push({ from: m0.to, to: ps.pin.target.sq, color: 'rgba(255, 164, 89, 0.92)' }, { from: ps.pin.target.sq, to: ps.pin.behind.sq, color: 'rgba(250, 65, 45, 0.82)' });
+    extraHl.push({ sq: ps.pin.target.sq, color: 'rgba(255, 164, 89, 0.36)' });
+    return { tail: `, wiążąc ${pf(ps.pin.target.type, 'acc')} na ${ps.pin.target.sq} do ${pf(ps.pin.behind.type, 'gen')}`, extraArrows, extraHl };
+  }
+  if (ps.skewer) {
+    extraArrows.push({ from: m0.to, to: ps.skewer.target.sq, color: 'rgba(255, 164, 89, 0.92)' }, { from: ps.skewer.target.sq, to: ps.skewer.behind.sq, color: 'rgba(250, 65, 45, 0.82)' });
+    extraHl.push({ sq: ps.skewer.behind.sq, color: 'rgba(250, 65, 45, 0.34)' });
+    return { tail: `, wkręcając spaghetti przez ${pf(ps.skewer.target.type, 'acc')} na ${pf(ps.skewer.behind.type, 'acc')}`, extraArrows, extraHl };
+  }
+
+  const battery = detectDiscoveredBattery(fenAfter0, m0);
+  if (battery) {
+    extraArrows.push({ from: battery.backSq, to: battery.target.sq, color: 'rgba(255, 164, 89, 0.94)' });
+    extraHl.push({ sq: battery.blocker.sq, color: 'rgba(92, 139, 176, 0.36)' }, { sq: battery.target.sq, color: 'rgba(250, 65, 45, 0.38)' });
+    const tDesc = battery.target.type === 'k' ? `króla (${battery.target.sq})` : `${pf(battery.target.type, 'acc')} na ${battery.target.sq}`;
+    const behindPart = battery.behind && battery.behind.type === 'k' ? ` z związaniem do króla na ${battery.behind.sq}` : '';
+    return { tail: `, tworząc baterię z ${pf(battery.blocker.type, 'ins')} (${battery.blocker.sq}) na ${tDesc}${behindPart} i grożąc biciem z odkrycia`, extraArrows, extraHl };
+  }
+
+  const oppFork = detectForkDetails(fenAfter0, m0);
+  if (oppFork.isStrong && oppFork.targets.length >= 2) {
+    const t0 = oppFork.targets[0], t1 = oppFork.targets[1];
+    extraArrows.push({ from: m0.to, to: t0.sq, color: 'rgba(255, 164, 89, 0.92)' }, { from: m0.to, to: t1.sq, color: 'rgba(255, 164, 89, 0.92)' });
+    extraHl.push({ sq: t0.sq, color: 'rgba(255, 164, 89, 0.36)' }, { sq: t1.sq, color: 'rgba(255, 164, 89, 0.36)' });
+    return { tail: `, zakładając mocne widełki na ${t0.text} oraz ${t1.text}`, extraArrows, extraHl };
+  }
+
+  if (m0.piece === 'p' && ['c4', 'd4', 'e4', 'c5', 'd5', 'e5'].includes(m0.to) && pvSim.steps.length >= 3) {
+    const s1 = pvSim.steps[1];
+    const s2 = pvSim.steps[2];
+    if (s1 && s2 && s1.mv.captured && s1.mv.to === m0.to && s2.mv.captured && s2.mv.to === m0.to) {
+      const s2Targets = findDirectTargetsFromSquare(s2.fenAfter, s2.mv.to, s2.mv.piece, oppColor);
+      const queenOrRookHit = s2Targets.find(t => (t.type === 'q' || t.type === 'r') && PIECE_VAL[t.type] > PIECE_VAL[s2.mv.piece]);
+      if (queenOrRookHit) {
+        extraArrows.push({ from: s2.mv.from, to: s2.mv.to, color: 'rgba(129, 182, 76, 0.9)' }, { from: s2.mv.to, to: queenOrRookHit.sq, color: 'rgba(255, 164, 89, 0.92)' });
+        extraHl.push({ sq: queenOrRookHit.sq, color: 'rgba(255, 164, 89, 0.38)' });
+        return {
+          tail: `, uderzając w centrum — po wymianie (${s1.mv.san} ${s2.mv.san}) ${pf(s2.mv.piece, 'nom')} wchodzi z tempem na ${pf(queenOrRookHit.type, 'acc')} na ${queenOrRookHit.sq}`,
+          extraArrows,
+          extraHl
+        };
+      }
+      extraArrows.push({ from: s2.mv.from, to: s2.mv.to, color: 'rgba(129, 182, 76, 0.85)' });
+      return {
+        tail: `, rozbijając centrum — po wymianie (${s1.mv.san} ${s2.mv.san}) otwiera linie dla swoich figur i przejmuje inicjatywę`,
+        extraArrows,
+        extraHl
+      };
+    }
+  }
+
+  const targets = findDirectTargetsFromSquare(fenAfter0, m0.to, m0.piece, oppColor);
+  const undefendedTargets = targets.filter(t => t.type !== 'k' && !isSquareDefendedByColor(fenAfter0, t.sq, moverColor));
+  const undefValuable = undefendedTargets.filter(t => t.val >= 3);
+
+  if (undefValuable.length >= 1) {
+    const t = undefValuable[0];
+    extraArrows.push({ from: m0.to, to: t.sq, color: 'rgba(255, 164, 89, 0.9)' });
+    extraHl.push({ sq: t.sq, color: 'rgba(255, 164, 89, 0.36)' });
+    return { tail: `, grożąc biciem ${apText('niebroniony', t.type, 'gen')} na ${t.sq}`, extraArrows, extraHl };
+  }
+  if (pvSim.steps.some((st, idx) => idx % 2 === 0 && st.isMate)) return { tail: `, wciągając króla w forsowną siatkę matową`, extraArrows, extraHl };
+  if (realLoss >= 2) return { tail: `, co po serii wymian kończy się stratą materiału`, extraArrows, extraHl };
+  if (realLoss === 1) return { tail: `, co po wymianach daje czystego piona przewagi`, extraArrows, extraHl };
+  if (g.in_check()) return { tail: `, wyrywając tempo szachem i rozbijając koordynację`, extraArrows, extraHl };
+  if (undefendedTargets.length >= 1) {
+    const t = undefendedTargets[0];
+    extraArrows.push({ from: m0.to, to: t.sq, color: 'rgba(255, 164, 89, 0.86)' });
+    extraHl.push({ sq: t.sq, color: 'rgba(255, 164, 89, 0.34)' });
+    return { tail: `, atakując ${apText('niebroniony', t.type, 'acc')} na ${t.sq}`, extraArrows, extraHl };
+  }
+
+  const matNow = materialBalance(fenAfter);
+  const replyPhase = (matNow.w + matNow.b) <= 24 ? 'endgame' : ((matNow.w + matNow.b) >= 64 ? 'opening' : 'middlegame');
+  const strat = analyzeConcreteStrategicEffect(fenAfter, m0, fenAfter0, replyPhase);
+  if (strat) {
+    extraArrows.push(...strat.arrows.slice(1));
+    extraHl.push(...strat.highlights);
+    return { tail: `, co ${strat.text}`, extraArrows, extraHl };
+  }
+  if (m0.captured) {
+    return pvSim.steps.some(st => st.mv.captured === 'q')
+      ? { tail: `, wymieniając hetmany i rozbijając strukturę na swoją korzyść`, extraArrows, extraHl }
+      : { tail: `, otwierając centrum i poprawiając ustawienie swoich figur`, extraArrows, extraHl };
+  }
+  if (m0.piece === 'r' && isFileOpenForSide(g.board(), m0.to[0], oppColor)) {
+    extraHl.push(...fileHighlights(m0.to[0], 'rgba(255, 164, 89, 0.24)'));
+    return { tail: `, przejmując otwartą kolumnę ${m0.to[0]}`, extraArrows, extraHl };
+  }
+  if (isPassedPawnMove(fenAfter0, m0)) return { tail: `, puszczając do przodu wolnego piona`, extraArrows, extraHl };
+  if (m0.flags.includes('k') || m0.flags.includes('q')) return { tail: `, chowając króla w bezpiecznym miejscu i łącząc wieże`, extraArrows, extraHl };
+  return { tail: `, przejmując aktywność i spychając drugą stronę do obrony`, extraArrows, extraHl };
 }
 
 function detectCounterRefute(ctx) {
@@ -1160,109 +1356,6 @@ function detectRichMotifs(entryCtx) {
   };
 }
 
-function describeReplyPurpose(fenAfter, evalAfter, moverColor) {
-  const pv = evalAfter && evalAfter.lines && evalAfter.lines[0] ? evalAfter.lines[0].pv : [];
-  if (!pv.length) return { tail: '', extraArrows: [], extraHl: [] };
-
-  const g = new Chess(fenAfter);
-  const u0 = pv[0];
-  const m0 = g.move({ from: u0.slice(0,2), to: u0.slice(2,4), promotion: u0[4] || 'q' });
-  if (!m0) return { tail: '', extraArrows: [], extraHl: [] };
-
-  const oppColor = m0.color;
-  const fenAfter0 = g.fen();
-  const extraArrows = [];
-  const extraHl = [];
-  const pvSim = simulatePvExchange(fenAfter, pv, moverColor, 12);
-  const realLoss = -pvSim.netDeltaAfterExchange;
-
-  if (g.in_checkmate()) return { tail: ' i od razu dać mata', extraArrows, extraHl };
-
-  const dblChk = detectDoubleCheck(fenAfter0, m0);
-  if (dblChk) {
-    dblChk.checkers.forEach(ch => extraArrows.push({ from: ch.sq, to: dblChk.kingSq, color: 'rgba(250, 65, 45, 0.94)' }));
-    extraHl.push({ sq: dblChk.kingSq, color: 'rgba(250, 65, 45, 0.42)' });
-    return { tail: `, dając zabójczy podwójny szach na króla`, extraArrows, extraHl };
-  }
-
-  const trapped = detectTrappedPieceAfterRefutation(fenAfter0, moverColor, null);
-  if (trapped && trapped.isAttacked) {
-    extraArrows.push({ from: m0.to, to: trapped.sq, color: 'rgba(255, 164, 89, 0.94)' });
-    extraHl.push({ sq: trapped.sq, color: 'rgba(250, 65, 45, 0.42)' });
-    trapped.unsafeEscapes.forEach(sq => extraHl.push({ sq, color: 'rgba(255, 164, 89, 0.28)' }));
-    const escTxt = trapped.unsafeEscapes.length ? ` (pola ucieczki ${trapped.unsafeEscapes.join(', ')} są pod biciem)` : ' (nie ma ani jednego pola ucieczki)';
-    return { tail: `, łapiąc ${pf(trapped.piece, 'acc')} na ${trapped.sq} w pułapkę${escTxt}`, extraArrows, extraHl };
-  }
-
-  const ps = detectPinOrSkewer(fenAfter0, m0);
-  if (ps.pin) {
-    extraArrows.push({ from: m0.to, to: ps.pin.target.sq, color: 'rgba(255, 164, 89, 0.92)' }, { from: ps.pin.target.sq, to: ps.pin.behind.sq, color: 'rgba(250, 65, 45, 0.82)' });
-    extraHl.push({ sq: ps.pin.target.sq, color: 'rgba(255, 164, 89, 0.36)' });
-    return { tail: `, wiążąc ${pf(ps.pin.target.type, 'acc')} na ${ps.pin.target.sq} do ${pf(ps.pin.behind.type, 'gen')}`, extraArrows, extraHl };
-  }
-  if (ps.skewer) {
-    extraArrows.push({ from: m0.to, to: ps.skewer.target.sq, color: 'rgba(255, 164, 89, 0.92)' }, { from: ps.skewer.target.sq, to: ps.skewer.behind.sq, color: 'rgba(250, 65, 45, 0.82)' });
-    extraHl.push({ sq: ps.skewer.behind.sq, color: 'rgba(250, 65, 45, 0.34)' });
-    return { tail: `, wkręcając spaghetti przez ${pf(ps.skewer.target.type, 'acc')} na ${pf(ps.skewer.behind.type, 'acc')}`, extraArrows, extraHl };
-  }
-
-  const battery = detectDiscoveredBattery(fenAfter0, m0);
-  if (battery) {
-    extraArrows.push({ from: battery.backSq, to: battery.target.sq, color: 'rgba(255, 164, 89, 0.94)' });
-    extraHl.push({ sq: battery.blocker.sq, color: 'rgba(92, 139, 176, 0.36)' }, { sq: battery.target.sq, color: 'rgba(250, 65, 45, 0.38)' });
-    const tDesc = battery.target.type === 'k' ? `króla (${battery.target.sq})` : `${pf(battery.target.type, 'acc')} na ${battery.target.sq}`;
-    const behindPart = battery.behind && battery.behind.type === 'k' ? ` z związaniem do króla na ${battery.behind.sq}` : '';
-    return { tail: `, tworząc baterię z ${pf(battery.blocker.type, 'ins')} (${battery.blocker.sq}) na ${tDesc}${behindPart} i grożąc biciem z odkrycia`, extraArrows, extraHl };
-  }
-
-  const oppFork = detectForkDetails(fenAfter0, m0);
-  if (oppFork.isStrong && oppFork.targets.length >= 2) {
-    const t0 = oppFork.targets[0], t1 = oppFork.targets[1];
-    extraArrows.push({ from: m0.to, to: t0.sq, color: 'rgba(255, 164, 89, 0.92)' }, { from: m0.to, to: t1.sq, color: 'rgba(255, 164, 89, 0.92)' });
-    extraHl.push({ sq: t0.sq, color: 'rgba(255, 164, 89, 0.36)' }, { sq: t1.sq, color: 'rgba(255, 164, 89, 0.36)' });
-    return { tail: `, zakładając mocne widełki na ${t0.text} oraz ${t1.text}`, extraArrows, extraHl };
-  }
-
-  const targets = findDirectTargetsFromSquare(fenAfter0, m0.to, m0.piece, oppColor);
-  const undefendedTargets = targets.filter(t => t.type !== 'k' && !isSquareDefendedByColor(fenAfter0, t.sq, moverColor));
-  const undefValuable = undefendedTargets.filter(t => t.val >= 3);
-
-  if (undefValuable.length >= 1) {
-    const t = undefValuable[0];
-    extraArrows.push({ from: m0.to, to: t.sq, color: 'rgba(255, 164, 89, 0.9)' });
-    extraHl.push({ sq: t.sq, color: 'rgba(255, 164, 89, 0.36)' });
-    return { tail: `, grożąc biciem ${apText('niebroniony', t.type, 'gen')} na ${t.sq}`, extraArrows, extraHl };
-  }
-  if (pvSim.steps.some((st, idx) => idx % 2 === 0 && st.isMate)) return { tail: `, wciągając króla w forsowną siatkę matową`, extraArrows, extraHl };
-  if (realLoss >= 2) return { tail: `, co po serii wymian kończy się stratą materiału`, extraArrows, extraHl };
-  if (realLoss === 1) return { tail: `, co po wymianach daje czystego piona przewagi`, extraArrows, extraHl };
-  if (g.in_check()) return { tail: `, wyrywając tempo szachem i rozbijając koordynację`, extraArrows, extraHl };
-  if (undefendedTargets.length >= 1) {
-    const t = undefendedTargets[0];
-    extraArrows.push({ from: m0.to, to: t.sq, color: 'rgba(255, 164, 89, 0.86)' });
-    extraHl.push({ sq: t.sq, color: 'rgba(255, 164, 89, 0.34)' });
-    return { tail: `, atakując ${apText('niebroniony', t.type, 'acc')} na ${t.sq}`, extraArrows, extraHl };
-  }
-
-  const strat = analyzeConcreteStrategicEffect(fenAfter, m0, fenAfter0, 'middlegame');
-  if (strat) {
-    extraArrows.push(...strat.arrows.slice(1));
-    extraHl.push(...strat.highlights);
-    return { tail: `, co ${strat.text}`, extraArrows, extraHl };
-  }
-  if (m0.captured) {
-    return pvSim.steps.some(st => st.mv.captured === 'q')
-      ? { tail: `, wymieniając hetmany i rozbijając strukturę na swoją korzyść`, extraArrows, extraHl }
-      : { tail: `, otwierając centrum i poprawiając ustawienie swoich figur`, extraArrows, extraHl };
-  }
-  if (m0.piece === 'r' && isFileOpenForSide(g.board(), m0.to[0], oppColor)) {
-    extraHl.push(...fileHighlights(m0.to[0], 'rgba(255, 164, 89, 0.24)'));
-    return { tail: `, przejmując otwartą kolumnę ${m0.to[0]}`, extraArrows, extraHl };
-  }
-  if (isPassedPawnMove(fenAfter0, m0)) return { tail: `, puszczając do przodu wolnego piona`, extraArrows, extraHl };
-  if (m0.flags.includes('k') || m0.flags.includes('q')) return { tail: `, chowając króla w bezpiecznym miejscu i łącząc wieże`, extraArrows, extraHl };
-  return { tail: `, przejmując aktywność i spychając drugą stronę do obrony`, extraArrows, extraHl };
-}
 
 function summarizePvPayoff(fenStart, pv, evalObj, sideColor, isMePerspective) {
   const pvSim = simulatePvExchange(fenStart, pv, sideColor, 12);
