@@ -915,63 +915,213 @@ function injectExtraStyles() {
       cursor: pointer;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
-      transition: background 0.12s ease, filter 0.12s ease;
+      transition: background 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
     }
     .coach-mate-inline.danger {
       background: rgba(235, 64, 52, 0.16);
       color: #b42218;
       border-bottom: 2px solid rgba(235, 64, 52, 0.55);
     }
-    .coach-mate-inline.danger:hover { background: rgba(235, 64, 52, 0.28); }
+    .coach-mate-inline.danger:hover,
+    .coach-mate-inline.danger.is-active {
+      background: #eb4034;
+      color: #ffffff;
+      border-bottom-color: #961a11;
+      box-shadow: 0 0 0 2px rgba(235, 64, 52, 0.35);
+    }
     .coach-mate-inline.warn {
       background: rgba(235, 168, 24, 0.2);
       color: #8a5600;
       border-bottom: 2px solid rgba(235, 168, 24, 0.6);
     }
-    .coach-mate-inline.warn:hover { background: rgba(235, 168, 24, 0.32); }
+    .coach-mate-inline.warn:hover,
+    .coach-mate-inline.warn.is-active {
+      background: #e09f14;
+      color: #ffffff;
+      border-bottom-color: #8a5600;
+      box-shadow: 0 0 0 2px rgba(235, 168, 24, 0.4);
+    }
     .coach-mate-inline.win {
       background: rgba(114, 173, 55, 0.18);
       color: #2f5c0d;
       border-bottom: 2px solid rgba(114, 173, 55, 0.58);
     }
-    .coach-mate-inline.win:hover { background: rgba(114, 173, 55, 0.3); }
+    .coach-mate-inline.win:hover,
+    .coach-mate-inline.win.is-active {
+      background: #6ea637;
+      color: #ffffff;
+      border-bottom-color: #3d6318;
+      box-shadow: 0 0 0 2px rgba(114, 173, 55, 0.38);
+    }
     .coach-mate-inline.miss {
       background: rgba(58, 134, 212, 0.17);
       color: #165596;
       border-bottom: 2px solid rgba(58, 134, 212, 0.55);
     }
-    .coach-mate-inline.miss:hover { background: rgba(58, 134, 212, 0.28); }
+    .coach-mate-inline.miss:hover,
+    .coach-mate-inline.miss.is-active {
+      background: #2f7fd1;
+      color: #ffffff;
+      border-bottom-color: #154d87;
+      box-shadow: 0 0 0 2px rgba(58, 134, 212, 0.38);
+    }
+    .coach-expand-dots {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin-left: 4px;
+      padding: 0 7px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.08);
+      color: #302e2b;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .coach-expand-dots:hover,
+    .coach-expand-dots:active {
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .coach-inline-deep {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #3b3834;
+    }
+    .coach-inline-deep.hidden { display: none !important; }
     .mobile-review-slot.hidden { display: none !important; }
+
     @media (max-width: 900px) {
-      body.mobile-review-active {
+      html, body {
+        height: auto !important;
+        min-height: 100% !important;
         overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overflow-anchor: none !important;
       }
-      body.mobile-review-active .piotrek-layout-root {
+      .piotrek-layout-root {
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 8px !important;
-        padding: 6px 6px 24px 6px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        overflow-anchor: none !important;
         width: 100% !important;
         box-sizing: border-box !important;
+      }
+      body.mobile-hide-board .piotrek-board-col {
+        display: none !important;
+      }
+      .piotrek-board-col {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .piotrek-eval-board-pair {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .piotrek-eval-board-pair #eval-bar {
+        order: 0 !important;
+        width: 18px !important;
+        min-width: 18px !important;
+        max-width: 18px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        align-self: stretch !important;
+        flex: 0 0 18px !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+      }
+      .piotrek-eval-board-pair #eval-fill-white {
+        width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+      }
+      .piotrek-eval-board-pair #eval-text-top {
+        top: 4px !important;
+        left: 0 !important;
+        right: 0 !important;
+        font-size: 8px !important;
+        text-align: center !important;
+      }
+      .piotrek-eval-board-pair #eval-text-bot {
+        bottom: 4px !important;
+        left: 0 !important;
+        right: 0 !important;
+        font-size: 8px !important;
+        text-align: center !important;
+      }
+      .piotrek-eval-board-pair #board-wrapper {
+        order: 1 !important;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        aspect-ratio: 1 / 1 !important;
+      }
+      .piotrek-panel-col {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+      }
+      #view-start-hub:not(.hidden),
+      #view-tasks-hub:not(.hidden),
+      #view-daily:not(.hidden),
+      #view-tree:not(.hidden),
+      #view-puzzles:not(.hidden),
+      #view-home:not(.hidden) {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body.mobile-review-active .piotrek-layout-root {
+        gap: 6px !important;
+        padding: 6px 6px 24px 6px !important;
       }
       body.mobile-review-active .mobile-rv-header {
         order: 1 !important;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 4px 2px;
+        padding: 2px 2px;
       }
       .mrv-hdr-title {
         font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 700;
         color: #ffffff;
         letter-spacing: 0.2px;
       }
       .mrv-hdr-btn {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
         border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, 0.12);
         background: rgba(255, 255, 255, 0.07);
@@ -984,19 +1134,24 @@ function injectExtraStyles() {
       body.mobile-review-active #mobile-review-top {
         order: 2 !important;
         width: 100% !important;
+        height: 108px !important;
+        min-height: 108px !important;
+        max-height: 108px !important;
+        overflow-y: auto !important;
         margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      body.mobile-review-active #mobile-review-top.is-expanded {
+        height: auto !important;
+        max-height: 230px !important;
       }
       body.mobile-review-active #mobile-review-top img,
       body.mobile-review-active #mobile-review-top svg.coach-svg {
-        max-width: 58px !important;
-        max-height: 58px !important;
+        max-width: 54px !important;
+        max-height: 54px !important;
       }
       body.mobile-review-active .piotrek-board-col {
         order: 3 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
       }
       body.mobile-review-active #mobile-review-ribbon {
         order: 4 !important;
@@ -1010,7 +1165,7 @@ function injectExtraStyles() {
       }
       .mrv-arrow-btn {
         width: 34px;
-        height: 38px;
+        height: 36px;
         flex-shrink: 0;
         border: none;
         border-radius: 8px;
@@ -1038,7 +1193,7 @@ function injectExtraStyles() {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 6px 8px;
+        padding: 5px 8px;
         border: none;
         border-bottom: 2.5px solid transparent;
         border-radius: 7px;
@@ -1063,7 +1218,7 @@ function injectExtraStyles() {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 0 2px 0;
+        padding: 4px 0 2px 0;
       }
       .mrv-icon-btn {
         width: 44px;
@@ -1078,6 +1233,11 @@ function injectExtraStyles() {
         align-items: center;
         justify-content: center;
         cursor: pointer;
+      }
+      .mrv-icon-btn.is-playing {
+        background: linear-gradient(180deg, #8ec755 0%, #73a641 100%);
+        border-bottom-color: #4a7225;
+        color: #ffffff;
       }
       .mrv-icon-btn:active { transform: translateY(1px); }
       .mrv-next-btn {
@@ -1100,104 +1260,9 @@ function injectExtraStyles() {
       .mrv-next-btn:active { transform: translateY(1px); border-bottom-width: 2px; }
       body.mobile-review-active .piotrek-panel-col {
         order: 6 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
         margin: 8px 0 0 0 !important;
       }
       body.mobile-review-active #nav-footer { display: none !important; }
-    }
-    @media (max-width: 900px) {
-      html, body {
-        height: auto !important;
-        min-height: 100% !important;
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
-      }
-      .piotrek-layout-root {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-      }
-      body.mobile-hide-board .piotrek-board-col {
-        display: none !important;
-      }
-      .piotrek-panel-col {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        box-sizing: border-box !important;
-      }
-      #view-start-hub:not(.hidden),
-      #view-tasks-hub:not(.hidden),
-      #view-daily:not(.hidden),
-      #view-tree:not(.hidden),
-      #view-puzzles:not(.hidden),
-      #view-home:not(.hidden) {
-        display: block !important;
-        width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .piotrek-eval-row {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: stretch !important;
-        flex-wrap: nowrap !important;
-        gap: 6px !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-      }
-      .piotrek-eval-row #eval-bar {
-        order: 0 !important;
-        width: 18px !important;
-        min-width: 18px !important;
-        max-width: 18px !important;
-        height: auto !important;
-        min-height: 0 !important;
-        align-self: stretch !important;
-        flex: 0 0 18px !important;
-        flex-direction: column !important;
-        margin: 0 !important;
-      }
-      .piotrek-eval-row #eval-fill-white {
-        width: 100% !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        top: auto !important;
-      }
-      .piotrek-eval-row #eval-text-top {
-        top: 4px !important;
-        left: 0 !important;
-        right: 0 !important;
-        font-size: 8px !important;
-        text-align: center !important;
-      }
-      .piotrek-eval-row #eval-text-bot {
-        bottom: 4px !important;
-        left: 0 !important;
-        right: 0 !important;
-        font-size: 8px !important;
-        text-align: center !important;
-      }
-      .piotrek-eval-row #board-wrapper {
-        order: 1 !important;
-        flex: 1 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-        aspect-ratio: 1 / 1 !important;
-      }
     }
   `;
   document.head.appendChild(style);
@@ -2988,7 +3053,10 @@ function tryUserMove(fromSq, toSq) {
       const pill = document.getElementById('review-eval-pill');
       pill.textContent = formatEval(evAfter.cp, evAfter.mate);
       pill.classList.toggle('dark', (evAfter.mate !== null ? evAfter.mate < 0 : evAfter.cp < 0));
-      document.getElementById('review-coach-text').innerHTML = customEntry.explanation.shortHtml;
+      const coachEl = document.getElementById('review-coach-text');
+      coachEl.innerHTML = ensureExpandDotsInCoachHtml(customEntry.explanation.shortHtml, customEntry.explanation.deepText);
+      bindCoachInlineHover(coachEl);
+      renderCoachInlineDeep(customEntry, false);
       bindCoachInlineHover(document.getElementById('review-coach-text'));
       els.deepBox.innerHTML = customEntry.explanation.deepText;
       setCoachMood(meta.mood);
@@ -3009,6 +3077,7 @@ function tryUserMove(fromSq, toSq) {
 function onSquareClick(sqName) {
   if (Date.now() < State.suppressNextClickUntil) return;
   clearUserDrawings();
+  MobileLayout.stopAutoPlay();
   if (PuzzleTrainer.isActive() && !PuzzleTrainer.canMove()) return;
   if (typeof ModesHub !== 'undefined' && ModesHub.isActive() && !ModesHub.canMove()) return;
   const g = new Chess(getCurrentFen());
@@ -3539,10 +3608,50 @@ function buildMateCoachSentence(alertObj) {
 }
 
 
+
+
+function ensureExpandDotsInCoachHtml(html, deepText) {
+  const cleanDeep = String(deepText || '').trim();
+  if (!cleanDeep) return html;
+  if (/data-coach-expand|coach-more-btn|coach-dots|\.\.\.|•••|…/.test(html)) return html;
+  return `${html} <button type="button" class="coach-expand-dots" data-coach-expand="1" title="Rozwiń wyjaśnienie">•••</button>`;
+}
+
+function renderCoachInlineDeep(entry, expanded = false) {
+  const coachEl = document.getElementById('review-coach-text');
+  if (!coachEl || !coachEl.parentElement) return;
+  let box = document.getElementById('coach-inline-deep');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'coach-inline-deep';
+    box.className = 'coach-inline-deep hidden';
+    coachEl.insertAdjacentElement('afterend', box);
+  }
+  const deepTxt = entry && entry.explanation && entry.explanation.deepText ? String(entry.explanation.deepText).trim() : '';
+  if (expanded && deepTxt) {
+    box.innerHTML = deepTxt;
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+  const topSlot = document.getElementById('mobile-review-top');
+  if (topSlot) topSlot.classList.toggle('is-expanded', Boolean(expanded && deepTxt));
+}
+
+function toggleCoachInlineDeep() {
+  const box = document.getElementById('coach-inline-deep');
+  const entry = (State.exploring && State.exploreEntry) ? State.exploreEntry : getActiveEntry();
+  const isCurrentlyOpen = box && !box.classList.contains('hidden');
+  renderCoachInlineDeep(entry, !isCurrentlyOpen);
+}
+
 function bindCoachInlineHover(containerEl) {
   if (!containerEl || containerEl.dataset.inlineFxBound) return;
   containerEl.dataset.inlineFxBound = '1';
-  containerEl.addEventListener('mouseover', (e) => {
+
+  containerEl.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
     const sp = e.target.closest('[data-coach-fx]');
     if (!sp) return;
     try {
@@ -3550,28 +3659,68 @@ function bindCoachInlineHover(containerEl) {
       renderArrowsOnly();
     } catch (err) {}
   });
-  containerEl.addEventListener('mouseout', (e) => {
+
+  containerEl.addEventListener('pointerout', (e) => {
+    if (e.pointerType !== 'mouse') return;
     const sp = e.target.closest('[data-coach-fx]');
     if (!sp) return;
-    State.hoverFx = null;
+    const pinned = containerEl.querySelector('[data-coach-fx].is-active');
+    if (pinned) {
+      try { State.hoverFx = JSON.parse(decodeURIComponent(pinned.dataset.coachFx)); } catch (err) { State.hoverFx = null; }
+    } else {
+      State.hoverFx = null;
+    }
     renderArrowsOnly();
   });
+
   containerEl.addEventListener('click', (e) => {
+    const dotsBtn = e.target.closest('[data-coach-expand], .coach-more-btn, .coach-dots, .coach-expand-btn, button');
+    if (dotsBtn && (
+      dotsBtn.hasAttribute('data-coach-expand') ||
+      dotsBtn.classList.contains('coach-more-btn') ||
+      dotsBtn.classList.contains('coach-dots') ||
+      dotsBtn.classList.contains('coach-expand-btn') ||
+      /^[.•…\s]{2,5}$/.test((dotsBtn.textContent || '').trim())
+    )) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCoachInlineDeep();
+      return;
+    }
+
     const sp = e.target.closest('[data-coach-fx]');
     if (!sp) return;
-    try {
-      const fx = JSON.parse(decodeURIComponent(sp.dataset.coachFx));
-      const same = State.hoverFx && JSON.stringify(State.hoverFx) === JSON.stringify(fx);
-      State.hoverFx = same ? null : fx;
-      renderArrowsOnly();
-    } catch (err) {}
+    e.preventDefault();
+    e.stopPropagation();
+    const wasActive = sp.classList.contains('is-active');
+    containerEl.querySelectorAll('[data-coach-fx].is-active').forEach(el => el.classList.remove('is-active'));
+    if (wasActive) {
+      State.hoverFx = null;
+    } else {
+      sp.classList.add('is-active');
+      try {
+        State.hoverFx = JSON.parse(decodeURIComponent(sp.dataset.coachFx));
+      } catch (err) {
+        State.hoverFx = null;
+      }
+    }
+    renderArrowsOnly();
   });
 }
 
 const MobileLayout = (() => {
   let active = false;
+  let boardMounted = false;
   let coachNode = null;
   let coachMarker = null;
+  let evalMarker = null;
+  let wrapperMarker = null;
+  let barMarkers = [];
+  let movedBars = [];
+  let autoPlayTimer = null;
+
+  const PLAY_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.4 1.8.9l11.2-7.2c.7-.4.7-1.4 0-1.8L8.8 3.9C8 3.4 7 3.9 7 4.8z"/></svg>`;
+  const PAUSE_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>`;
 
   function findCoachCard() {
     const txt = document.getElementById('review-coach-text');
@@ -3581,6 +3730,127 @@ const MobileLayout = (() => {
       cur = cur.parentElement;
     }
     return cur && cur.parentElement === els.viewReview ? cur : null;
+  }
+
+  function updateAutoPlayBtn() {
+    const btn = document.querySelector('#mobile-review-dock [data-mrv-dock="play"]');
+    if (!btn) return;
+    const playing = Boolean(autoPlayTimer);
+    btn.classList.toggle('is-playing', playing);
+    btn.title = playing ? 'Zatrzymaj odtwarzanie' : 'Odtwórz partię';
+    btn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+  }
+
+  function stopAutoPlay() {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+    updateAutoPlayBtn();
+  }
+
+  function startAutoPlay() {
+    if (!State.moves || !State.moves.length) return;
+    stopAutoPlay();
+    if (State.exploring) returnToGame();
+    if (State.currentIndex >= State.moves.length) {
+      goToMove(0, false);
+    }
+    const step = () => {
+      if (State.mode !== 'review' || State.exploring || !State.moves.length) {
+        stopAutoPlay();
+        return;
+      }
+      if (State.currentIndex >= State.moves.length) {
+        stopAutoPlay();
+        return;
+      }
+      goToMove(State.currentIndex + 1, true);
+      if (State.currentIndex >= State.moves.length) {
+        stopAutoPlay();
+      }
+    };
+    step();
+    if (State.currentIndex < State.moves.length) {
+      autoPlayTimer = setInterval(step, 950);
+    }
+    updateAutoPlayBtn();
+  }
+
+  function toggleAutoPlay() {
+    if (autoPlayTimer) stopAutoPlay();
+    else startAutoPlay();
+  }
+
+  function mountMobileBoardLayout() {
+    if (boardMounted) return;
+    const boardCol = document.querySelector('.piotrek-board-col');
+    if (!boardCol || !els.evalBar || !els.wrapper) return;
+
+    const bars = Array.from(boardCol.querySelectorAll('.player-bar, .player-row, [id*="player-top"], [id*="player-bot"], [id*="player-bottom"]'))
+      .filter((el, idx, arr) => arr.indexOf(el) === idx && !el.contains(els.wrapper) && !el.contains(els.evalBar));
+
+    let pair = document.getElementById('mobile-eval-board-pair');
+    if (!pair) {
+      pair = document.createElement('div');
+      pair.id = 'mobile-eval-board-pair';
+      pair.className = 'piotrek-eval-board-pair';
+    }
+
+    if (!evalMarker) evalMarker = document.createComment('eval-origin');
+    if (!wrapperMarker) wrapperMarker = document.createComment('wrapper-origin');
+
+    if (els.evalBar.parentNode) els.evalBar.parentNode.insertBefore(evalMarker, els.evalBar);
+    if (els.wrapper.parentNode) els.wrapper.parentNode.insertBefore(wrapperMarker, els.wrapper);
+
+    pair.appendChild(els.evalBar);
+    pair.appendChild(els.wrapper);
+
+    barMarkers = [];
+    movedBars = [];
+    if (bars.length >= 2) {
+      const topBar = bars[0];
+      const botBar = bars[bars.length - 1];
+      [topBar, botBar].forEach((b, i) => {
+        const mk = document.createComment(`pbar-origin-${i}`);
+        if (b.parentNode) b.parentNode.insertBefore(mk, b);
+        barMarkers.push(mk);
+        movedBars.push(b);
+      });
+      boardCol.insertBefore(topBar, boardCol.firstChild);
+      topBar.insertAdjacentElement('afterend', pair);
+      pair.insertAdjacentElement('afterend', botBar);
+    } else if (wrapperMarker.parentNode) {
+      wrapperMarker.parentNode.insertBefore(pair, wrapperMarker);
+    } else {
+      boardCol.appendChild(pair);
+    }
+
+    boardMounted = true;
+  }
+
+  function unmountMobileBoardLayout() {
+    if (!boardMounted) return;
+    if (evalMarker && evalMarker.parentNode && els.evalBar) {
+      evalMarker.parentNode.insertBefore(els.evalBar, evalMarker);
+      evalMarker.remove();
+    }
+    if (wrapperMarker && wrapperMarker.parentNode && els.wrapper) {
+      wrapperMarker.parentNode.insertBefore(els.wrapper, wrapperMarker);
+      wrapperMarker.remove();
+    }
+    movedBars.forEach((b, i) => {
+      const mk = barMarkers[i];
+      if (mk && mk.parentNode && b) {
+        mk.parentNode.insertBefore(b, mk);
+        mk.remove();
+      }
+    });
+    movedBars = [];
+    barMarkers = [];
+    const pair = document.getElementById('mobile-eval-board-pair');
+    if (pair) pair.remove();
+    boardMounted = false;
   }
 
   function ensureMobileNodes() {
@@ -3605,8 +3875,12 @@ const MobileLayout = (() => {
       topBar.addEventListener('click', (e) => {
         const b = e.target.closest('[data-mrv-act]');
         if (!b) return;
-        if (b.dataset.mrvAct === 'menu') switchMode('hub');
-        else if (b.dataset.mrvAct === 'flip') {
+        e.preventDefault();
+        b.blur();
+        if (b.dataset.mrvAct === 'menu') {
+          stopAutoPlay();
+          switchMode('hub');
+        } else if (b.dataset.mrvAct === 'flip') {
           State.flipped = !State.flipped;
           renderBoard(false);
         }
@@ -3640,6 +3914,8 @@ const MobileLayout = (() => {
         const nav = e.target.closest('[data-mrv-nav]');
         if (nav) {
           e.preventDefault();
+          nav.blur();
+          stopAutoPlay();
           const delta = parseInt(nav.dataset.mrvNav, 10) || 0;
           if (State.lineState) renderLineExplorerStep(State.lineState.step + delta, true);
           else goToMove(State.currentIndex + delta, true);
@@ -3647,6 +3923,9 @@ const MobileLayout = (() => {
         }
         const chip = e.target.closest('[data-mrv-ply]');
         if (chip) {
+          e.preventDefault();
+          chip.blur();
+          stopAutoPlay();
           const ply = parseInt(chip.dataset.mrvPly, 10);
           if (!isNaN(ply)) goToMove(ply, true);
         }
@@ -3663,8 +3942,8 @@ const MobileLayout = (() => {
         <button type="button" class="mrv-icon-btn" data-mrv-dock="best" title="Najlepszy ruch">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.4z"/></svg>
         </button>
-        <button type="button" class="mrv-icon-btn" data-mrv-dock="line" title="Pokaż wariant">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.4 1.8.9l11.2-7.2c.7-.4.7-1.4 0-1.8L8.8 3.9C8 3.4 7 3.9 7 4.8z"/></svg>
+        <button type="button" class="mrv-icon-btn" data-mrv-dock="play" title="Odtwórz partię">
+          ${PLAY_SVG}
         </button>
         <button type="button" class="mrv-icon-btn" data-mrv-dock="details" title="Szczegóły i warianty silnika">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -3678,16 +3957,19 @@ const MobileLayout = (() => {
         const b = e.target.closest('[data-mrv-dock]');
         if (!b) return;
         e.preventDefault();
+        b.blur();
         const act = b.dataset.mrvDock;
         if (act === 'best') {
+          stopAutoPlay();
           if (els.btnShowBest) els.btnShowBest.click();
-        } else if (act === 'line') {
-          const lineBtn = document.getElementById('btn-show-line') || document.querySelector('[data-action="show-line"]');
-          if (lineBtn) lineBtn.click();
+        } else if (act === 'play') {
+          toggleAutoPlay();
         } else if (act === 'details') {
+          stopAutoPlay();
           const panel = document.querySelector('.piotrek-panel-col');
           if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else if (act === 'next') {
+          stopAutoPlay();
           if (State.exploring && State.moves.length > 0 && els.btnReturnGame && !els.btnReturnGame.classList.contains('hidden')) {
             returnToGame();
           } else if (State.lineState) {
@@ -3723,18 +4005,19 @@ const MobileLayout = (() => {
     const activeEl = strip.querySelector('.mrv-chip.active');
     if (activeEl) {
       const targetLeft = activeEl.offsetLeft - (strip.clientWidth / 2) + (activeEl.clientWidth / 2);
-      strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      strip.scrollLeft = Math.max(0, targetLeft);
     }
   }
 
   function sync() {
     const isMobile = window.innerWidth <= 900;
     const wantMobileReview = isMobile && State.mode === 'review';
-    if (els.evalBar && els.evalBar.parentElement) {
-      els.evalBar.parentElement.classList.add('piotrek-eval-row');
-    }
     const hideBoardOnMobile = isMobile && ['hub', 'tasks', 'home'].includes(State.mode);
     document.body.classList.toggle('mobile-hide-board', hideBoardOnMobile);
+
+    if (isMobile) mountMobileBoardLayout();
+    else unmountMobileBoardLayout();
+
     const slots = ensureMobileNodes();
     if (!slots) return;
 
@@ -3752,6 +4035,7 @@ const MobileLayout = (() => {
       document.body.classList.add('mobile-review-active');
       active = true;
     } else if (!wantMobileReview && active) {
+      stopAutoPlay();
       if (coachNode && coachMarker && coachMarker.parentNode) {
         coachMarker.parentNode.insertBefore(coachNode, coachMarker);
         coachMarker.remove();
@@ -3764,10 +4048,13 @@ const MobileLayout = (() => {
       active = false;
     }
 
-    if (active) renderRibbon();
+    if (active) {
+      renderRibbon();
+      updateAutoPlayBtn();
+    }
   }
 
-  return { sync, renderRibbon };
+  return { sync, renderRibbon, stopAutoPlay };
 })();
 
 function refreshEntryPanel(entry) {
@@ -3775,8 +4062,9 @@ function refreshEntryPanel(entry) {
   entry.explanation = buildCoachExplanation(entry);
   enhanceCoachExplanation(entry);
   const coachEl = document.getElementById('review-coach-text');
-  coachEl.innerHTML = entry.explanation.shortHtml;
+  coachEl.innerHTML = ensureExpandDotsInCoachHtml(entry.explanation.shortHtml, entry.explanation.deepText);
   bindCoachInlineHover(coachEl);
+  renderCoachInlineDeep(entry, false);
   els.deepBox.innerHTML = entry.explanation.deepText;
   renderMateThreatBanner();
 }
@@ -3796,6 +4084,7 @@ function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
   clearUserDrawings();
   if (Math.abs(idx - State.currentIndex) > 1) State.skipNextAnim = true;
   State.exploring = false; State.exploreChess = null; State.exploreEval = null;
+  State.exploreEntry = null; State.exploreHistory = [];
   State.selectedSquare = null; State.hoverFx = null; State.lineFx = null;
   els.btnReturnGame.classList.add('hidden');
   els.deepBox.classList.remove('open');
@@ -3846,7 +4135,8 @@ function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
     document.getElementById('review-coach-text').textContent = 'Kliknij „Następny”, aby płynnie przejść do pierwszego kluczowego momentu, albo użyj strzałek po jednym ruchu.';
     els.deepBox.innerHTML = 'Przejdź do pierwszego ruchu, aby zobaczyć szczegóły.';
     setCoachMood('neutral');
-    renderMateThreatBanner(null);
+    renderCoachInlineDeep(null, false);
+    renderMateThreatBanner();
   }
 
   updatePuzzleButtons(reachedEndNow);
