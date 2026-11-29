@@ -1264,6 +1264,157 @@ function injectExtraStyles() {
       }
       body.mobile-review-active #nav-footer { display: none !important; }
     }
+    #board-wrapper {
+      position: relative !important;
+      padding: 0 !important;
+      border: none !important;
+      box-sizing: border-box !important;
+    }
+    #board {
+      display: grid !important;
+      grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+      grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-sizing: border-box !important;
+    }
+    #board .square {
+      position: relative !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      outline: none !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+    #board .square.hl-selected {
+      border: none !important;
+      box-shadow: inset 0 0 0 3px rgba(246, 191, 52, 0.85) !important;
+    }
+    #board-arrows, #board-badges {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-sizing: border-box !important;
+    }
+    @media (min-width: 901px) {
+      .piotrek-board-col {
+        max-width: none !important;
+        width: auto !important;
+        flex: 0 0 auto !important;
+      }
+      .piotrek-panel-col {
+        flex: 0 1 420px !important;
+        min-width: 340px !important;
+      }
+    }
+    @media (max-width: 900px) {
+      body.mobile-review-active .piotrek-layout-root,
+      .piotrek-layout-root {
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+      }
+      .piotrek-eval-board-pair {
+        gap: 4px !important;
+        justify-content: center !important;
+      }
+      .piotrek-eval-board-pair #eval-bar {
+        width: 14px !important;
+        min-width: 14px !important;
+        max-width: 14px !important;
+        flex: 0 0 14px !important;
+      }
+    }
+    .coach-inline-deep [data-coach-fx],
+    #deep-explanation-box [data-coach-fx],
+    .coach-hl, .coach-link, .coach-phrase, .coach-move-ref, .coach-inline-fx {
+      cursor: pointer;
+    }
+    .coach-hl.is-active, .coach-link.is-active, .coach-phrase.is-active,
+    .coach-move-ref.is-active, .coach-inline-fx.is-active {
+      background: rgba(246, 191, 52, 0.32) !important;
+      border-radius: 5px;
+      padding: 0 4px;
+      box-shadow: 0 0 0 2px rgba(246, 191, 52, 0.45);
+    }
+    .pz-mat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e6e3de;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .pz-mat-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ece9e3;
+    }
+    .pz-mat-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cfcbc4;
+    }
+    .pz-mat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .pz-mat-dot.w { background: #f4f2ee; border: 1.5px solid #2b2926; }
+    .pz-mat-dot.b { background: #1c1a18; border: 1.5px solid #e6e3de; }
+    .pz-mat-pieces {
+      font-size: 14px;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: #d8d4cd;
+      margin-left: auto;
+    }
+    .pz-mat-eq {
+      font-size: 11px;
+      color: #8f8a83;
+      letter-spacing: 0;
+    }
+    .pz-mat-adv {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(142, 199, 85, 0.22);
+      border: 1px solid rgba(142, 199, 85, 0.48);
+      color: #c8f596;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -2883,11 +3034,14 @@ function renderBoard(triggerSplash = false) {
   State.justDragged = false;
   State.skipNextAnim = false;
   renderPlayerBars();
+  renderPuzzleMaterialOverlay(fen, inPuzzle);
+  snapBoardToMultipleOf8();
 }
 
 function tryUserMove(fromSq, toSq) {
   cancelKeyJumpAnim();
   clearUserDrawings();
+  MobileLayout.stopAutoPlay();
 
   if (typeof ModesHub !== 'undefined' && ModesHub.isActive()) {
     return ModesHub.handleUserMove(fromSq, toSq);
@@ -2954,8 +3108,9 @@ function tryUserMove(fromSq, toSq) {
   document.getElementById('review-move-title').textContent = `Własny ruch: ${move.san}`;
   document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG('good', 26);
   document.getElementById('review-coach-text').textContent = 'Oceniam Twój ruch ze Stockfishem...';
+  renderCoachInlineDeep(null, false);
   setCoachMood('thinking');
-  renderMateThreatBanner(null);
+  renderMateThreatBanner();
 
   const evalReqId = (State.exploreReqId = (State.exploreReqId || 0) + 1);
   (async () => {
@@ -3053,14 +3208,17 @@ function tryUserMove(fromSq, toSq) {
       const pill = document.getElementById('review-eval-pill');
       pill.textContent = formatEval(evAfter.cp, evAfter.mate);
       pill.classList.toggle('dark', (evAfter.mate !== null ? evAfter.mate < 0 : evAfter.cp < 0));
+
       const coachEl = document.getElementById('review-coach-text');
-      coachEl.innerHTML = ensureExpandDotsInCoachHtml(customEntry.explanation.shortHtml, customEntry.explanation.deepText);
+      const linkedShort = linkifyCoachHtml(customEntry.explanation.shortHtml, customEntry);
+      coachEl.innerHTML = ensureExpandDotsInCoachHtml(linkedShort, customEntry.explanation.deepText);
       bindCoachInlineHover(coachEl);
       renderCoachInlineDeep(customEntry, false);
-      bindCoachInlineHover(document.getElementById('review-coach-text'));
-      els.deepBox.innerHTML = customEntry.explanation.deepText;
+      els.deepBox.innerHTML = linkifyCoachHtml(customEntry.explanation.deepText, customEntry);
+      bindCoachInlineHover(els.deepBox);
+
       setCoachMood(meta.mood);
-      renderMateThreatBanner(detectMateAlert(fenAfter, evAfter, move.color, fenBefore, evBefore));
+      renderMateThreatBanner();
       if (customEntry.cls === 'brilliant') SoundFX.play('brilliant');
       else if (customEntry.cls === 'great') SoundFX.play('great');
       else if (customEntry.cls === 'blunder') SoundFX.play('blunder');
@@ -3617,27 +3775,6 @@ function ensureExpandDotsInCoachHtml(html, deepText) {
   return `${html} <button type="button" class="coach-expand-dots" data-coach-expand="1" title="Rozwiń wyjaśnienie">•••</button>`;
 }
 
-function renderCoachInlineDeep(entry, expanded = false) {
-  const coachEl = document.getElementById('review-coach-text');
-  if (!coachEl || !coachEl.parentElement) return;
-  let box = document.getElementById('coach-inline-deep');
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'coach-inline-deep';
-    box.className = 'coach-inline-deep hidden';
-    coachEl.insertAdjacentElement('afterend', box);
-  }
-  const deepTxt = entry && entry.explanation && entry.explanation.deepText ? String(entry.explanation.deepText).trim() : '';
-  if (expanded && deepTxt) {
-    box.innerHTML = deepTxt;
-    box.classList.remove('hidden');
-  } else {
-    box.classList.add('hidden');
-    box.innerHTML = '';
-  }
-  const topSlot = document.getElementById('mobile-review-top');
-  if (topSlot) topSlot.classList.toggle('is-expanded', Boolean(expanded && deepTxt));
-}
 
 function toggleCoachInlineDeep() {
   const box = document.getElementById('coach-inline-deep');
@@ -3646,30 +3783,190 @@ function toggleCoachInlineDeep() {
   renderCoachInlineDeep(entry, !isCurrentlyOpen);
 }
 
+function parseJsonAttr(raw) {
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) {}
+  try { return JSON.parse(decodeURIComponent(raw)); } catch (e) {}
+  return null;
+}
+
+function buildMoveFx(mv, tone = 'danger') {
+  if (!mv || !mv.from || !mv.to) return null;
+  const palette = {
+    danger: { a: 'rgba(250, 65, 45, 0.92)', h: 'rgba(250, 65, 45, 0.34)' },
+    miss: { a: 'rgba(92, 155, 209, 0.92)', h: 'rgba(92, 155, 209, 0.34)' },
+    win: { a: 'rgba(129, 182, 76, 0.92)', h: 'rgba(129, 182, 76, 0.34)' },
+    warn: { a: 'rgba(246, 191, 52, 0.92)', h: 'rgba(246, 191, 52, 0.34)' }
+  }[tone] || { a: 'rgba(246, 191, 52, 0.92)', h: 'rgba(246, 191, 52, 0.34)' };
+  return {
+    arrows: [{ from: mv.from, to: mv.to, color: palette.a, width: 19 }],
+    highlights: [{ sq: mv.to, color: palette.h }]
+  };
+}
+
+function resolveMoveSanOnEntry(sanRaw, entry) {
+  if (!sanRaw || !entry) return null;
+  const clean = String(sanRaw).replace(/[!?.,;:()]+$/g, '').trim();
+  if (!clean) return null;
+  const cleanCore = clean.replace(/[+#]$/, '');
+  const candidates = [
+    { fen: entry.fenAfter, tone: 'danger' },
+    { fen: entry.fenBefore, tone: 'miss' }
+  ];
+  for (const item of candidates) {
+    if (!item.fen) continue;
+    try {
+      const g = new Chess(item.fen);
+      const exact = g.moves({ verbose: true }).find(
+        m => m.san === clean || m.san.replace(/[+#]$/, '') === cleanCore
+      );
+      if (exact) return { fx: buildMoveFx(exact, item.tone), tone: item.tone };
+    } catch (e) {}
+  }
+  if (entry.moveObj && entry.san && (entry.san === clean || entry.san.replace(/[+#]$/, '') === cleanCore)) {
+    return { fx: buildMoveFx(entry.moveObj, 'warn'), tone: 'warn' };
+  }
+  return null;
+}
+
+const COACH_EMBED_SELECTOR = '[data-coach-fx], [data-fx], [data-hover-fx], [data-uci], [data-sq], [data-square], [data-from][data-to], [data-move], [data-san], .coach-hl, .coach-link, .coach-phrase, .coach-move-ref, .coach-inline-fx';
+
+function resolveCoachEmbedFx(el, entry) {
+  if (!el) return null;
+  const d = el.dataset || {};
+
+  for (const key of ['coachFx', 'fx', 'hoverFx']) {
+    const parsed = parseJsonAttr(d[key]);
+    if (parsed && (Array.isArray(parsed.arrows) || Array.isArray(parsed.highlights))) {
+      return parsed;
+    }
+  }
+
+  const from = d.from || (d.uci && d.uci.length >= 4 ? d.uci.slice(0, 2) : null);
+  const to = d.to || (d.uci && d.uci.length >= 4 ? d.uci.slice(2, 4) : null);
+  if (from && to && /^[a-h][1-8]$/.test(from) && /^[a-h][1-8]$/.test(to)) {
+    return {
+      arrows: [{ from, to, color: d.color || 'rgba(250, 65, 45, 0.92)', width: 19 }],
+      highlights: [{ sq: to, color: 'rgba(250, 65, 45, 0.34)' }]
+    };
+  }
+
+  const sq = d.sq || d.square || d.target;
+  if (sq && /^[a-h][1-8]$/.test(sq)) {
+    return {
+      arrows: [],
+      highlights: [{ sq, color: d.color || 'rgba(246, 191, 52, 0.42)' }]
+    };
+  }
+
+  const sqList = d.squares || d.highlights;
+  if (sqList) {
+    const arr = parseJsonAttr(sqList) || String(sqList).split(/[\s,]+/).filter(s => /^[a-h][1-8]$/.test(s));
+    if (Array.isArray(arr) && arr.length) {
+      return {
+        arrows: [],
+        highlights: arr.map(item => typeof item === 'string' ? { sq: item, color: 'rgba(246, 191, 52, 0.42)' } : item)
+      };
+    }
+  }
+
+  const moveAttr = d.move || d.san;
+  if (moveAttr) {
+    const res = resolveMoveSanOnEntry(moveAttr, entry);
+    if (res) return res.fx;
+  }
+
+  const txt = (el.textContent || '').trim();
+  const sanMatch = txt.match(/\b(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?)\b/);
+  if (sanMatch) {
+    const res = resolveMoveSanOnEntry(sanMatch[1], entry);
+    if (res) return res.fx;
+  }
+  const sqMatches = txt.match(/\b([a-h][1-8])\b/g);
+  if (sqMatches && sqMatches.length) {
+    return {
+      arrows: [],
+      highlights: [...new Set(sqMatches)].map(s => ({ sq: s, color: 'rgba(246, 191, 52, 0.42)' }))
+    };
+  }
+  return null;
+}
+
+function linkifyCoachHtml(rawHtml, entry) {
+  const str = String(rawHtml || '');
+  if (!str || !entry) return str;
+  const host = document.createElement('div');
+  host.innerHTML = str;
+
+  const moveRe = /\b(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?|[a-h][1-8](?:=[QRBN])?[+#]?)\b/g;
+
+  const walk = (node) => {
+    if (node.nodeType === 1) {
+      if (node.matches && (node.matches(COACH_EMBED_SELECTOR) || node.matches('button, a'))) return;
+      Array.from(node.childNodes).forEach(walk);
+      return;
+    }
+    if (node.nodeType !== 3) return;
+    const text = node.nodeValue || '';
+    if (!moveRe.test(text)) return;
+    moveRe.lastIndex = 0;
+
+    let changed = false;
+    const frag = document.createDocumentFragment();
+    let lastIdx = 0;
+    let m;
+    while ((m = moveRe.exec(text)) !== null) {
+      const token = m[1];
+      const resolved = resolveMoveSanOnEntry(token, entry);
+      if (!resolved || !resolved.fx) continue;
+      if (m.index > lastIdx) frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+      const sp = document.createElement('span');
+      sp.className = `coach-mate-inline ${resolved.tone}`;
+      sp.dataset.coachFx = encodeURIComponent(JSON.stringify(resolved.fx));
+      sp.textContent = token;
+      frag.appendChild(sp);
+      lastIdx = m.index + token.length;
+      changed = true;
+    }
+    if (changed) {
+      if (lastIdx < text.length) frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      node.parentNode.replaceChild(frag, node);
+    }
+  };
+
+  Array.from(host.childNodes).forEach(walk);
+  return host.innerHTML;
+}
+
+function clearAllActiveCoachEmbeds() {
+  document.querySelectorAll('.is-active').forEach(el => {
+    if (el.matches && el.matches(COACH_EMBED_SELECTOR)) el.classList.remove('is-active');
+  });
+}
+
 function bindCoachInlineHover(containerEl) {
   if (!containerEl || containerEl.dataset.inlineFxBound) return;
   containerEl.dataset.inlineFxBound = '1';
 
+  const getCurEntry = () => (State.exploring && State.exploreEntry) ? State.exploreEntry : getActiveEntry();
+
   containerEl.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const sp = e.target.closest('[data-coach-fx]');
+    const sp = e.target.closest(COACH_EMBED_SELECTOR);
     if (!sp) return;
-    try {
-      State.hoverFx = JSON.parse(decodeURIComponent(sp.dataset.coachFx));
+    const fx = resolveCoachEmbedFx(sp, getCurEntry());
+    if (fx) {
+      State.hoverFx = fx;
       renderArrowsOnly();
-    } catch (err) {}
+    }
   });
 
   containerEl.addEventListener('pointerout', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const sp = e.target.closest('[data-coach-fx]');
+    const sp = e.target.closest(COACH_EMBED_SELECTOR);
     if (!sp) return;
-    const pinned = containerEl.querySelector('[data-coach-fx].is-active');
-    if (pinned) {
-      try { State.hoverFx = JSON.parse(decodeURIComponent(pinned.dataset.coachFx)); } catch (err) { State.hoverFx = null; }
-    } else {
-      State.hoverFx = null;
-    }
+    const pinned = document.querySelector(`${COACH_EMBED_SELECTOR}.is-active`);
+    State.hoverFx = pinned ? resolveCoachEmbedFx(pinned, getCurEntry()) : null;
     renderArrowsOnly();
   });
 
@@ -3688,24 +3985,184 @@ function bindCoachInlineHover(containerEl) {
       return;
     }
 
-    const sp = e.target.closest('[data-coach-fx]');
+    const sp = e.target.closest(COACH_EMBED_SELECTOR);
     if (!sp) return;
     e.preventDefault();
     e.stopPropagation();
+
     const wasActive = sp.classList.contains('is-active');
-    containerEl.querySelectorAll('[data-coach-fx].is-active').forEach(el => el.classList.remove('is-active'));
+    clearAllActiveCoachEmbeds();
     if (wasActive) {
       State.hoverFx = null;
     } else {
-      sp.classList.add('is-active');
-      try {
-        State.hoverFx = JSON.parse(decodeURIComponent(sp.dataset.coachFx));
-      } catch (err) {
-        State.hoverFx = null;
+      const fx = resolveCoachEmbedFx(sp, getCurEntry());
+      if (fx) {
+        sp.classList.add('is-active');
+        State.hoverFx = fx;
       }
     }
     renderArrowsOnly();
   });
+}
+
+function renderCoachInlineDeep(entry, expanded = false) {
+  const coachEl = document.getElementById('review-coach-text');
+  if (!coachEl || !coachEl.parentElement) return;
+  let box = document.getElementById('coach-inline-deep');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'coach-inline-deep';
+    box.className = 'coach-inline-deep hidden';
+    coachEl.insertAdjacentElement('afterend', box);
+  }
+  bindCoachInlineHover(box);
+  if (els.deepBox) bindCoachInlineHover(els.deepBox);
+
+  const deepTxt = entry && entry.explanation && entry.explanation.deepText ? String(entry.explanation.deepText).trim() : '';
+  if (expanded && deepTxt) {
+    box.innerHTML = linkifyCoachHtml(deepTxt, entry);
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+  const topSlot = document.getElementById('mobile-review-top');
+  if (topSlot) topSlot.classList.toggle('is-expanded', Boolean(expanded && deepTxt));
+}
+
+function renderPuzzleMaterialOverlay(fen, inPuzzle) {
+  const boardCol = document.querySelector('.piotrek-board-col');
+  const existingBars = document.querySelectorAll('.pz-mat-bar');
+  const existingPills = document.querySelectorAll('.pz-mat-inline');
+
+  if (!inPuzzle || !fen) {
+    existingBars.forEach(el => el.remove());
+    existingPills.forEach(el => el.remove());
+    return;
+  }
+
+  let g;
+  try { g = new Chess(fen); } catch (e) { return; }
+
+  const vals = { q: 9, r: 5, b: 3, n: 3, p: 1 };
+  const startCnt = { q: 1, r: 2, b: 2, n: 2, p: 8 };
+  const onBoard = { w: { q: 0, r: 0, b: 0, n: 0, p: 0 }, b: { q: 0, r: 0, b: 0, n: 0, p: 0 } };
+  const b = g.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (p && vals[p.type]) onBoard[p.color][p.type]++;
+    }
+  }
+
+  const matW = ['q','r','b','n','p'].reduce((s, t) => s + onBoard.w[t] * vals[t], 0);
+  const matB = ['q','r','b','n','p'].reduce((s, t) => s + onBoard.b[t] * vals[t], 0);
+  const diff = matW - matB;
+
+  const glyph = {
+    w: { q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
+    b: { q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' }
+  };
+
+  const buildSideHtml = (color) => {
+    const opp = color === 'w' ? 'b' : 'w';
+    const adv = color === 'w' ? diff : -diff;
+    let icons = '';
+    for (const t of ['q', 'r', 'b', 'n', 'p']) {
+      const net = Math.max(0, onBoard[color][t] - onBoard[opp][t]);
+      if (net > 0) icons += glyph[color][t].repeat(net);
+    }
+    if (!icons) {
+      for (const t of ['q', 'r', 'b', 'n', 'p']) {
+        const cap = Math.max(0, startCnt[t] - onBoard[opp][t]);
+        if (cap > 0) icons += glyph[color][t].repeat(Math.min(cap, 8));
+      }
+    }
+    const label = color === 'w' ? 'Białe' : 'Czarne';
+    const advTag = adv > 0 ? `<span class="pz-mat-adv">+${adv}</span>` : '';
+    const dotCls = color === 'w' ? 'w' : 'b';
+    return `<span class="pz-mat-side"><span class="pz-mat-dot ${dotCls}"></span><span>${label}</span></span><span class="pz-mat-pieces">${icons || '<span class="pz-mat-eq">=</span>'}</span>${advTag}`;
+  };
+
+  const topColor = State.flipped ? 'w' : 'b';
+  const botColor = State.flipped ? 'b' : 'w';
+
+  if (!boardCol) return;
+  const visiblePlayerBars = Array.from(boardCol.querySelectorAll('.player-bar, .player-row, [id*="player-top"], [id*="player-bot"], [id*="player-bottom"]'))
+    .filter((el, idx, arr) => arr.indexOf(el) === idx && !el.contains(els.wrapper) && el.offsetParent !== null);
+
+  if (visiblePlayerBars.length >= 2) {
+    existingBars.forEach(el => el.remove());
+    const targets = [
+      { bar: visiblePlayerBars[0], color: topColor, id: 'pz-mat-inline-top' },
+      { bar: visiblePlayerBars[visiblePlayerBars.length - 1], color: botColor, id: 'pz-mat-inline-bot' }
+    ];
+    targets.forEach(({ bar, color, id }) => {
+      let pill = document.getElementById(id);
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.id = id;
+        pill.className = 'pz-mat-inline';
+        bar.appendChild(pill);
+      } else if (pill.parentNode !== bar) {
+        bar.appendChild(pill);
+      }
+      pill.innerHTML = buildSideHtml(color);
+    });
+    return;
+  }
+
+  existingPills.forEach(el => el.remove());
+  const anchor = document.getElementById('mobile-eval-board-pair') || els.wrapper;
+  if (!anchor || !anchor.parentNode) return;
+
+  let topMat = document.getElementById('pz-mat-bar-top');
+  if (!topMat) {
+    topMat = document.createElement('div');
+    topMat.id = 'pz-mat-bar-top';
+    topMat.className = 'pz-mat-bar';
+    anchor.parentNode.insertBefore(topMat, anchor);
+  }
+  let botMat = document.getElementById('pz-mat-bar-bot');
+  if (!botMat) {
+    botMat = document.createElement('div');
+    botMat.id = 'pz-mat-bar-bot';
+    botMat.className = 'pz-mat-bar';
+    anchor.insertAdjacentElement('afterend', botMat);
+  }
+  topMat.innerHTML = buildSideHtml(topColor);
+  botMat.innerHTML = buildSideHtml(botColor);
+}
+
+function snapBoardToMultipleOf8() {
+  if (!els.wrapper) return;
+  const boardCol = document.querySelector('.piotrek-board-col');
+  if (!boardCol || boardCol.offsetParent === null) return;
+
+  const isMobile = window.innerWidth <= 900;
+  let target = 640;
+
+  if (isMobile) {
+    const evalVisible = els.evalBar && els.evalBar.offsetParent !== null;
+    const evalW = evalVisible ? 18 : 0;
+    const availW = Math.max(240, (boardCol.clientWidth || (window.innerWidth - 6)) - evalW);
+    target = availW;
+  } else {
+    const evalVisible = els.evalBar && els.evalBar.offsetParent !== null;
+    const evalW = evalVisible ? (els.evalBar.offsetWidth || 26) + 10 : 0;
+    const maxByH = window.innerHeight - 124;
+    const maxByW = window.innerWidth - 455 - evalW;
+    target = Math.min(760, maxByH, maxByW);
+  }
+
+  const snapped = Math.max(240, Math.floor(target / 8) * 8);
+  els.wrapper.style.width = `${snapped}px`;
+  els.wrapper.style.height = `${snapped}px`;
+  els.wrapper.style.flex = `0 0 ${snapped}px`;
+
+  if (els.evalBar && els.evalBar.offsetParent !== null) {
+    els.evalBar.style.height = `${snapped}px`;
+  }
 }
 
 const MobileLayout = (() => {
@@ -4052,6 +4509,7 @@ const MobileLayout = (() => {
       renderRibbon();
       updateAutoPlayBtn();
     }
+    requestAnimationFrame(snapBoardToMultipleOf8);
   }
 
   return { sync, renderRibbon, stopAutoPlay };
@@ -4062,10 +4520,12 @@ function refreshEntryPanel(entry) {
   entry.explanation = buildCoachExplanation(entry);
   enhanceCoachExplanation(entry);
   const coachEl = document.getElementById('review-coach-text');
-  coachEl.innerHTML = ensureExpandDotsInCoachHtml(entry.explanation.shortHtml, entry.explanation.deepText);
+  const linkedShort = linkifyCoachHtml(entry.explanation.shortHtml, entry);
+  coachEl.innerHTML = ensureExpandDotsInCoachHtml(linkedShort, entry.explanation.deepText);
   bindCoachInlineHover(coachEl);
   renderCoachInlineDeep(entry, false);
-  els.deepBox.innerHTML = entry.explanation.deepText;
+  els.deepBox.innerHTML = linkifyCoachHtml(entry.explanation.deepText, entry);
+  bindCoachInlineHover(els.deepBox);
   renderMateThreatBanner();
 }
 
@@ -4827,7 +5287,8 @@ function bindEvents() {
   ensureEvalTooltip();
   ensureAnimationSettingToggle();
   MobileLayout.sync();
-  window.addEventListener('resize', () => MobileLayout.sync());
+  window.addEventListener('resize', () => { MobileLayout.sync(); snapBoardToMultipleOf8(); });
+  requestAnimationFrame(snapBoardToMultipleOf8);
   State.positions = [new Chess().fen()];
   State.clocksAtPly = [{ w: 600, b: 600 }];
   setCoachMood('neutral');
