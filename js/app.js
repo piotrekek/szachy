@@ -110,7 +110,6 @@ function injectExtraStyles() {
       position: relative;
       z-index: 2;
     }
-    #view-home.my-games-mode #cc-profile-card,
     #view-home.my-games-mode .cc-search-row-hidden {
       display: none !important;
     }
@@ -812,6 +811,99 @@ function injectExtraStyles() {
       background: rgba(0, 0, 0, 0.34);
       color: #ffffff;
     }
+    .setting-anim-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; font-size: 12.5px; font-weight: 700;
+      color: #ece9e3; cursor: pointer; user-select: none;
+    }
+    .setting-switch { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+    .setting-switch input { opacity: 0; width: 0; height: 0; }
+    .setting-slider {
+      position: absolute; inset: 0; border-radius: 999px; background: #4a4641;
+      transition: background 0.18s ease;
+    }
+    .setting-slider::before {
+      content: ''; position: absolute; left: 3px; top: 3px; width: 15px; height: 15px;
+      border-radius: 50%; background: #ffffff; transition: transform 0.18s ease;
+    }
+    .setting-switch input:checked + .setting-slider { background: #81b64c; }
+    .setting-switch input:checked + .setting-slider::before { transform: translateX(17px); }
+    #cc-profile-card.cc-rich-card {
+      display: flex !important; flex-direction: column !important; gap: 12px !important;
+      padding: 15px !important; border-radius: 14px !important; cursor: default !important;
+      background: linear-gradient(155deg, #312e2a 0%, #22201d 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38) !important;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif !important;
+    }
+    .cc-rich-top { display: flex; align-items: center; gap: 12px; }
+    .cc-rich-avatar {
+      width: 58px; height: 58px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+      background: linear-gradient(135deg, #8ec755 0%, #5b872e 100%);
+      color: #ffffff; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid rgba(255, 255, 255, 0.18); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
+    .cc-rich-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .cc-rich-ident { flex: 1; min-width: 0; }
+    .cc-rich-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cc-rich-username {
+      font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #ffffff;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cc-title-badge {
+      background: #c2362b; color: #ffffff; padding: 2px 6px; border-radius: 5px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700;
+    }
+    .cc-league-badge {
+      background: rgba(246, 191, 52, 0.16); color: #ffd96b; border: 1px solid rgba(246, 191, 52, 0.4);
+      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    }
+    .cc-bio-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px;
+      font-size: 11.5px; font-weight: 600; color: #bab5ad; line-height: 1.4;
+    }
+    .cc-bio-sep { opacity: 0.45; }
+    .cc-elo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 7px; }
+    .cc-elo-tile {
+      padding: 8px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08); border-top: 2.5px solid var(--tile-col, #8ec755);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .cc-elo-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #b5b0a8; }
+    .cc-elo-val { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #ffffff; line-height: 1.15; }
+    .cc-elo-sub { font-size: 10.5px; font-weight: 600; color: #9c9790; }
+    .cc-chart-block {
+      padding: 10px 11px; border-radius: 11px; background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 8px;
+    }
+    .cc-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cc-chart-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #d6d2cc; }
+    .cc-delta-pill { font-family: 'Space Grotesk', monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .cc-delta-pill.up { background: rgba(142, 199, 85, 0.2); color: #bef285; border: 1px solid rgba(142, 199, 85, 0.45); }
+    .cc-delta-pill.down { background: rgba(250, 65, 45, 0.2); color: #ffb0a6; border: 1px solid rgba(250, 65, 45, 0.45); }
+    .cc-chart-svg-wrap { position: relative; display: flex; align-items: stretch; gap: 6px; }
+    .cc-chart-yaxis {
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-family: 'Space Grotesk', monospace; font-size: 10px; font-weight: 700; color: #8f8b85; padding: 4px 0;
+    }
+    .cc-chart-svg { flex: 1; height: 92px; width: 100%; display: block; overflow: visible; }
+    .cc-form-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cc-form-strip { display: flex; gap: 4px; flex-wrap: wrap; }
+    .cc-form-dot {
+      width: 20px; height: 20px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700; color: #ffffff;
+    }
+    .cc-form-dot.win { background: #6ea33b; }
+    .cc-form-dot.draw { background: #6b6864; }
+    .cc-form-dot.loss { background: #c93b2d; }
+    .cc-wdl-txt { font-size: 11px; font-weight: 700; color: #b8b4ae; }
+    .cc-wdl-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+    .cc-wdl-bar .w { background: #81b64c; }
+    .cc-wdl-bar .d { background: #8c8882; }
+    .cc-wdl-bar .l { background: #e04638; }
+    .cc-chart-loading { font-size: 12px; color: #a6a19a; padding: 6px 2px; font-weight: 600; }
   `;
   document.head.appendChild(style);
 }
@@ -866,7 +958,10 @@ const State = {
   userArrows: [], userCircles: [], rmbStart: null, rmbCurrent: null, rmbColor: 'rgba(98, 178, 66, 0.88)',
   selectedSquare: null, dragSource: null,
   positions: [], clocksAtPly: [], moves: [], gameOpeningName: '',
-  currentIndex: 0, summaryStats: null, ccProfile: null, ccGames: [], ccFilter: 'all'
+  currentIndex: 0, summaryStats: null, ccProfile: null, ccGames: [], ccFilter: 'all',
+  exploreEntry: null, exploreHistory: [], exploreReqId: 0,
+  animEnabled: (function () { try { return localStorage.getItem('piotrek_piece_anim') !== '0'; } catch (e) { return true; } })(),
+  lastRenderedFen: null, lastRenderedFlipped: null, justDragged: false, skipNextAnim: false,
 };
 
 const els = {
@@ -936,6 +1031,7 @@ async function openMyMatches() {
       if (State.ccProfile) await loadGamesForSelectedProfile();
     } else {
       if (panelEl) panelEl.classList.remove('hidden');
+      renderRichProfileCard();
       renderChessComGamesList();
     }
     if (statusEl && State.ccProfile) {
@@ -1762,17 +1858,322 @@ function getEndgameBannerText(g, meta, winnerColor, isMate) {
   return 'Remis ½–½';
 }
 
+function ensureAnimationSettingToggle() {
+  const pop = document.getElementById('settings-popover');
+  if (!pop || document.getElementById('setting-piece-anim')) return;
+  const row = document.createElement('label');
+  row.className = 'setting-anim-row';
+  row.innerHTML = `
+    <span class="setting-anim-label">Animacja ruchu bierek</span>
+    <span class="setting-switch">
+      <input type="checkbox" id="setting-piece-anim" ${State.animEnabled ? 'checked' : ''}>
+      <span class="setting-slider"></span>
+    </span>
+  `;
+  pop.appendChild(row);
+  document.getElementById('setting-piece-anim').addEventListener('change', (e) => {
+    State.animEnabled = Boolean(e.target.checked);
+    try { localStorage.setItem('piotrek_piece_anim', State.animEnabled ? '1' : '0'); } catch (err) {}
+  });
+}
+
+function detectBoardMoveDiff(oldFen, newFen) {
+  if (!oldFen || !newFen || oldFen === newFen) return [];
+  let g1, g2;
+  try { g1 = new Chess(oldFen); g2 = new Chess(newFen); } catch (e) { return []; }
+  const b1 = g1.board(), b2 = g2.board();
+  const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const removed = [];
+  const added = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p1 = b1[r][c], p2 = b2[r][c];
+      const same = (!p1 && !p2) || (p1 && p2 && p1.color === p2.color && p1.type === p2.type);
+      if (same) continue;
+      const sq = files[c] + (8 - r);
+      if (p1) removed.push({ sq, color: p1.color, type: p1.type });
+      if (p2) added.push({ sq, color: p2.color, type: p2.type });
+    }
+  }
+  if (!added.length || !removed.length || removed.length > 3 || added.length > 2) return [];
+
+  if (added.length === 2 && removed.length === 2) {
+    const col = added[0].color;
+    if (added.every(a => a.color === col) && removed.every(r => r.color === col)) {
+      const kFrom = removed.find(r => r.type === 'k');
+      const kTo = added.find(a => a.type === 'k');
+      const rFrom = removed.find(r => r.type === 'r');
+      const rTo = added.find(a => a.type === 'r');
+      if (kFrom && kTo && rFrom && rTo) {
+        return [{ from: kFrom.sq, to: kTo.sq }, { from: rFrom.sq, to: rTo.sq }];
+      }
+    }
+    return [];
+  }
+
+  if (added.length === 1) {
+    const dst = added[0];
+    let src = removed.find(r => r.color === dst.color && r.type === dst.type);
+    if (!src) src = removed.find(r => r.color === dst.color && r.type === 'p');
+    if (src) return [{ from: src.sq, to: dst.sq }];
+  }
+  return [];
+}
+
+function animatePiecePairs(pairs) {
+  if (!pairs || !pairs.length) return;
+  pairs.forEach(({ from, to }) => {
+    const toSqEl = els.board.querySelector(`.square[data-sq="${to}"]`);
+    const pEl = toSqEl ? toSqEl.querySelector('.piece') : null;
+    if (!pEl) return;
+    const cFrom = squareToCoords(from);
+    const cTo = squareToCoords(to);
+    const dx = (cFrom.col - cTo.col) * 100;
+    const dy = (cFrom.row - cTo.row) * 100;
+    if (dx === 0 && dy === 0) return;
+    pEl.style.transition = 'none';
+    pEl.style.transform = `translate(${dx}%, ${dy}%)`;
+    pEl.style.zIndex = '25';
+    pEl.getBoundingClientRect();
+    pEl.style.transition = 'transform 165ms cubic-bezier(0.22, 1, 0.36, 1)';
+    pEl.style.transform = 'translate(0%, 0%)';
+    setTimeout(() => {
+      if (pEl) {
+        pEl.style.transition = '';
+        pEl.style.transform = '';
+        pEl.style.zIndex = '';
+      }
+    }, 185);
+  });
+}
+
+function postProcessClassification(res, ctx) {
+  if (!res || !ctx || !ctx.moveObj) return res;
+  const mover = ctx.moveObj.color;
+  const sign = mover === 'w' ? 1 : -1;
+  const evB = ctx.evalBefore || { cp: 0, mate: null };
+  const cpBefore = (evB.cp || 0) * sign;
+  const mateBefore = (evB.mate !== null && evB.mate !== undefined) ? evB.mate * sign : null;
+  const wpWhiteBefore = winProbFromCp(evB.cp || 0, evB.mate, 1400);
+  const moverWpBefore = mover === 'w' ? wpWhiteBefore : (100 - wpWhiteBefore);
+
+  const alreadyClearlyWinning = (mateBefore !== null && mateBefore > 0) || cpBefore >= 400 || moverWpBefore >= 82;
+  if (res.cls === 'brilliant' && alreadyClearlyWinning) {
+    res.cls = 'best';
+  }
+
+  let gAfter = null;
+  try { gAfter = new Chess(ctx.fenAfter); } catch (e) {}
+  const isStalemate = Boolean(res.causedStalemate || (gAfter && gAfter.in_stalemate()));
+  const isRepDraw = Boolean(ctx.isRepetitionDraw || (gAfter && gAfter.in_threefold_repetition()));
+  const wasWinningEnough = (mateBefore !== null && mateBefore > 0) || cpBefore >= 220 || moverWpBefore >= 72;
+
+  if (wasWinningEnough && isStalemate) {
+    res.cls = 'blunder';
+    res.causedStalemate = true;
+    res.drawBlunderType = 'stalemate';
+  } else if (wasWinningEnough && isRepDraw) {
+    res.cls = 'blunder';
+    res.causedRepetitionDraw = true;
+    res.drawBlunderType = 'repetition';
+  }
+  return res;
+}
+
+function applyDrawBlunderExplanation(entry) {
+  if (!entry || !entry.drawBlunderType || !entry.explanation) return;
+  const bestUci = entry.evalBefore && entry.evalBefore.lines && entry.evalBefore.lines[0] ? entry.evalBefore.lines[0].uci : null;
+  const bestNat = bestUci ? describeMoveNatural(entry.fenBefore, bestUci, 'inf') : 'utrzymać zwycięski atak';
+  if (entry.drawBlunderType === 'stalemate') {
+    entry.explanation.shortHtml = `<strong>Podstawka — PAT w wygranej pozycji!</strong> Miałeś pewne zwycięstwo, ale ruch <strong>${escapeHtml(entry.san)}</strong> zabrał rywalowi wszystkie legalne ruchy i podarował mu remis. Zamiast tego wygrywało ${bestNat}.`;
+    entry.explanation.deepText = `Przed ruchem ${entry.san} pozycja była całkowicie wygrana (${formatEval(entry.evalBefore.cp, entry.evalBefore.mate)}). Doprowadzenie do pata w wygranej partii oddaje wygraną — zawsze sprawdzaj, czy król przeciwnika ma legalne pole albo dawaj szacha.`;
+  } else if (entry.drawBlunderType === 'repetition') {
+    entry.explanation.shortHtml = `<strong>Podstawka — remis przez powtórzenie!</strong> Miałeś wyraźną wygraną, ale ruchem <strong>${escapeHtml(entry.san)}</strong> doprowadziłeś do trzykrotnego powtórzenia pozycji i oddałeś zwycięstwo. Zamiast powtarzać, wygrywało ${bestNat}.`;
+    entry.explanation.deepText = `Ocena przed ruchem wynosiła ${formatEval(entry.evalBefore.cp, entry.evalBefore.mate)}, co oznaczało pewną wygraną. Zamiast forsować remis powtórzeniem ruchów, należało zagrać ${bestNat} i zrealizować przewagę.`;
+  }
+}
+
+function renderRichProfileCard() {
+  const cardEl = document.getElementById('cc-profile-card');
+  if (!cardEl || !State.ccProfile) return;
+  const { profile, stats, flag, user } = State.ccProfile;
+  const games = Array.isArray(State.ccGames) ? State.ccGames : [];
+
+  const titleBadge = profile.title ? `<span class="cc-title-badge">${escapeHtml(profile.title)}</span>` : '';
+  const leagueBadge = profile.league ? `<span class="cc-league-badge">${escapeHtml(profile.league)}</span>` : '';
+  const joinedStr = profile.joined ? new Date(profile.joined * 1000).toLocaleDateString('pl-PL', { month: 'short', year: 'numeric' }) : '';
+
+  const bioItems = [
+    profile.name ? `<span>${escapeHtml(profile.name)}</span>` : '',
+    profile.location ? `<span>📍 ${escapeHtml(profile.location)}</span>` : '',
+    joinedStr ? `<span>Od ${joinedStr}</span>` : '',
+    typeof profile.followers === 'number' ? `<span>${profile.followers} obserwujących</span>` : ''
+  ].filter(Boolean);
+
+  const ratingCards = [
+    { lbl: 'Rapid', obj: stats && stats.chess_rapid, col: '#8ec755' },
+    { lbl: 'Blitz', obj: stats && stats.chess_blitz, col: '#f6bf34' },
+    { lbl: 'Bullet', obj: stats && stats.chess_bullet, col: '#ff7a59' },
+    { lbl: 'Zadania', obj: stats && stats.tactics ? { last: stats.tactics.highest, best: stats.tactics.highest } : null, col: '#5ca9e6' }
+  ].filter(r => r.obj && r.obj.last && r.obj.last.rating).map(r => {
+    const peak = r.obj.best && r.obj.best.rating ? `Rekord: ${r.obj.best.rating}` : '';
+    const rec = r.obj.record;
+    const recTxt = rec ? `${rec.win}W / ${rec.loss}P` : peak;
+    return `
+      <div class="cc-elo-tile" style="--tile-col:${r.col};">
+        <div class="cc-elo-lbl">${r.lbl}</div>
+        <div class="cc-elo-val">${r.obj.last.rating}</div>
+        <div class="cc-elo-sub">${recTxt}</div>
+      </div>
+    `;
+  }).join('');
+
+  let chartSectionHtml = `<div class="cc-chart-loading">Ładowanie wykresu i ostatnich partii...</div>`;
+  if (games.length > 0) {
+    const activeFilter = State.ccFilter || 'all';
+    let targetTc = activeFilter;
+    if (targetTc === 'all') {
+      const tcCounts = {};
+      games.forEach(g => { if (g.time_class) tcCounts[g.time_class] = (tcCounts[g.time_class] || 0) + 1; });
+      const topTc = Object.entries(tcCounts).sort((a, b) => b[1] - a[1])[0];
+      targetTc = topTc ? topTc[0] : 'rapid';
+    }
+    const pool = activeFilter === 'all' ? games : games.filter(g => g.time_class === activeFilter);
+    const chartPool = games.filter(g => g.time_class === targetTc).slice(0, 25).reverse();
+
+    const formBadges = pool.slice(0, 10).map(g => {
+      const isW = g.white.username.toLowerCase() === user;
+      const res = isW ? g.white.result : g.black.result;
+      const outcome = res === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res) ? 'draw' : 'loss');
+      const sym = outcome === 'win' ? 'W' : (outcome === 'draw' ? '½' : 'P');
+      return `<span class="cc-form-dot ${outcome}" title="${outcome === 'win' ? 'Wygrana' : outcome === 'draw' ? 'Remis' : 'Przegrana'}">${sym}</span>`;
+    }).join('');
+
+    let totalW = 0, totalD = 0, totalL = 0;
+    pool.forEach(g => {
+      const isW = g.white.username.toLowerCase() === user;
+      const res = isW ? g.white.result : g.black.result;
+      if (res === 'win') totalW++;
+      else if (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res)) totalD++;
+      else totalL++;
+    });
+    const tot = Math.max(1, totalW + totalD + totalL);
+    const wPct = Math.round((totalW / tot) * 100);
+    const dPct = Math.round((totalD / tot) * 100);
+    const lPct = Math.max(0, 100 - wPct - dPct);
+
+    let svgHtml = '';
+    let deltaHtml = '';
+    if (chartPool.length >= 2) {
+      const pts = chartPool.map(g => {
+        const isW = g.white.username.toLowerCase() === user;
+        const rating = Number(isW ? g.white.rating : g.black.rating) || 0;
+        const res = isW ? g.white.result : g.black.result;
+        const outcome = res === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res) ? 'draw' : 'loss');
+        const dt = g.end_time ? new Date(g.end_time * 1000).toLocaleDateString('pl-PL') : '';
+        return { rating, outcome, dt };
+      }).filter(p => p.rating > 0);
+
+      if (pts.length >= 2) {
+        const minR = Math.min(...pts.map(p => p.rating));
+        const maxR = Math.max(...pts.map(p => p.rating));
+        const pad = Math.max(10, Math.round((maxR - minR) * 0.18));
+        const lo = minR - pad, hi = maxR + pad;
+        const span = Math.max(1, hi - lo);
+        const W = 440, H = 92, px = 14, py = 12;
+        const coords = pts.map((p, i) => {
+          const x = px + (i / (pts.length - 1)) * (W - px * 2);
+          const y = H - py - ((p.rating - lo) / span) * (H - py * 2);
+          return { ...p, x: +x.toFixed(1), y: +y.toFixed(1) };
+        });
+        const polyPts = coords.map(c => `${c.x},${c.y}`).join(' ');
+        const areaPts = `${coords[0].x},${H - py} ${polyPts} ${coords[coords.length - 1].x},${H - py}`;
+        const delta = pts[pts.length - 1].rating - pts[0].rating;
+        const lineCol = delta >= 0 ? '#8ec755' : '#ff6b6b';
+        deltaHtml = `<span class="cc-delta-pill ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta} Elo (${targetTc.toUpperCase()})</span>`;
+        const dots = coords.map(c => {
+          const dc = c.outcome === 'win' ? '#8ec755' : (c.outcome === 'draw' ? '#b8b4ae' : '#fa412d');
+          return `<circle cx="${c.x}" cy="${c.y}" r="3.4" fill="${dc}" stroke="#191816" stroke-width="1.3"><title>${c.rating} Elo • ${c.dt}</title></circle>`;
+        }).join('');
+        svgHtml = `
+          <div class="cc-chart-svg-wrap">
+            <div class="cc-chart-yaxis"><span>${maxR}</span><span>${minR}</span></div>
+            <svg viewBox="0 0 ${W} ${H}" class="cc-chart-svg" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="ccEloGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <line x1="${px}" y1="${py}" x2="${W - px}" y2="${py}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <line x1="${px}" y1="${H - py}" x2="${W - px}" y2="${H - py}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <polygon points="${areaPts}" fill="url(#ccEloGrad)"/>
+              <polyline points="${polyPts}" fill="none" stroke="${lineCol}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+              ${dots}
+            </svg>
+          </div>
+        `;
+      }
+    }
+
+    chartSectionHtml = `
+      <div class="cc-chart-block">
+        <div class="cc-chart-head">
+          <span class="cc-chart-title">Forma (${pool.length} ost. partii)</span>
+          ${deltaHtml}
+        </div>
+        ${svgHtml}
+        <div class="cc-form-row">
+          <div class="cc-form-strip">${formBadges || '<span style="font-size:11px;color:#9c9790;">Brak partii w tym tempie</span>'}</div>
+          <span class="cc-wdl-txt">${wPct}% W &bull; ${dPct}% R &bull; ${lPct}% P</span>
+        </div>
+        <div class="cc-wdl-bar">
+          <span class="w" style="width:${wPct}%"></span>
+          <span class="d" style="width:${dPct}%"></span>
+          <span class="l" style="width:${lPct}%"></span>
+        </div>
+      </div>
+    `;
+  }
+
+  cardEl.classList.add('cc-rich-card', 'visible');
+  cardEl.innerHTML = `
+    <div class="cc-rich-top">
+      <div class="cc-rich-avatar">
+        ${profile.avatar ? `<img src="${profile.avatar}" alt="">` : escapeHtml(profile.username[0].toUpperCase())}
+      </div>
+      <div class="cc-rich-ident">
+        <div class="cc-rich-name-row">
+          ${titleBadge}
+          <span class="cc-rich-username">${escapeHtml(profile.username)}</span>
+          <span class="cc-rich-flag">${flag}</span>
+          ${leagueBadge}
+        </div>
+        <div class="cc-bio-row">${bioItems.length ? bioItems.join('<span class="cc-bio-sep">•</span>') : '<span>Gracz Chess.com</span>'}</div>
+      </div>
+    </div>
+    <div class="cc-elo-grid">${ratingCards || '<div style="font-size:12px;color:#9d9891;">Brak aktywnych rankingów</div>'}</div>
+    ${chartSectionHtml}
+  `;
+}
+
 function renderBoard(triggerSplash = false) {
   clearEndgameFx();
   const fen = getCurrentFen();
+  const animPairs = (State.animEnabled && !State.skipNextAnim && !State.justDragged && State.lastRenderedFen && State.lastRenderedFen !== fen && State.lastRenderedFlipped === State.flipped)
+    ? detectBoardMoveDiff(State.lastRenderedFen, fen)
+    : [];
+
   const g = new Chess(fen);
   const inMode = typeof ModesHub !== 'undefined' && ModesHub.isActive();
   const inPuzzle = PuzzleTrainer.isActive() || inMode;
   const entry = getActiveEntry();
+  const customEntry = (!inPuzzle && State.exploring && !State.lineState && State.exploreEntry) ? State.exploreEntry : null;
+  const displayEntry = customEntry || (!State.exploring ? entry : null);
   const pzMove = PuzzleTrainer.isActive() ? PuzzleTrainer.getLastMove() : (inMode ? ModesHub.getLastMove() : null);
   const lineMove = State.lineState && State.lineState.step > 0 ? State.lineState.moves[State.lineState.step - 1] : null;
-  const lastFrom = pzMove ? pzMove.from : (lineMove ? lineMove.from : (entry ? entry.moveObj.from : null));
-  const lastTo = pzMove ? pzMove.to : (lineMove ? lineMove.to : (entry ? entry.moveObj.to : null));
+  const lastFrom = pzMove ? pzMove.from : (lineMove ? lineMove.from : (displayEntry ? displayEntry.moveObj.from : null));
+  const lastTo = pzMove ? pzMove.to : (lineMove ? lineMove.to : (displayEntry ? displayEntry.moveObj.to : null));
   const legalTargets = State.selectedSquare ? g.moves({ square: State.selectedSquare, verbose: true }).map(m => m.to) : [];
 
   const isFinalPly = !inPuzzle && !State.exploring && State.moves.length > 0 && State.currentIndex === State.moves.length;
@@ -1793,7 +2194,7 @@ function renderBoard(triggerSplash = false) {
     if (b[r][c] && b[r][c].type === 'k') kingSquares[b[r][c].color] = rcToSq(r, c);
   }
   const kingCheckSq = g.in_check() ? kingSquares[g.turn()] : null;
-  const specialCls = (!inPuzzle && !State.exploring && entry && (entry.cls === 'brilliant' || entry.cls === 'great')) ? entry.cls : null;
+  const specialCls = (!inPuzzle && displayEntry && (displayEntry.cls === 'brilliant' || displayEntry.cls === 'great')) ? displayEntry.cls : null;
 
   els.board.innerHTML = '';
   const files = ['a','b','c','d','e','f','g','h'];
@@ -1834,20 +2235,23 @@ function renderBoard(triggerSplash = false) {
     }
   }
 
+  animatePiecePairs(animPairs);
   renderArrowsOnly();
 
   els.badges.innerHTML = '';
-  if (entry && !State.exploring && !inPuzzle) {
-    const pos = squareToCoords(entry.moveObj.to);
-    const meta = CLASS_META[entry.cls] || CLASS_META.good;
+  if (displayEntry && displayEntry.cls && !inPuzzle) {
+    const pos = squareToCoords(displayEntry.moveObj.to);
+    const meta = CLASS_META[displayEntry.cls] || CLASS_META.good;
     const badge = document.createElement('div');
     badge.className = 'move-badge-on-board';
     badge.style.background = meta.bg || meta.color;
     badge.style.left = ((pos.col + 0.62) * 12.5) + '%';
     badge.style.top = ((pos.row + 0.1) * 12.5) + '%';
-    badge.innerHTML = getBadgeInnerSVG(entry.cls);
+    badge.innerHTML = getBadgeInnerSVG(displayEntry.cls);
     els.badges.appendChild(badge);
-    if (triggerSplash && (entry.cls === 'brilliant' || entry.cls === 'great')) triggerBigMoveSplash(entry.moveObj.to, entry.cls);
+    if (triggerSplash && (displayEntry.cls === 'brilliant' || displayEntry.cls === 'great')) {
+      triggerBigMoveSplash(displayEntry.moveObj.to, displayEntry.cls);
+    }
   }
 
   if (isFinalPly && (winnerColor || isDraw)) {
@@ -1874,6 +2278,10 @@ function renderBoard(triggerSplash = false) {
     els.wrapper.appendChild(banner);
   }
 
+  State.lastRenderedFen = fen;
+  State.lastRenderedFlipped = State.flipped;
+  State.justDragged = false;
+  State.skipNextAnim = false;
   renderPlayerBars();
 }
 
@@ -1902,7 +2310,10 @@ function tryUserMove(fromSq, toSq) {
     exitLineExplorer();
   }
 
-  const g = new Chess(getCurrentFen());
+  const fenBefore = getCurrentFen();
+  const gBefore = new Chess(fenBefore);
+  const legalCountBefore = gBefore.moves().length;
+  const g = new Chess(fenBefore);
   const move = g.move({ from: fromSq, to: toSq, promotion: 'q' });
   if (!move) return false;
   State.selectedSquare = null;
@@ -1915,8 +2326,24 @@ function tryUserMove(fromSq, toSq) {
     }
   }
 
+  const wasExploring = State.exploring;
+  const baseEntry = !wasExploring ? getActiveEntry() : State.exploreEntry;
+  const cachedEvalBefore = wasExploring
+    ? State.exploreEval
+    : (baseEntry ? baseEntry.evalAfter : (State.moves[0]?.evalBefore || null));
+
+  if (!wasExploring) {
+    State.exploreHistory = State.positions.slice(0, State.currentIndex + 1).map(f => f.split(' ').slice(0, 4).join(' '));
+  }
+  const fenAfter = g.fen();
+  const posKeyAfter = fenAfter.split(' ').slice(0, 4).join(' ');
+  State.exploreHistory.push(posKeyAfter);
+  const repCountAfter = State.exploreHistory.filter(k => k === posKeyAfter).length;
+
   State.exploring = true;
   State.exploreChess = g;
+  State.exploreEval = null;
+  State.exploreEntry = { moveObj: move, san: move.san, fenBefore, fenAfter, cls: null, pending: true };
   State.lineFx = null;
   updatePuzzleButtons(false);
   if (State.moves.length > 0) els.btnReturnGame.classList.remove('hidden');
@@ -1924,24 +2351,119 @@ function tryUserMove(fromSq, toSq) {
 
   SoundFX.play(g.in_check() ? 'check' : (move.captured ? 'capture' : 'move'));
   renderBoard(false);
-  document.getElementById('review-move-title').textContent = `Własny wariant: ${move.san}`;
-  document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG('great', 26);
-  document.getElementById('review-coach-text').textContent = 'Przeliczam Twój wariant Stockfishem...';
+  document.getElementById('review-move-title').textContent = `Własny ruch: ${move.san}`;
+  document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG('good', 26);
+  document.getElementById('review-coach-text').textContent = 'Oceniam Twój ruch ze Stockfishem...';
   setCoachMood('thinking');
+  renderMateThreatBanner(null);
 
-  EngineHub.analyze(g.fen(), 'fast').then((ev) => {
-    if (!State.exploring || State.lineState || PuzzleTrainer.isActive() || (typeof ModesHub !== 'undefined' && ModesHub.isActive())) return;
-    State.exploreEval = ev;
-    renderEvalBar(ev.cp, ev.mate);
-    renderEngineLines(g.fen(), ev);
-    const bestU = ev.lines[0] ? ev.lines[0].uci : null;
-    const bestNat = bestU ? describeMoveNatural(g.fen(), bestU, 'inf') : 'kontynuować rozwój';
-    const purp = describeReplyPurpose(g.fen(), ev, move.color);
-    document.getElementById('review-eval-pill').textContent = formatEval(ev.cp, ev.mate);
-    document.getElementById('review-coach-text').textContent = `Ocena wariantu: ${formatEval(ev.cp, ev.mate)}. Najlepsza odpowiedź to ${bestNat}${purp.tail}.`;
-    setCoachMood('neutral');
-    renderArrowsOnly();
-  });
+  const evalReqId = (State.exploreReqId = (State.exploreReqId || 0) + 1);
+  (async () => {
+    try {
+      const evBefore = cachedEvalBefore || await EngineHub.analyze(fenBefore, 'fast');
+      const evAfter = await EngineHub.analyze(fenAfter, 'fast');
+      if (evalReqId !== State.exploreReqId || !State.exploring || State.lineState || PuzzleTrainer.isActive() || (typeof ModesHub !== 'undefined' && ModesHub.isActive())) return;
+
+      State.exploreEval = evAfter;
+      const moverRating = move.color === 'w' ? State.gameMeta.whiteElo : State.gameMeta.blackElo;
+      let res = classifyMove({
+        moveObj: move,
+        prevMoveObj: baseEntry ? baseEntry.moveObj : null,
+        prevCls: baseEntry ? baseEntry.cls : null,
+        fenBefore,
+        fenAfter,
+        evalBefore: evBefore,
+        evalAfter: evAfter,
+        inBook: false,
+        isGambitBook: false,
+        legalCount: legalCountBefore,
+        moverRating
+      });
+      res = postProcessClassification(res, {
+        moveObj: move,
+        fenBefore,
+        fenAfter,
+        evalBefore: evBefore,
+        evalAfter: evAfter,
+        isRepetitionDraw: repCountAfter >= 3
+      });
+
+      const motifsData = typeof detectRichMotifs === 'function' ? detectRichMotifs({
+        ply: State.currentIndex + 1,
+        moveObj: move,
+        prevEntry: baseEntry || null,
+        fenBefore,
+        fenAfter,
+        evalBefore: evBefore,
+        evalAfter: evAfter,
+        cls: res.cls,
+        wpAfter: res.wpAfter,
+        isSimpleRecapture: res.isSimpleRecapture,
+        causedStalemate: res.causedStalemate,
+        missedMateIn: res.missedMateIn,
+        missedFreePiece: res.missedFreePiece,
+        isForced: res.isForced,
+        lostMateAllowed: res.lostMateAllowed,
+        historyMoves: []
+      }) : {};
+
+      const customEntry = {
+        ply: State.currentIndex + 1,
+        san: move.san,
+        moveObj: move,
+        fenBefore,
+        fenAfter,
+        evalBefore: evBefore,
+        evalAfter: evAfter,
+        cls: res.cls,
+        epLoss: res.epLoss,
+        cpLoss: res.cpLoss,
+        sac: res.sac,
+        wpBefore: res.wpBefore,
+        wpAfter: res.wpAfter,
+        beforeCpForMover: res.beforeCpForMover,
+        secondGap: res.secondGap,
+        secondCpForMover: res.secondCpForMover,
+        legalCount: legalCountBefore,
+        isSimpleRecapture: res.isSimpleRecapture,
+        isEqualValueCapture: res.isEqualValueCapture,
+        lostMateAllowed: res.lostMateAllowed,
+        alreadyDeadLost: res.alreadyDeadLost,
+        alreadyBeingMated: res.alreadyBeingMated,
+        allowedMate: res.allowedMate,
+        walkedIntoMate3: res.walkedIntoMate3,
+        drawBlunderType: res.drawBlunderType || null,
+        isGambitBook: false,
+        openingInfo: null,
+        motifsData,
+        deepBranches: null
+      };
+      customEntry.explanation = buildCoachExplanation(customEntry);
+      applyDrawBlunderExplanation(customEntry);
+      State.exploreEntry = customEntry;
+
+      const meta = CLASS_META[customEntry.cls] || CLASS_META.good;
+      renderEvalBar(evAfter.cp, evAfter.mate);
+      renderEngineLines(fenAfter, evAfter);
+      document.getElementById('review-move-title').textContent = `${move.san} — ${meta.label} (własny ruch)`;
+      document.getElementById('review-badge-slot').innerHTML = renderBadgeSVG(customEntry.cls, 26);
+      const pill = document.getElementById('review-eval-pill');
+      pill.textContent = formatEval(evAfter.cp, evAfter.mate);
+      pill.classList.toggle('dark', (evAfter.mate !== null ? evAfter.mate < 0 : evAfter.cp < 0));
+      document.getElementById('review-coach-text').innerHTML = customEntry.explanation.shortHtml;
+      els.deepBox.innerHTML = customEntry.explanation.deepText;
+      setCoachMood(meta.mood);
+      renderMateThreatBanner(detectMateAlert(fenAfter, evAfter, move.color, fenBefore, evBefore));
+      if (customEntry.cls === 'brilliant') SoundFX.play('brilliant');
+      else if (customEntry.cls === 'great') SoundFX.play('great');
+      else if (customEntry.cls === 'blunder') SoundFX.play('blunder');
+      State.skipNextAnim = true;
+      renderBoard(customEntry.cls === 'brilliant' || customEntry.cls === 'great');
+    } catch (err) {
+      console.error('Błąd oceny własnego ruchu:', err);
+    }
+  })();
+
   return true;
 }
 
@@ -2031,6 +2553,7 @@ function onPiecePointerDown(ev, sqName, piece) {
     const toSq = sqEl ? sqEl.dataset.sq : null;
     if (toSq && toSq !== fromSq) {
       State.suppressNextClickUntil = Date.now() + 120;
+      State.justDragged = true;
       if (!tryUserMove(fromSq, toSq)) renderBoard(false);
     } else {
       State.suppressNextClickUntil = Date.now() + 60;
@@ -2310,6 +2833,7 @@ function returnToGame() {
   cancelKeyJumpAnim();
   exitLineExplorer();
   State.exploring = false; State.exploreChess = null; State.exploreEval = null;
+  State.exploreEntry = null; State.exploreHistory = [];
   els.btnReturnGame.classList.add('hidden');
   goToMove(State.currentIndex, false);
 }
@@ -2477,6 +3001,7 @@ function renderMateThreatBanner(alertObj) {
 function refreshEntryPanel(entry) {
   if (!entry) return;
   entry.explanation = buildCoachExplanation(entry);
+  applyDrawBlunderExplanation(entry);
   document.getElementById('review-coach-text').innerHTML = entry.explanation.shortHtml;
   els.deepBox.innerHTML = entry.explanation.deepText;
   renderMateThreatBanner(detectMateAlert(entry.fenAfter, entry.evalAfter, entry.moveObj.color, entry.fenBefore, entry.evalBefore));
@@ -2485,6 +3010,7 @@ function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
   if (!fromKeyJumpAnim) cancelKeyJumpAnim();
   exitLineExplorer();
   clearUserDrawings();
+  if (Math.abs(idx - State.currentIndex) > 1) State.skipNextAnim = true;
   State.exploring = false; State.exploreChess = null; State.exploreEval = null;
   State.selectedSquare = null; State.hoverFx = null; State.lineFx = null;
   els.btnReturnGame.classList.add('hidden');
@@ -2719,6 +3245,9 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
     const analyzedMoves = [], sanPrefix = [], historyMoves = [];
     let lastConfirmedOpening = null, lastAnyOpening = null;
 
+    const fenFreq = {};
+    const startKey = positions[0].split(' ').slice(0, 4).join(' ');
+    fenFreq[startKey] = 1;
     for (let i = 0; i < parsedMoves.length; i++) {
       const mv = parsedMoves[i].move;
       const prevMv = i > 0 ? parsedMoves[i - 1].move : null;
@@ -2730,12 +3259,28 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
       const moverRating = mv.color === 'w' ? State.gameMeta.whiteElo : State.gameMeta.blackElo;
       const isGambitBook = Boolean(matched && matched.isExactBook && matched.isGambit);
 
-      const res = classifyMove({
+      let res = classifyMove({
         moveObj: mv, prevMoveObj: prevMv, prevCls,
         fenBefore: positions[i], fenAfter: positions[i + 1],
         evalBefore: evals[i], evalAfter: evals[i + 1],
         inBook: Boolean(matched && matched.isExactBook),
         isGambitBook, legalCount: legalCounts[i], moverRating
+      });
+
+      const afterKey = positions[i + 1].split(' ').slice(0, 4).join(' ');
+      fenFreq[afterKey] = (fenFreq[afterKey] || 0) + 1;
+      const isFinalRepetition = i === parsedMoves.length - 1 && (
+        String(State.gameMeta.whiteResult).toLowerCase() === 'repetition' ||
+        String(State.gameMeta.blackResult).toLowerCase() === 'repetition' ||
+        /repetition/i.test(State.gameMeta.termination || '')
+      );
+      res = postProcessClassification(res, {
+        moveObj: mv,
+        fenBefore: positions[i],
+        fenAfter: positions[i + 1],
+        evalBefore: evals[i],
+        evalAfter: evals[i + 1],
+        isRepetitionDraw: fenFreq[afterKey] >= 3 || isFinalRepetition
       });
 
       const motifsData = detectRichMotifs({
@@ -2747,6 +3292,7 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
       });
 
       analyzedMoves.push({
+        drawBlunderType: res.drawBlunderType || null,
         ply: i + 1, san: mv.san, moveObj: mv, fenBefore: positions[i], fenAfter: positions[i + 1],
         evalBefore: evals[i], evalAfter: evals[i + 1], cls: res.cls, epLoss: res.epLoss,
         cpLoss: res.cpLoss, sac: res.sac, wpBefore: res.wpBefore, wpAfter: res.wpAfter,
@@ -2770,6 +3316,7 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
 
     for (let i = 0; i < analyzedMoves.length; i++) {
       analyzedMoves[i].explanation = buildCoachExplanation(analyzedMoves[i]);
+      applyDrawBlunderExplanation(analyzedMoves[i]);
     }
 
     State.positions = positions;
@@ -2837,30 +3384,14 @@ async function searchChessComProfile() {
     const profile = await profRes.json();
     const stats = statsRes.ok ? await statsRes.json() : {};
     const flag = countryToFlag(profile.country);
-    State.ccProfile = { profile, flag, user };
+    State.ccProfile = { profile, stats, flag, user };
 
-    const ratingsHtml = [
-      stats.chess_rapid?.last ? `<span class="cc-rating-tag">Rapid: ${stats.chess_rapid.last.rating}</span>` : '',
-      stats.chess_blitz?.last ? `<span class="cc-rating-tag">Blitz: ${stats.chess_blitz.last.rating}</span>` : '',
-      stats.chess_bullet?.last ? `<span class="cc-rating-tag">Bullet: ${stats.chess_bullet.last.rating}</span>` : '',
-      stats.tactics?.highest ? `<span class="cc-rating-tag">Zadania: ${stats.tactics.highest.rating}</span>` : ''
-    ].filter(Boolean).join('');
-
-    const titleBadge = profile.title ? `<span style="background:#b33430;color:#fff;padding:1px 5px;border-radius:4px;font-size:10.5px;font-weight:900;margin-right:4px;">${escapeHtml(profile.title)}</span>` : '';
-
-    cardEl.innerHTML = `
-      <div class="player-avatar" style="width:54px;height:54px;font-size:20px;">${profile.avatar ? `<img src="${profile.avatar}" alt="">` : profile.username[0].toUpperCase()}</div>
-      <div class="cc-profile-meta">
-        <div class="cc-profile-title">${titleBadge}${escapeHtml(profile.username)} <span>${flag}</span></div>
-        <div class="cc-ratings-strip">${ratingsHtml || '<span class="cc-rating-tag">Brak rankingów</span>'}</div>
-        <div class="cc-profile-cta">Kliknij w profil, aby załadować ostatnie partie</div>
-      </div>`;
-    cardEl.classList.add('visible');
-    statusEl.textContent = 'Znaleziono gracza! Kliknij w kartę poniżej.';
+    renderRichProfileCard();
+    await loadGamesForSelectedProfile(true);
   } catch (err) { statusEl.textContent = 'Błąd: ' + err.message; }
 }
 
-async function loadGamesForSelectedProfile() {
+async function loadGamesForSelectedProfile(forceOpen = false) {
   if (!State.ccProfile) return;
   const { profile, user } = State.ccProfile;
   const statusEl = document.getElementById('cc-status');
@@ -2868,8 +3399,11 @@ async function loadGamesForSelectedProfile() {
   const panelEl = document.getElementById('cc-games-panel');
 
   if (State.ccGames.length > 0) {
-    panelEl.classList.toggle('hidden');
+    if (forceOpen) panelEl.classList.remove('hidden');
+    else panelEl.classList.toggle('hidden');
     cardEl.classList.toggle('expanded', !panelEl.classList.contains('hidden'));
+    renderRichProfileCard();
+    renderChessComGamesList();
     return;
   }
   statusEl.textContent = `Pobieram ostatnie partie gracza ${profile.username}...`;
@@ -2890,6 +3424,7 @@ async function loadGamesForSelectedProfile() {
     State.ccFilter = 'all';
     document.querySelectorAll('.cc-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.tc === 'all'));
     panelEl.classList.remove('hidden');
+    renderRichProfileCard();
     renderChessComGamesList();
     statusEl.textContent = `Wybierz jedną z ${State.ccGames.length} ostatnich partii:`;
   } catch (err) { statusEl.textContent = 'Błąd: ' + err.message; }
@@ -2991,6 +3526,7 @@ function bindEvents() {
     if (!btn) return;
     State.ccFilter = btn.dataset.tc;
     document.querySelectorAll('.cc-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderRichProfileCard();
     renderChessComGamesList();
   });
 
@@ -3211,6 +3747,7 @@ function bindEvents() {
   ensurePuzzleButtons();
   ensureMaterialContainers();
   ensureEvalTooltip();
+  ensureAnimationSettingToggle();
   State.positions = [new Chess().fen()];
   State.clocksAtPly = [{ w: 600, b: 600 }];
   setCoachMood('neutral');

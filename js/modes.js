@@ -479,14 +479,14 @@ const ModesHub = (() => {
       body.mh-wide-ladder .piotrek-panel-col { width: 100% !important; max-width: 920px !important; min-width: 0 !important; margin: 12px auto !important; flex: 0 1 920px !important; }
       #board-wrapper.mh-blurred { overflow: hidden !important; }
       #board-wrapper.mh-blurred #board, #board-wrapper.mh-blurred #board-arrows, #board-wrapper.mh-blurred #board-badges {
-        filter: blur(42px) brightness(0.2) saturate(0.22) !important; transform: scale(1.18) !important; pointer-events: none !important;
-        transition: filter 0.22s ease, transform 0.22s ease;
+        filter: blur(32px) brightness(0.26) saturate(0.32) !important; transform: scale(1.12) !important; pointer-events: none !important;
+        transition: none !important;
       }
       .mh-board-overlay {
         position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 15px; padding: 22px; text-align: center;
-        background: radial-gradient(circle at center, rgba(14, 13, 12, 0.82) 0%, rgba(8, 7, 6, 0.96) 100%);
-        backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; user-select: none;
+        background: radial-gradient(circle at center, rgba(14, 13, 12, 0.76) 0%, rgba(8, 7, 6, 0.92) 100%);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; user-select: none;
       }
       .mh-board-overlay.hidden { display: none !important; }
       .mh-gate-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.85px; color: #f6bf34; background: rgba(246, 191, 52, 0.14); border: 1px solid rgba(246, 191, 52, 0.38); padding: 5px 13px; border-radius: 999px; }
@@ -849,6 +849,18 @@ const ModesHub = (() => {
     }
   }
 
+  function showLoadingGate(label = 'Ładowanie zadania...') {
+    if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
+    gatePhase = 'loading';
+    const wrapper = document.getElementById('board-wrapper');
+    const ov = ensureBoardOverlay();
+    if (wrapper) wrapper.classList.add('mh-blurred');
+    if (ov) {
+      ov.classList.remove('hidden');
+      ov.innerHTML = `<div class="mh-gate-kicker">${escapeHtml(label)}</div>`;
+    }
+  }
+
   function renderBoardGate() {
     const wrapper = document.getElementById('board-wrapper');
     const ov = ensureBoardOverlay();
@@ -906,8 +918,8 @@ const ModesHub = (() => {
 
     chess = new Chess(pz.fenSetup || pz.fenStart);
     lastMove = null;
-    renderBoard(false);
     renderBoardGate();
+    renderBoard(false);
     renderActiveView();
   }
 
@@ -1390,7 +1402,9 @@ const ModesHub = (() => {
 
   async function loadDailyTier(tier) {
     stopTimers();
-    clearBoardGate();
+    if (dailyTab === 'today') showLoadingGate(`Ładowanie zadania ${tier}★...`);
+    else clearBoardGate();
+
     dailyTier = tier;
     dailyLoading = true;
     puzzle = null;
@@ -1428,6 +1442,7 @@ const ModesHub = (() => {
     puzzle = built;
 
     if (!puzzle) {
+      clearBoardGate();
       renderDailyView();
       return;
     }
@@ -1436,6 +1451,7 @@ const ModesHub = (() => {
 
     if (myEntry) {
       writeLocalJson(activeDailyKey, null);
+      clearBoardGate();
       puzzle.status = myEntry.solved ? 'solved' : 'failed';
       elapsedMs = myEntry.timeMs || 0;
       chess = new Chess(puzzle.fenStart);
@@ -2077,6 +2093,8 @@ const ModesHub = (() => {
     activeMode = 'daily';
     dailyTab = 'today';
     switchMode('daily');
+
+    showLoadingGate('Zadania Dnia...');
 
     const todayKey = getWarsawDateKey(0);
     await Promise.all(DAILY_TIERS.map(async (t) => {
