@@ -904,6 +904,209 @@ function injectExtraStyles() {
     .cc-wdl-bar .d { background: #8c8882; }
     .cc-wdl-bar .l { background: #e04638; }
     .cc-chart-loading { font-size: 12px; color: #a6a19a; padding: 6px 2px; font-weight: 600; }
+    #mate-threat-banner, .mate-threat-banner { display: none !important; }
+    .coach-mate-inline,
+    #review-coach-text [data-coach-fx] {
+      display: inline;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background 0.12s ease, filter 0.12s ease;
+    }
+    .coach-mate-inline.danger {
+      background: rgba(235, 64, 52, 0.16);
+      color: #b42218;
+      border-bottom: 2px solid rgba(235, 64, 52, 0.55);
+    }
+    .coach-mate-inline.danger:hover { background: rgba(235, 64, 52, 0.28); }
+    .coach-mate-inline.warn {
+      background: rgba(235, 168, 24, 0.2);
+      color: #8a5600;
+      border-bottom: 2px solid rgba(235, 168, 24, 0.6);
+    }
+    .coach-mate-inline.warn:hover { background: rgba(235, 168, 24, 0.32); }
+    .coach-mate-inline.win {
+      background: rgba(114, 173, 55, 0.18);
+      color: #2f5c0d;
+      border-bottom: 2px solid rgba(114, 173, 55, 0.58);
+    }
+    .coach-mate-inline.win:hover { background: rgba(114, 173, 55, 0.3); }
+    .coach-mate-inline.miss {
+      background: rgba(58, 134, 212, 0.17);
+      color: #165596;
+      border-bottom: 2px solid rgba(58, 134, 212, 0.55);
+    }
+    .coach-mate-inline.miss:hover { background: rgba(58, 134, 212, 0.28); }
+    .mobile-review-slot.hidden { display: none !important; }
+    @media (max-width: 900px) {
+      body.mobile-review-active {
+        overflow-x: hidden !important;
+      }
+      body.mobile-review-active .piotrek-layout-root {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 6px 6px 24px 6px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      body.mobile-review-active .mobile-rv-header {
+        order: 1 !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 2px;
+      }
+      .mrv-hdr-title {
+        font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.2px;
+      }
+      .mrv-hdr-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.07);
+        color: #f0eee9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      body.mobile-review-active #mobile-review-top {
+        order: 2 !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      body.mobile-review-active #mobile-review-top img,
+      body.mobile-review-active #mobile-review-top svg.coach-svg {
+        max-width: 58px !important;
+        max-height: 58px !important;
+      }
+      body.mobile-review-active .piotrek-board-col {
+        order: 3 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.mobile-review-active #mobile-review-ribbon {
+        order: 4 !important;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: #24221f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 11px;
+        padding: 4px;
+      }
+      .mrv-arrow-btn {
+        width: 34px;
+        height: 38px;
+        flex-shrink: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #d6d3ce;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .mrv-arrow-btn:active { background: rgba(255, 255, 255, 0.1); }
+      .mrv-strip {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 2px 4px;
+      }
+      .mrv-strip::-webkit-scrollbar { display: none; }
+      .mrv-chip {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 8px;
+        border: none;
+        border-bottom: 2.5px solid transparent;
+        border-radius: 7px;
+        background: transparent;
+        color: #c8c4be;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .mrv-chip.active {
+        background: rgba(255, 255, 255, 0.11);
+        border-bottom-color: #8ec755;
+        color: #ffffff;
+      }
+      .mrv-num { color: #8c8780; font-weight: 600; margin-right: 1px; }
+      .mrv-badge { display: inline-flex; align-items: center; }
+      .mrv-empty { font-size: 12px; color: #9c9790; padding: 0 8px; }
+      body.mobile-review-active #mobile-review-dock {
+        order: 5 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0 2px 0;
+      }
+      .mrv-icon-btn {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-bottom: 3px solid #171614;
+        background: #33302c;
+        color: #e6e3de;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .mrv-icon-btn:active { transform: translateY(1px); }
+      .mrv-next-btn {
+        flex: 1;
+        height: 44px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-bottom: 4px solid #4a7225;
+        background: linear-gradient(180deg, #8ec755 0%, #73a641 100%);
+        color: #ffffff;
+        font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+        font-size: 15.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .mrv-next-btn:active { transform: translateY(1px); border-bottom-width: 2px; }
+      body.mobile-review-active .piotrek-panel-col {
+        order: 6 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 8px 0 0 0 !important;
+      }
+      body.mobile-review-active #nav-footer { display: none !important; }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -1947,6 +2150,51 @@ function animatePiecePairs(pairs) {
   });
 }
 
+function isSameBlunderSituation(prevOwn, prevOpp, curCtx) {
+  if (!prevOwn) return false;
+  if (prevOwn.cls !== 'blunder' && !prevOwn.unfixedBlunder) return false;
+
+  const mover = curCtx.moveObj.color;
+  const sign = mover === 'w' ? 1 : -1;
+
+  const prevRefUci = prevOwn.evalAfter && prevOwn.evalAfter.lines && prevOwn.evalAfter.lines[0]
+    ? prevOwn.evalAfter.lines[0].uci : null;
+  const prevRefPv = prevOwn.evalAfter && prevOwn.evalAfter.lines && prevOwn.evalAfter.lines[0] && Array.isArray(prevOwn.evalAfter.lines[0].pv)
+    ? prevOwn.evalAfter.lines[0].pv : [];
+  const curRefUci = curCtx.evalAfter && curCtx.evalAfter.lines && curCtx.evalAfter.lines[0]
+    ? curCtx.evalAfter.lines[0].uci : null;
+
+  if (!prevRefUci || !curRefUci) return false;
+
+  const prevMateAfter = prevOwn.evalAfter && prevOwn.evalAfter.mate !== null && prevOwn.evalAfter.mate !== undefined
+    ? prevOwn.evalAfter.mate * (-sign) : null;
+  const curMateAfter = curCtx.evalAfter && curCtx.evalAfter.mate !== null && curCtx.evalAfter.mate !== undefined
+    ? curCtx.evalAfter.mate * (-sign) : null;
+  const prevOppCp = (prevOwn.evalAfter && typeof prevOwn.evalAfter.cp === 'number') ? prevOwn.evalAfter.cp * (-sign) : 0;
+  const curOppCp = (curCtx.evalAfter && typeof curCtx.evalAfter.cp === 'number') ? curCtx.evalAfter.cp * (-sign) : 0;
+
+  if (curMateAfter !== null && curMateAfter > 0 && !(prevMateAfter !== null && prevMateAfter > 0)) {
+    return false;
+  }
+
+  const sameMove = prevRefUci === curRefUci;
+  const sameTargetSq = prevRefUci.slice(2, 4) === curRefUci.slice(2, 4);
+  const inPrevPv = prevRefPv.slice(0, 4).includes(curRefUci);
+  const prevPieceStillTarget = prevOwn.moveObj && curRefUci.slice(2, 4) === prevOwn.moveObj.to;
+
+  if (sameMove || sameTargetSq || inPrevPv || prevPieceStillTarget) {
+    return true;
+  }
+
+  const oppMissedPrev = prevOpp && (prevOpp.cls === 'miss' || prevOpp.cls === 'blunder' || prevOpp.cls === 'mistake');
+  const didNotHangJustMoved = curRefUci.slice(2, 4) !== curCtx.moveObj.to;
+  if (oppMissedPrev && didNotHangJustMoved && curOppCp <= prevOppCp + 220) {
+    return true;
+  }
+
+  return false;
+}
+
 function postProcessClassification(res, ctx) {
   if (!res || !ctx || !ctx.moveObj) return res;
   const mover = ctx.moveObj.color;
@@ -1977,7 +2225,202 @@ function postProcessClassification(res, ctx) {
     res.causedRepetitionDraw = true;
     res.drawBlunderType = 'repetition';
   }
+
+  const cpAfter = (ctx.evalAfter && typeof ctx.evalAfter.cp === 'number') ? ctx.evalAfter.cp * sign : cpBefore;
+  const mateAfter = (ctx.evalAfter && ctx.evalAfter.mate !== null && ctx.evalAfter.mate !== undefined) ? ctx.evalAfter.mate * sign : null;
+  const realDropCp = cpBefore - cpAfter;
+  const allowedMate = mateAfter !== null && mateAfter < 0;
+  const missedMate = mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0);
+
+  if (res.cls === 'blunder' && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 155 && cpAfter > -220) {
+    res.cls = 'mistake';
+  }
+
+  if (res.cls === 'blunder' && !res.drawBlunderType && isSameBlunderSituation(ctx.prevOwnEntry, ctx.prevOppEntry, ctx)) {
+    res.cls = 'mistake';
+    res.unfixedBlunder = true;
+  }
+
   return res;
+}
+
+function summarizePvConsequence(fenStart, evalObj, beneficiaryColor) {
+  if (!fenStart || !evalObj) return null;
+  const lines = Array.isArray(evalObj.lines) ? evalObj.lines : [];
+  const line0 = lines[0];
+  if (!line0 || !Array.isArray(line0.pv) || !line0.pv.length) return null;
+
+  const sign = beneficiaryColor === 'w' ? 1 : -1;
+  const matStart = getMaterialBalanceCp(fenStart) * sign;
+  const g = new Chess(fenStart);
+  let checksByBen = 0;
+  let kingMovesByVictim = 0;
+  let promoted = false;
+  let firstMove = null;
+  let gainAtEnd = 0;
+  const sanSeq = [];
+
+  for (let i = 0; i < Math.min(8, line0.pv.length); i++) {
+    const u = line0.pv[i];
+    if (!u || u.length < 4) break;
+    const mv = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' });
+    if (!mv) break;
+    if (i === 0) firstMove = mv;
+    sanSeq.push(mv.san);
+    if (mv.color === beneficiaryColor) {
+      if (g.in_check()) checksByBen++;
+      if (mv.promotion) promoted = true;
+    } else if (mv.piece === 'k') {
+      kingMovesByVictim++;
+    }
+    const curGain = getMaterialBalanceCp(g.fen()) * sign - matStart;
+    if (i % 2 === 1 || i === Math.min(8, line0.pv.length) - 1) gainAtEnd = curGain;
+    if (g.in_checkmate()) break;
+  }
+
+  const evalCpForBen = (evalObj.cp || 0) * sign;
+  const evalMateForBen = (evalObj.mate !== null && evalObj.mate !== undefined) ? evalObj.mate * sign : null;
+  const hasPassedPawnPush = sanSeq.some((s, idx) => idx % 2 === 0 && /^[a-h][27]/.test(s));
+  const isImmediateMate1 = Boolean(firstMove && firstMove.san && firstMove.san.endsWith('#'));
+
+  let reason = '';
+  if (isImmediateMate1) {
+    reason = '';
+  } else if (evalMateForBen !== null && evalMateForBen > 0) {
+    reason = `co prowadzi do forsownego mata w ${evalMateForBen} ${pluralPL(evalMateForBen, 'ruchu', 'ruchach', 'ruchach')}`;
+  } else if (promoted) {
+    reason = 'z groźną promocją piona do hetmana';
+  } else if (gainAtEnd >= 750) {
+    reason = 'co po wymianach wygrywa hetmana';
+  } else if (gainAtEnd >= 450) {
+    reason = 'co po wymianach daje co najmniej wieżę przewagi';
+  } else if (gainAtEnd >= 270) {
+    reason = 'co po wymianach wygrywa czystą figurę';
+  } else if (gainAtEnd >= 170) {
+    reason = 'co daje przewagę jakości lub dwóch pionów';
+  } else if (checksByBen >= 2 || (checksByBen >= 1 && kingMovesByVictim >= 1 && evalCpForBen >= 200)) {
+    reason = `uruchamiając bardzo groźny atak na odsłoniętego króla (${formatEval(evalObj.cp, evalObj.mate)})`;
+  } else if (evalCpForBen >= 240) {
+    if (firstMove && firstMove.piece === 'q' && (firstMove.to[0] === 'h' || firstMove.to[0] === 'g' || firstMove.to[0] === 'f')) {
+      reason = `włączając hetmana do bardzo groźnego ataku na króla i rozbijając obronę (${formatEval(evalObj.cp, evalObj.mate)})`;
+    } else if (firstMove && firstMove.piece === 'k') {
+      reason = `wyprowadzając króla spod szachów na bezpieczne pole i utrzymując wygraną pozycję (${formatEval(evalObj.cp, evalObj.mate)})`;
+    } else if (hasPassedPawnPush) {
+      reason = `wzmacniając groźnego wolnego piona i miażdżącą przewagę (${formatEval(evalObj.cp, evalObj.mate)})`;
+    } else if (gainAtEnd >= 80) {
+      reason = `co nie tylko wygrywa piona, ale przede wszystkim daje miażdżący atak i kontrolę pozycji (${formatEval(evalObj.cp, evalObj.mate)})`;
+    } else {
+      reason = `dając miażdżącą przewagę pozycyjną i pełną inicjatywę (${formatEval(evalObj.cp, evalObj.mate)})`;
+    }
+  } else if (gainAtEnd >= 80) {
+    reason = 'co po wymianach daje czystego piona przewagi';
+  } else if (checksByBen >= 1) {
+    reason = 'przejmując inicjatywę serią nieprzyjemnych szachów';
+  } else {
+    reason = `przejmując aktywność i wyraźną przewagę (${formatEval(evalObj.cp, evalObj.mate)})`;
+  }
+
+  return { firstMove, reason, isImmediateMate1, gainAtEnd, evalCpForBen, evalMateForBen, checksByBen };
+}
+
+function enhanceCoachExplanation(entry) {
+  if (!entry || !entry.explanation) return;
+  applyDrawBlunderExplanation(entry);
+
+  const mover = entry.moveObj.color;
+  const opp = mover === 'w' ? 'b' : 'w';
+  const sign = mover === 'w' ? 1 : -1;
+  const evBefore = entry.evalBefore || { cp: 0, mate: null, lines: [] };
+  const evAfter = entry.evalAfter || { cp: 0, mate: null, lines: [] };
+
+  const oppCpAfter = (evAfter.cp || 0) * (-sign);
+  const oppMateAfter = (evAfter.mate !== null && evAfter.mate !== undefined) ? evAfter.mate * (-sign) : null;
+  const moverCpBefore = (evBefore.cp || 0) * sign;
+  const moverMateBefore = (evBefore.mate !== null && evBefore.mate !== undefined) ? evBefore.mate * sign : null;
+  const moverCpAfter = (evAfter.cp || 0) * sign;
+
+  if (!entry.drawBlunderType) {
+    if (entry.unfixedBlunder) {
+      const refut = summarizePvConsequence(entry.fenAfter, evAfter, opp);
+      const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
+      if (refut && refut.firstMove) {
+        const refUci = refut.firstMove.from + refut.firstMove.to + (refut.firstMove.promotion || '');
+        const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
+        const refFx = encodeURIComponent(JSON.stringify({
+          arrows: [{ from: refut.firstMove.from, to: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.92)', width: 19 }],
+          highlights: [{ sq: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.34)' }]
+        }));
+        const reasonPart = refut.reason ? `, ${refut.reason}` : '';
+        const bestHint = (bestAlt && bestAlt.firstMove && bestAlt.firstMove.san !== entry.san)
+          ? ` Trzeba było najpierw zagrać <strong>${escapeHtml(bestAlt.firstMove.san)}</strong>.`
+          : '';
+        entry.explanation.shortHtml = `Błąd — nie naprawiłeś wcześniejszej groźby! Rywal nadal może <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>${reasonPart}.${bestHint}`;
+        entry.explanation.deepText = `Już w poprzednim ruchu powstał ten sam problem taktyczny, a ${entry.san} go nie usuwa. Przeciwnik wciąż ma odpowiedź ${refut.firstMove.san}${reasonPart}.${bestAlt && bestAlt.firstMove ? ` Należało zlikwidować zagrożenie ruchem ${bestAlt.firstMove.san}.` : ''}`;
+      }
+    } else if (entry.cls === 'blunder' || entry.cls === 'mistake') {
+      const refut = summarizePvConsequence(entry.fenAfter, evAfter, opp);
+      const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
+      const saysOnlyPawn = /czystego piona przewagi/i.test(entry.explanation.shortHtml || '');
+      const saysGeneric = /przejmując aktywność i spychając drugą stronę/i.test(entry.explanation.shortHtml || '');
+      const bigEvalSwing = oppCpAfter >= 220 || (oppMateAfter !== null && oppMateAfter > 0);
+
+      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing)) {
+        const refUci = refut.firstMove.from + refut.firstMove.to + (refut.firstMove.promotion || '');
+        const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
+        const refFx = encodeURIComponent(JSON.stringify({
+          arrows: [{ from: refut.firstMove.from, to: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.92)', width: 19 }],
+          highlights: [{ sq: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.34)' }]
+        }));
+        const prefix = entry.cls === 'blunder'
+          ? (bigEvalSwing ? 'Poważny błąd — ' : 'To może słono kosztować — ')
+          : 'Błąd — ';
+        const bestHint = (bestAlt && bestAlt.firstMove && bestAlt.firstMove.san !== entry.san)
+          ? ` Lepsze było <strong>${escapeHtml(bestAlt.firstMove.san)}</strong>.`
+          : '';
+        if (refut.isImmediateMate1) {
+          entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i od razu kończy partię!${bestHint}`;
+          entry.explanation.deepText = `Ruch ${entry.san} podstawia natychmiastowego mata w 1 ruchu (${refut.firstMove.san}).${bestAlt && bestAlt.firstMove ? ` Przed matem broniło ${bestAlt.firstMove.san}.` : ''}`;
+        } else {
+          const reasonPart = refut.reason ? `, ${refut.reason}` : '';
+          entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>${reasonPart}.${bestHint}`;
+          entry.explanation.deepText = `Po ruchu ${entry.san} ocena zmienia się z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Najsilniejsza odpowiedź rywala to ${refut.firstMove.san}${reasonPart}.${bestAlt && bestAlt.firstMove ? ` Zamiast tego należało zagrać ${bestAlt.firstMove.san}.` : ''}`;
+        }
+      }
+    } else if (entry.cls === 'miss') {
+      const missed = summarizePvConsequence(entry.fenBefore, evBefore, mover);
+      if (missed && missed.firstMove) {
+        const missUci = missed.firstMove.from + missed.firstMove.to + (missed.firstMove.promotion || '');
+        const missNat = describeMoveNatural(entry.fenBefore, missUci, 'inf');
+        const missFx = encodeURIComponent(JSON.stringify({
+          arrows: [{ from: missed.firstMove.from, to: missed.firstMove.to, color: 'rgba(92, 155, 209, 0.92)', width: 19 }],
+          highlights: [{ sq: missed.firstMove.to, color: 'rgba(92, 155, 209, 0.34)' }]
+        }));
+        if (missed.isImmediateMate1) {
+          entry.explanation.shortHtml = `Przeoczony mat w 1! Zamiast <strong>${escapeHtml(entry.san)}</strong> można było od razu <span class="coach-mate-inline miss" data-coach-fx="${missFx}">${missNat} (${escapeHtml(missed.firstMove.san)})</span>.`;
+          entry.explanation.deepText = `W pozycji przed ${entry.san} dostępny był natychmiastowy mat w 1 ruchu przez ${missed.firstMove.san}. Po zagranym ${entry.san} ocena wynosi ${formatEval(evAfter.cp, evAfter.mate)}.`;
+        } else {
+          const evalDrop = (moverMateBefore !== null && moverMateBefore > 0)
+            ? ` (zamiast forsownego mata w ${moverMateBefore} jest ${formatEval(evAfter.cp, evAfter.mate)})`
+            : (moverCpBefore - moverCpAfter >= 120 ? ` (zamiast ${formatEval(evBefore.cp, evBefore.mate)} robi się ${formatEval(evAfter.cp, evAfter.mate)})` : '');
+          const reasonPart = missed.reason ? `, ${missed.reason}` : '';
+          entry.explanation.shortHtml = `Wypuszczona duża okazja — zamiast <strong>${escapeHtml(entry.san)}</strong> można było <span class="coach-mate-inline miss" data-coach-fx="${missFx}">${missNat} (${escapeHtml(missed.firstMove.san)})</span>${reasonPart}${evalDrop}.`;
+          entry.explanation.deepText = `Przed ruchem ${entry.san} znacznie silniejsze było ${missed.firstMove.san}${reasonPart}. Po zagranym ${entry.san} ocena wynosi ${formatEval(evAfter.cp, evAfter.mate)}.`;
+        }
+      }
+    }
+  }
+
+  const mateAlert = detectMateAlert(entry.fenAfter, evAfter, mover, entry.fenBefore, evBefore);
+  if (mateAlert) {
+    const plainShort = String(entry.explanation.shortHtml || '').replace(/<[^>]+>/g, '');
+    const alreadyMentionsMate = /mat(a|em|uje|ować|owy)?|#/i.test(plainShort);
+    if (!alreadyMentionsMate) {
+      entry.explanation.shortHtml += buildMateCoachSentence(mateAlert);
+    }
+    if (mateAlert.text && !/mat(a|em|uje|ować|owy)?|#/i.test(entry.explanation.deepText || '')) {
+      entry.explanation.deepText = `${mateAlert.text} ${entry.explanation.deepText || ''}`.trim();
+    }
+  }
 }
 
 function applyDrawBlunderExplanation(entry) {
@@ -2380,6 +2823,8 @@ function tryUserMove(fromSq, toSq) {
         moverRating
       });
       res = postProcessClassification(res, {
+        prevOwnEntry: (!wasExploring && State.currentIndex >= 2) ? State.moves[State.currentIndex - 2] : null,
+        prevOppEntry: baseEntry || null,
         moveObj: move,
         fenBefore,
         fenAfter,
@@ -2433,13 +2878,14 @@ function tryUserMove(fromSq, toSq) {
         allowedMate: res.allowedMate,
         walkedIntoMate3: res.walkedIntoMate3,
         drawBlunderType: res.drawBlunderType || null,
+        unfixedBlunder: Boolean(res.unfixedBlunder),
         isGambitBook: false,
         openingInfo: null,
         motifsData,
         deepBranches: null
       };
       customEntry.explanation = buildCoachExplanation(customEntry);
-      applyDrawBlunderExplanation(customEntry);
+      enhanceCoachExplanation(customEntry);
       State.exploreEntry = customEntry;
 
       const meta = CLASS_META[customEntry.cls] || CLASS_META.good;
@@ -2451,6 +2897,7 @@ function tryUserMove(fromSq, toSq) {
       pill.textContent = formatEval(evAfter.cp, evAfter.mate);
       pill.classList.toggle('dark', (evAfter.mate !== null ? evAfter.mate < 0 : evAfter.cp < 0));
       document.getElementById('review-coach-text').innerHTML = customEntry.explanation.shortHtml;
+      bindCoachInlineHover(document.getElementById('review-coach-text'));
       els.deepBox.innerHTML = customEntry.explanation.deepText;
       setCoachMood(meta.mood);
       renderMateThreatBanner(detectMateAlert(fenAfter, evAfter, move.color, fenBefore, evBefore));
@@ -2818,6 +3265,7 @@ function switchMode(newMode) {
   if (viewTree) viewTree.classList.toggle('hidden', newMode !== 'tree');
   els.navFooter.classList.toggle('hidden', ['hub', 'tasks', 'home', 'puzzles', 'daily', 'tree'].includes(newMode) || State.moves.length === 0);
   if (newMode === 'summary') updatePuzzleButtons(false);
+  MobileLayout.sync();
 }
 
 function exitLineExplorer() {
@@ -2965,46 +3413,273 @@ function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, eval
   return null;
 }
 
-function renderMateThreatBanner(alertObj) {
-  let el = document.getElementById('mate-threat-banner');
-  if (!el && els.btnShowBest && els.btnShowBest.parentElement) {
-    el = document.createElement('div');
-    el.id = 'mate-threat-banner';
-    el.className = 'mate-threat-banner hidden';
-    els.btnShowBest.parentElement.insertAdjacentElement('beforebegin', el);
-    el.addEventListener('mouseenter', () => {
-      if (el._mateFx) { State.hoverFx = el._mateFx; renderArrowsOnly(); }
-    });
-    el.addEventListener('mouseleave', () => {
-      if (el._mateFx) { State.hoverFx = null; renderArrowsOnly(); }
-    });
-    el.addEventListener('click', () => {
-      if (!el._mateFx) return;
-      const same = State.hoverFx && JSON.stringify(State.hoverFx) === JSON.stringify(el._mateFx);
-      State.hoverFx = same ? null : el._mateFx;
-      renderArrowsOnly();
-    });
-  }
-  if (!el) return;
-  if (!alertObj) {
-    el._mateFx = null;
-    el.className = 'mate-threat-banner hidden';
-    el.innerHTML = '';
-    return;
-  }
-  el._mateFx = alertObj.fx || null;
-  el.className = `mate-threat-banner ${alertObj.level}`;
-  el.title = alertObj.fx ? 'Najedź lub kliknij, aby pokazać groźbę na szachownicy' : '';
-  el.innerHTML = `<span class="mate-threat-tag">${escapeHtml(alertObj.tag)}</span><span>${escapeHtml(alertObj.text)}</span>`;
+function renderMateThreatBanner() {
+  const old = document.getElementById('mate-threat-banner');
+  if (old) old.remove();
 }
+
+function getMaterialBalanceCp(fen) {
+  const vals = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  let g;
+  try { g = new Chess(fen); } catch (e) { return 0; }
+  let sum = 0;
+  const b = g.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (!p) continue;
+      sum += (p.color === 'w' ? 1 : -1) * (vals[p.type] || 0);
+    }
+  }
+  return sum;
+}
+
+
+
+function buildMateCoachSentence(alertObj) {
+  if (!alertObj) return '';
+  let fxAttr = '';
+  if (alertObj.fx) {
+    fxAttr = ` data-coach-fx="${encodeURIComponent(JSON.stringify(alertObj.fx))}"`;
+  }
+  const cls = alertObj.level === 'danger' ? 'danger' : (alertObj.level === 'win' ? 'win' : (alertObj.level === 'miss' ? 'miss' : 'warn'));
+  return ` <span class="coach-mate-inline ${cls}"${fxAttr}>${escapeHtml(alertObj.text)}</span>`;
+}
+
+
+function bindCoachInlineHover(containerEl) {
+  if (!containerEl || containerEl.dataset.inlineFxBound) return;
+  containerEl.dataset.inlineFxBound = '1';
+  containerEl.addEventListener('mouseover', (e) => {
+    const sp = e.target.closest('[data-coach-fx]');
+    if (!sp) return;
+    try {
+      State.hoverFx = JSON.parse(decodeURIComponent(sp.dataset.coachFx));
+      renderArrowsOnly();
+    } catch (err) {}
+  });
+  containerEl.addEventListener('mouseout', (e) => {
+    const sp = e.target.closest('[data-coach-fx]');
+    if (!sp) return;
+    State.hoverFx = null;
+    renderArrowsOnly();
+  });
+  containerEl.addEventListener('click', (e) => {
+    const sp = e.target.closest('[data-coach-fx]');
+    if (!sp) return;
+    try {
+      const fx = JSON.parse(decodeURIComponent(sp.dataset.coachFx));
+      const same = State.hoverFx && JSON.stringify(State.hoverFx) === JSON.stringify(fx);
+      State.hoverFx = same ? null : fx;
+      renderArrowsOnly();
+    } catch (err) {}
+  });
+}
+
+const MobileLayout = (() => {
+  let active = false;
+  let coachNode = null;
+  let coachMarker = null;
+
+  function findCoachCard() {
+    const txt = document.getElementById('review-coach-text');
+    if (!txt || !els.viewReview) return null;
+    let cur = txt.parentElement;
+    while (cur && cur.parentElement && cur.parentElement !== els.viewReview) {
+      cur = cur.parentElement;
+    }
+    return cur && cur.parentElement === els.viewReview ? cur : null;
+  }
+
+  function ensureMobileNodes() {
+    const layoutRoot = document.querySelector('.piotrek-layout-root');
+    const boardCol = document.querySelector('.piotrek-board-col');
+    if (!layoutRoot || !boardCol) return null;
+
+    let topBar = document.getElementById('mobile-review-header');
+    if (!topBar) {
+      topBar = document.createElement('div');
+      topBar.id = 'mobile-review-header';
+      topBar.className = 'mobile-review-slot mobile-rv-header hidden';
+      topBar.innerHTML = `
+        <button type="button" class="mrv-hdr-btn" data-mrv-act="menu" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="mrv-hdr-title">Przegląd partii</span>
+        <button type="button" class="mrv-hdr-btn" data-mrv-act="flip" aria-label="Obróć szachownicę">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+        </button>
+      `;
+      topBar.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-mrv-act]');
+        if (!b) return;
+        if (b.dataset.mrvAct === 'menu') switchMode('hub');
+        else if (b.dataset.mrvAct === 'flip') {
+          State.flipped = !State.flipped;
+          renderBoard(false);
+        }
+      });
+      layoutRoot.insertBefore(topBar, boardCol);
+    }
+
+    let coachSlot = document.getElementById('mobile-review-top');
+    if (!coachSlot) {
+      coachSlot = document.createElement('div');
+      coachSlot.id = 'mobile-review-top';
+      coachSlot.className = 'mobile-review-slot hidden';
+      layoutRoot.insertBefore(coachSlot, boardCol);
+    }
+
+    let ribbon = document.getElementById('mobile-review-ribbon');
+    if (!ribbon) {
+      ribbon = document.createElement('div');
+      ribbon.id = 'mobile-review-ribbon';
+      ribbon.className = 'mobile-review-slot mrv-ribbon hidden';
+      ribbon.innerHTML = `
+        <button type="button" class="mrv-arrow-btn" data-mrv-nav="-1" aria-label="Poprzedni ruch">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="mrv-strip" id="mrv-move-strip"></div>
+        <button type="button" class="mrv-arrow-btn" data-mrv-nav="1" aria-label="Następny ruch">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      `;
+      ribbon.addEventListener('click', (e) => {
+        const nav = e.target.closest('[data-mrv-nav]');
+        if (nav) {
+          const delta = parseInt(nav.dataset.mrvNav, 10) || 0;
+          if (State.lineState) renderLineExplorerStep(State.lineState.step + delta, true);
+          else goToMove(State.currentIndex + delta, true);
+          return;
+        }
+        const chip = e.target.closest('[data-mrv-ply]');
+        if (chip) {
+          const ply = parseInt(chip.dataset.mrvPly, 10);
+          if (!isNaN(ply)) goToMove(ply, true);
+        }
+      });
+      boardCol.insertAdjacentElement('afterend', ribbon);
+    }
+
+    let dock = document.getElementById('mobile-review-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'mobile-review-dock';
+      dock.className = 'mobile-review-slot mrv-dock hidden';
+      dock.innerHTML = `
+        <button type="button" class="mrv-icon-btn" data-mrv-dock="best" title="Najlepszy ruch">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.4z"/></svg>
+        </button>
+        <button type="button" class="mrv-icon-btn" data-mrv-dock="line" title="Pokaż wariant">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.4 1.8.9l11.2-7.2c.7-.4.7-1.4 0-1.8L8.8 3.9C8 3.4 7 3.9 7 4.8z"/></svg>
+        </button>
+        <button type="button" class="mrv-icon-btn" data-mrv-dock="details" title="Szczegóły i warianty silnika">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button type="button" class="mrv-next-btn" data-mrv-dock="next">
+          <span>Następny</span>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      `;
+      dock.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-mrv-dock]');
+        if (!b) return;
+        const act = b.dataset.mrvDock;
+        if (act === 'best') {
+          if (els.btnShowBest) els.btnShowBest.click();
+        } else if (act === 'line') {
+          const lineBtn = document.getElementById('btn-show-line') || document.querySelector('[data-action="show-line"]');
+          if (lineBtn) lineBtn.click();
+        } else if (act === 'details') {
+          const panel = document.querySelector('.piotrek-panel-col');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (act === 'next') {
+          if (State.exploring && State.moves.length > 0 && els.btnReturnGame && !els.btnReturnGame.classList.contains('hidden')) {
+            returnToGame();
+          } else if (State.lineState) {
+            renderLineExplorerStep(State.lineState.step + 1, true);
+          } else {
+            goToMove(State.currentIndex + 1, true);
+          }
+        }
+      });
+      ribbon.insertAdjacentElement('afterend', dock);
+    }
+
+    return { topBar, coachSlot, ribbon, dock };
+  }
+
+  function renderRibbon() {
+    const strip = document.getElementById('mrv-move-strip');
+    if (!strip) return;
+    if (!State.moves || !State.moves.length) {
+      strip.innerHTML = `<span class="mrv-empty">Brak ruchów</span>`;
+      return;
+    }
+    const html = State.moves.map((m, idx) => {
+      const ply = idx + 1;
+      const isWhite = m.moveObj.color === 'w';
+      const numPrefix = isWhite ? `<span class="mrv-num">${Math.floor(idx / 2) + 1}.</span>` : '';
+      const activeCls = (!State.exploring && State.currentIndex === ply) ? 'active' : '';
+      const badge = m.cls ? `<span class="mrv-badge">${renderBadgeSVG(m.cls, 16)}</span>` : '';
+      return `<button type="button" class="mrv-chip ${activeCls}" data-mrv-ply="${ply}">${numPrefix}${badge}<span>${escapeHtml(m.san)}</span></button>`;
+    }).join('');
+    strip.innerHTML = html;
+
+    const activeEl = strip.querySelector('.mrv-chip.active');
+    if (activeEl) {
+      const targetLeft = activeEl.offsetLeft - (strip.clientWidth / 2) + (activeEl.clientWidth / 2);
+      strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }
+
+  function sync() {
+    const isMobile = window.innerWidth <= 900;
+    const wantMobileReview = isMobile && State.mode === 'review';
+    const slots = ensureMobileNodes();
+    if (!slots) return;
+
+    if (wantMobileReview && !active) {
+      coachNode = findCoachCard();
+      if (coachNode && coachNode.parentElement) {
+        if (!coachMarker) coachMarker = document.createComment('coach-origin');
+        coachNode.parentElement.insertBefore(coachMarker, coachNode);
+        slots.coachSlot.appendChild(coachNode);
+      }
+      slots.topBar.classList.remove('hidden');
+      slots.coachSlot.classList.remove('hidden');
+      slots.ribbon.classList.remove('hidden');
+      slots.dock.classList.remove('hidden');
+      document.body.classList.add('mobile-review-active');
+      active = true;
+    } else if (!wantMobileReview && active) {
+      if (coachNode && coachMarker && coachMarker.parentNode) {
+        coachMarker.parentNode.insertBefore(coachNode, coachMarker);
+        coachMarker.remove();
+      }
+      slots.topBar.classList.add('hidden');
+      slots.coachSlot.classList.add('hidden');
+      slots.ribbon.classList.add('hidden');
+      slots.dock.classList.add('hidden');
+      document.body.classList.remove('mobile-review-active');
+      active = false;
+    }
+
+    if (active) renderRibbon();
+  }
+
+  return { sync, renderRibbon };
+})();
 
 function refreshEntryPanel(entry) {
   if (!entry) return;
   entry.explanation = buildCoachExplanation(entry);
-  applyDrawBlunderExplanation(entry);
-  document.getElementById('review-coach-text').innerHTML = entry.explanation.shortHtml;
+  enhanceCoachExplanation(entry);
+  const coachEl = document.getElementById('review-coach-text');
+  coachEl.innerHTML = entry.explanation.shortHtml;
+  bindCoachInlineHover(coachEl);
   els.deepBox.innerHTML = entry.explanation.deepText;
-  renderMateThreatBanner(detectMateAlert(entry.fenAfter, entry.evalAfter, entry.moveObj.color, entry.fenBefore, entry.evalBefore));
+  renderMateThreatBanner();
 }
 function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
   if (!fromKeyJumpAnim) cancelKeyJumpAnim();
@@ -3069,6 +3744,7 @@ function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
   renderBoard(Boolean(entry && withSound));
   updateActiveMoveHighlight();
   if (State.moves.length > 0) renderEvalGraph();
+  MobileLayout.renderRibbon();
 }
 
 function renderLineExplorerStep(step, withSound = false) {
@@ -3280,7 +3956,9 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
         fenAfter: positions[i + 1],
         evalBefore: evals[i],
         evalAfter: evals[i + 1],
-        isRepetitionDraw: fenFreq[afterKey] >= 3 || isFinalRepetition
+        isRepetitionDraw: fenFreq[afterKey] >= 3 || isFinalRepetition,
+        prevOwnEntry: i >= 2 ? analyzedMoves[i - 2] : null,
+        prevOppEntry: i >= 1 ? analyzedMoves[i - 1] : null
       });
 
       const motifsData = detectRichMotifs({
@@ -3293,6 +3971,7 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
 
       analyzedMoves.push({
         drawBlunderType: res.drawBlunderType || null,
+        unfixedBlunder: Boolean(res.unfixedBlunder),
         ply: i + 1, san: mv.san, moveObj: mv, fenBefore: positions[i], fenAfter: positions[i + 1],
         evalBefore: evals[i], evalAfter: evals[i + 1], cls: res.cls, epLoss: res.epLoss,
         cpLoss: res.cpLoss, sac: res.sac, wpBefore: res.wpBefore, wpAfter: res.wpAfter,
@@ -3316,7 +3995,7 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
 
     for (let i = 0; i < analyzedMoves.length; i++) {
       analyzedMoves[i].explanation = buildCoachExplanation(analyzedMoves[i]);
-      applyDrawBlunderExplanation(analyzedMoves[i]);
+      enhanceCoachExplanation(analyzedMoves[i]);
     }
 
     State.positions = positions;
@@ -3748,6 +4427,8 @@ function bindEvents() {
   ensureMaterialContainers();
   ensureEvalTooltip();
   ensureAnimationSettingToggle();
+  MobileLayout.sync();
+  window.addEventListener('resize', () => MobileLayout.sync());
   State.positions = [new Chess().fen()];
   State.clocksAtPly = [{ w: 600, b: 600 }];
   setCoachMood('neutral');

@@ -700,12 +700,94 @@ const ModesHub = (() => {
     }
   }
 
-  function getDeterministicDailySpec(dateKey, tier) {
+  const SHARD_BASE = 'puzzles';
+  const SHARD_MIN_ELO = 400;
+  const SHARD_MAX_ELO = 2500;
+  const SHARD_STEP = 100;
+  const DAILY_TIER_BUCKETS = {
+    3: [800, 900],
+    4: [1000, 1100, 1200],
+    6: [1700, 1800, 1900, 2000, 2100, 2200, 2300]
+  };
+  const MOTIF_BY_THEME = {
+    mate: 'Mat', fork: 'Widełki', pin: 'Związanie', skewer: 'Szpikulec',
+    sacrifice: 'Poświęcenie', king_attack: 'Atak na króla', discovered: 'Odsłona',
+    trapped: 'Pułapka', endgame: 'Końcówka', deflection: 'Taktyka'
+  };
+  const shardCache = new Map();
+  const shardPending = new Map();
+  let loadingLadderTask = false;
+
+  function ratingToLevel(r) {
+    if (r < 600) return 1;
+    if (r < 800) return 2;
+    if (r < 1000) return 3;
+    if (r < 1250) return 4;
+    if (r < 1700) return 5;
+    return 6;
+  }
+
+  function clampBucket(elo) {
+    const raw = Math.floor((Number(elo) || 500) / SHARD_STEP) * SHARD_STEP;
+    return Math.max(SHARD_MIN_ELO, Math.min(SHARD_MAX_ELO, raw));
+  }
+
+  function unpackShardItem(item) {
+    if (!item) return null;
+    if (!Array.isArray(item)) return item;
+    const r = Number(item[3]) || 900;
+    const t = item[4] || 'deflection';
+    return {
+      f: item[0],
+      s: item[1] || '',
+      p: typeof item[2] === 'string' ? item[2].split(' ').filter(Boolean) : (Array.isArray(item[2]) ? item[2] : []),
+      r,
+      l: ratingToLevel(r),
+      t,
+      m: MOTIF_BY_THEME[t] || 'Taktyka'
+    };
+  }
+
+  async function loadShard(bucket) {
+    const b = clampBucket(bucket);
+    if (shardCache.has(b)) return shardCache.get(b);
+    if (shardPending.has(b)) return shardPending.get(b);
+
+    const req = fetch(`${SHARD_BASE}/b${b}.json`, { cache: 'force-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((arr) => {
+        const list = Array.isArray(arr) ? arr : [];
+        shardCache.set(b, list);
+        shardPending.delete(b);
+        return list;
+      })
+      .catch(() => {
+        shardPending.delete(b);
+        return null;
+      });
+
+    shardPending.set(b, req);
+    return req;
+  }
+
+  async function getDeterministicDailySpec(dateKey, tier) {
+    const buckets = DAILY_TIER_BUCKETS[tier] || [900];
+    const seed = hashSeed(`${dateKey}_DAILY_L${tier}`);
+    const chosenBucket = buckets[seed % buckets.length];
+    const shard = await loadShard(chosenBucket);
+    if (shard && shard.length) {
+      for (let offset = 0; offset < Math.min(shard.length, 40); offset++) {
+        const candidate = unpackShardItem(shard[(seed + offset * 7) % shard.length]);
+        if (buildRuntimePuzzle(candidate)) return candidate;
+      }
+    }
     const bank = getBankPool();
     if (!bank.length) return null;
     const byTier = bank.filter(s => s.l === tier);
     const pool = byTier.length ? byTier : bank;
-    const seed = hashSeed(`${dateKey}_DAILY_L${tier}`);
     for (let offset = 0; offset < Math.min(pool.length, 40); offset++) {
       const candidate = pool[(seed + offset * 7) % pool.length];
       if (buildRuntimePuzzle(candidate)) return candidate;
@@ -713,14 +795,32 @@ const ModesHub = (() => {
     return pool[0] || null;
   }
 
-  function pickLadderSpec(divIdx, ptsInDiv, currentDiffElo) {
-    const bank = getBankPool();
-    if (!bank.length) return null;
+  async function pickLadderSpec(divIdx, ptsInDiv, currentDiffElo) {
     const div = DIVISIONS[Math.min(DIVISIONS.length - 1, Math.max(0, divIdx))];
     const ratio = Math.max(0, Math.min(1, (ptsInDiv || 0) / POINTS_PER_DIV));
     const baseTarget = div.minElo + ratio * (div.maxElo - div.minElo);
     const blendedTarget = Math.max(div.minElo, Math.min(div.maxElo + 90, Math.round(baseTarget * 0.65 + (currentDiffElo || baseTarget) * 0.35)));
+    const primaryBucket = clampBucket(blendedTarget);
 
+    const shard = await loadShard(primaryBucket);
+    if (shard && shard.length) {
+      for (let tries = 0; tries < 40; tries++) {
+        const raw = shard[Math.floor(Math.random() * shard.length)];
+        const fen = Array.isArray(raw) ? raw[0] : (raw && raw.f);
+        if (!fen || ladderUsedSession.has(fen)) continue;
+        const spec = unpackShardItem(raw);
+        if (buildRuntimePuzzle(spec)) {
+          ladderUsedSession.add(spec.f);
+          return spec;
+        }
+      }
+      ladderUsedSession.clear();
+      const fallbackSpec = unpackShardItem(shard[Math.floor(Math.random() * shard.length)]);
+      if (buildRuntimePuzzle(fallbackSpec)) return fallbackSpec;
+    }
+
+    const bank = getBankPool();
+    if (!bank.length) return null;
     const pickFrom = (list) => {
       if (!list.length) return null;
       const scored = list
@@ -1416,7 +1516,7 @@ const ModesHub = (() => {
     renderDailyView();
 
     const dateKey = getWarsawDateKey(dailyTab === 'yesterday' ? -1 : 0);
-    const spec = getDeterministicDailySpec(dateKey, tier);
+    const spec = await getDeterministicDailySpec(dateKey, tier);
     const built = buildRuntimePuzzle(spec);
 
     if (dailyTab === 'yesterday') {
@@ -1653,60 +1753,72 @@ const ModesHub = (() => {
     `;
   }
 
-  function startCurrentLadderTask() {
-    const meta = getLadderMeta();
-    const divInfo = meta.divInfo;
-    selectedDivIdx = divInfo.idx;
-    activeDivIdx = divInfo.idx;
-    lastLadderReward = null;
+  async function startCurrentLadderTask() {
+    if (loadingLadderTask) return;
+    loadingLadderTask = true;
+    try {
+      const meta = getLadderMeta();
+      const divInfo = meta.divInfo;
+      selectedDivIdx = divInfo.idx;
+      activeDivIdx = divInfo.idx;
+      lastLadderReward = null;
 
-    let saved = loadPersistedActiveTask();
-    let built = saved ? buildRuntimePuzzle(saved.spec) : null;
+      let saved = loadPersistedActiveTask();
+      let built = saved ? buildRuntimePuzzle(saved.spec) : null;
 
-    if (!built) {
-      const spec = pickLadderSpec(divInfo.idx, divInfo.ptsInDiv, meta.diffElo);
-      built = buildRuntimePuzzle(spec);
       if (!built) {
-        alert('Brak zadań w bazie js/puzzle_bank.js.');
+        ladderSubView = 'play';
+        syncWideLadderMode();
+        showLoadingGate(`Losowanie pozycji (${divInfo.name})...`);
+        const spec = await pickLadderSpec(divInfo.idx, divInfo.ptsInDiv, meta.diffElo);
+        built = buildRuntimePuzzle(spec);
+        if (!built) {
+          clearBoardGate();
+          ladderSubView = 'board';
+          renderLadderView();
+          alert('Brak zadań w bazie puzzles/ oraz js/puzzle_bank.js.');
+          return;
+        }
+        saved = {
+          divIdx: divInfo.idx,
+          spec,
+          solution: built.solution,
+          stepIdx: 0,
+          startedAt: null,
+          mistakes: 0,
+          done: false
+        };
+        persistActiveTask(saved);
+      } else {
+        activeTask = saved;
+        if (Array.isArray(saved.solution) && saved.solution.length) built.solution = saved.solution;
+        built.mistakes = saved.mistakes || 0;
+      }
+
+      ladderSubView = 'play';
+      puzzle = built;
+      const sideTxt = puzzle.colorToMove === 'w' ? 'Białe' : 'Czarne';
+
+      if (saved.startedAt) {
+        puzzle.feedback = pickMsg('resumedLadder', { div: divInfo.name, side: sideTxt });
+        resumeStartedPuzzle(puzzle, saved.stepIdx || 0);
         return;
       }
-      saved = {
-        divIdx: divInfo.idx,
-        spec,
-        solution: built.solution,
-        stepIdx: 0,
-        startedAt: null,
-        mistakes: 0,
-        done: false
-      };
-      persistActiveTask(saved);
-    } else {
-      activeTask = saved;
-      if (Array.isArray(saved.solution) && saved.solution.length) built.solution = saved.solution;
-      built.mistakes = saved.mistakes || 0;
+
+      const msg = pickMsg('preStartLadder', {
+        div: divInfo.name,
+        ptsInDiv: divInfo.ptsInDiv,
+        rem: divInfo.remainingPts,
+        nextDiv: divInfo.nextDiv ? divInfo.nextDiv.name : 'szczytu',
+        side: sideTxt
+      });
+
+      puzzle.gateSub = msg;
+      puzzle.feedback = msg;
+      prepareBoardGate(puzzle);
+    } finally {
+      loadingLadderTask = false;
     }
-
-    ladderSubView = 'play';
-    puzzle = built;
-    const sideTxt = puzzle.colorToMove === 'w' ? 'Białe' : 'Czarne';
-
-    if (saved.startedAt) {
-      puzzle.feedback = pickMsg('resumedLadder', { div: divInfo.name, side: sideTxt });
-      resumeStartedPuzzle(puzzle, saved.stepIdx || 0);
-      return;
-    }
-
-    const msg = pickMsg('preStartLadder', {
-      div: divInfo.name,
-      ptsInDiv: divInfo.ptsInDiv,
-      rem: divInfo.remainingPts,
-      nextDiv: divInfo.nextDiv ? divInfo.nextDiv.name : 'szczytu',
-      side: sideTxt
-    });
-
-    puzzle.gateSub = msg;
-    puzzle.feedback = msg;
-    prepareBoardGate(puzzle);
   }
 
   function buildAdvancementInspectorHtml(divIdx, milestoneIdx, meta) {
@@ -2130,6 +2242,7 @@ const ModesHub = (() => {
     renderLadderView();
     renderBoard(false);
     refreshLadderLeaderboard();
+    loadShard(clampBucket(meta.diffElo));
   }
 
   function exit(targetMode = 'hub') {
