@@ -477,6 +477,24 @@ const ModesHub = (() => {
       body.mh-wide-ladder .piotrek-board-col { display: none !important; }
       body.mh-wide-ladder .piotrek-layout-root { justify-content: center !important; align-items: flex-start !important; }
       body.mh-wide-ladder .piotrek-panel-col { width: 100% !important; max-width: 920px !important; min-width: 0 !important; margin: 12px auto !important; flex: 0 1 920px !important; }
+      @media (max-width: 900px) {
+        body.mh-wide-ladder .piotrek-layout-root {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          padding: 6px !important;
+        }
+        body.mh-wide-ladder .piotrek-panel-col {
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 !important;
+          flex: 0 0 auto !important;
+        }
+        .mh-adv-viewport {
+          touch-action: pan-x;
+          -webkit-overflow-scrolling: touch;
+        }
+      }
       #board-wrapper.mh-blurred { overflow: hidden !important; }
       #board-wrapper.mh-blurred #board, #board-wrapper.mh-blurred #board-arrows, #board-wrapper.mh-blurred #board-badges {
         filter: blur(32px) brightness(0.26) saturate(0.32) !important; transform: scale(1.12) !important; pointer-events: none !important;

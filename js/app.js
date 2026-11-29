@@ -1107,6 +1107,98 @@ function injectExtraStyles() {
       }
       body.mobile-review-active #nav-footer { display: none !important; }
     }
+    @media (max-width: 900px) {
+      html, body {
+        height: auto !important;
+        min-height: 100% !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+      .piotrek-layout-root {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      body.mobile-hide-board .piotrek-board-col {
+        display: none !important;
+      }
+      .piotrek-panel-col {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+      }
+      #view-start-hub:not(.hidden),
+      #view-tasks-hub:not(.hidden),
+      #view-daily:not(.hidden),
+      #view-tree:not(.hidden),
+      #view-puzzles:not(.hidden),
+      #view-home:not(.hidden) {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .piotrek-eval-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .piotrek-eval-row #eval-bar {
+        order: 0 !important;
+        width: 18px !important;
+        min-width: 18px !important;
+        max-width: 18px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        align-self: stretch !important;
+        flex: 0 0 18px !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+      }
+      .piotrek-eval-row #eval-fill-white {
+        width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+      }
+      .piotrek-eval-row #eval-text-top {
+        top: 4px !important;
+        left: 0 !important;
+        right: 0 !important;
+        font-size: 8px !important;
+        text-align: center !important;
+      }
+      .piotrek-eval-row #eval-text-bot {
+        bottom: 4px !important;
+        left: 0 !important;
+        right: 0 !important;
+        font-size: 8px !important;
+        text-align: center !important;
+      }
+      .piotrek-eval-row #board-wrapper {
+        order: 1 !important;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        aspect-ratio: 1 / 1 !important;
+      }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -3053,7 +3145,7 @@ function updateActiveMoveHighlight() {
   els.moveList.querySelectorAll('.move-cell').forEach((c) => {
     const active = !State.exploring && Number(c.dataset.ply) === State.currentIndex;
     c.classList.toggle('active', active);
-    if (active) c.scrollIntoView({ block: 'nearest' });
+    if (active) scrollChildInsideContainer(els.moveList, c);
   });
 }
 
@@ -3300,8 +3392,8 @@ function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, eval
   if (oppMate1) {
     return {
       level: 'danger',
-      tag: 'GROŹBA MATA W 1',
-      text: `Uwaga! ${oppName} mogą teraz zamatować w 1 ruchu przez ${oppMate1.san}!`,
+      tag: 'MAT W 1',
+      text: `${oppName} mogą teraz zamatować w 1 ruchu przez ${oppMate1.san}.`,
       fx: {
         arrows: [{ from: oppMate1.from, to: oppMate1.to, color: 'rgba(250, 65, 45, 0.92)', width: 20 }],
         highlights: [{ sq: oppMate1.to, color: 'rgba(250, 65, 45, 0.36)' }]
@@ -3331,8 +3423,8 @@ function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, eval
     if (oppHasMate) {
       return {
         level: 'danger',
-        tag: `GROŹBA MATA W ${steps}`,
-        text: `Niebezpieczeństwo! ${oppName} mają forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}${firstSan ? ` (zaczynając od ${firstSan})` : ''}.`,
+        tag: `MAT W ${steps}`,
+        text: `${oppName} mają tu forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}${firstSan ? ` (od ${firstSan})` : ''}.`,
         fx: firstFx
       };
     }
@@ -3358,10 +3450,10 @@ function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, eval
     if (moverHasMate) {
       return {
         level: 'win',
-        tag: `FORSOWNY MAT W ${steps}`,
+        tag: `MAT W ${steps}`,
         text: directThreatMove
-          ? `Nieuchronny mat w ${steps}! ${moverName} grożą matem przez ${directThreatMove.san} i rywal nie ma obrony.`
-          : `${moverName} mają forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}!`,
+          ? `${moverName} mają forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')} (groźba ${directThreatMove.san}).`
+          : `${moverName} mają tu forsownego mata w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}.`,
         fx: directThreatMove ? {
           arrows: [{ from: directThreatMove.from, to: directThreatMove.to, color: 'rgba(129, 182, 76, 0.92)', width: 19 }],
           highlights: [{ sq: directThreatMove.to, color: 'rgba(129, 182, 76, 0.34)' }]
@@ -3374,7 +3466,7 @@ function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, eval
     return {
       level: 'warn',
       tag: 'GROŹBA MATA W 1',
-      text: `${moverName} grożą matem w 1 ruchu (${directThreatMove.san}) — ${oppName} muszą się teraz bronić!`,
+      text: `${moverName} grożą teraz matem w 1 ruchu (${directThreatMove.san}).`,
       fx: {
         arrows: [{ from: directThreatMove.from, to: directThreatMove.to, color: 'rgba(246, 191, 52, 0.92)', width: 19 }],
         highlights: [{ sq: directThreatMove.to, color: 'rgba(246, 191, 52, 0.34)' }]
@@ -3404,7 +3496,7 @@ function detectMateAlert(fenAfter, evalAfter, moverColor, fenBefore = null, eval
       return {
         level: 'miss',
         tag: `PRZEOCZONY MAT W ${steps}`,
-        text: `W tej pozycji był forsowny mat w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}${bestSan ? ` — wygrywało ${bestSan}` : ''}!`,
+        text: `W tej pozycji był forsowny mat w ${steps} ${pluralPL(steps, 'ruchu', 'ruchach', 'ruchach')}${bestSan ? ` — wygrywało ${bestSan}` : ''}.`,
         fx: bestFx
       };
     }
@@ -3547,6 +3639,7 @@ const MobileLayout = (() => {
       ribbon.addEventListener('click', (e) => {
         const nav = e.target.closest('[data-mrv-nav]');
         if (nav) {
+          e.preventDefault();
           const delta = parseInt(nav.dataset.mrvNav, 10) || 0;
           if (State.lineState) renderLineExplorerStep(State.lineState.step + delta, true);
           else goToMove(State.currentIndex + delta, true);
@@ -3584,6 +3677,7 @@ const MobileLayout = (() => {
       dock.addEventListener('click', (e) => {
         const b = e.target.closest('[data-mrv-dock]');
         if (!b) return;
+        e.preventDefault();
         const act = b.dataset.mrvDock;
         if (act === 'best') {
           if (els.btnShowBest) els.btnShowBest.click();
@@ -3636,6 +3730,11 @@ const MobileLayout = (() => {
   function sync() {
     const isMobile = window.innerWidth <= 900;
     const wantMobileReview = isMobile && State.mode === 'review';
+    if (els.evalBar && els.evalBar.parentElement) {
+      els.evalBar.parentElement.classList.add('piotrek-eval-row');
+    }
+    const hideBoardOnMobile = isMobile && ['hub', 'tasks', 'home'].includes(State.mode);
+    document.body.classList.toggle('mobile-hide-board', hideBoardOnMobile);
     const slots = ensureMobileNodes();
     if (!slots) return;
 
@@ -3681,6 +3780,16 @@ function refreshEntryPanel(entry) {
   els.deepBox.innerHTML = entry.explanation.deepText;
   renderMateThreatBanner();
 }
+
+function scrollChildInsideContainer(container, child) {
+  if (!container || !child) return;
+  const cRect = container.getBoundingClientRect();
+  const elRect = child.getBoundingClientRect();
+  const offsetTop = (elRect.top - cRect.top) + container.scrollTop;
+  const target = offsetTop - (container.clientHeight / 2) + (child.offsetHeight / 2);
+  container.scrollTop = Math.max(0, target);
+}
+
 function goToMove(idx, withSound = false, fromKeyJumpAnim = false) {
   if (!fromKeyJumpAnim) cancelKeyJumpAnim();
   exitLineExplorer();
