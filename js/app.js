@@ -3828,13 +3828,25 @@ function postProcessClassification(res, ctx) {
   if (!res || !ctx || !ctx.moveObj) return res;
   const mover = ctx.moveObj.color;
   const sign = mover === 'w' ? 1 : -1;
-  const evB = ctx.evalBefore || { cp: 0, mate: null };
+  const evB = ctx.evalBefore || { cp: 0, mate: null, lines: [] };
+  const evA = ctx.evalAfter || { cp: 0, mate: null, lines: [] };
+
   const cpBefore = (evB.cp || 0) * sign;
+  const cpAfter = (typeof evA.cp === 'number') ? evA.cp * sign : cpBefore;
   const mateBefore = (evB.mate !== null && evB.mate !== undefined) ? evB.mate * sign : null;
+  const mateAfter = (evA.mate !== null && evA.mate !== undefined) ? evA.mate * sign : null;
+
   const wpWhiteBefore = winProbFromCp(evB.cp || 0, evB.mate, 1400);
+  const wpWhiteAfter = winProbFromCp(evA.cp || 0, evA.mate, 1400);
   const moverWpBefore = mover === 'w' ? wpWhiteBefore : (100 - wpWhiteBefore);
+  const moverWpAfter = mover === 'w' ? wpWhiteAfter : (100 - wpWhiteAfter);
+  const wpDrop = Math.max(0, moverWpBefore - moverWpAfter);
+  const realDropCp = cpBefore - cpAfter;
 
   const alreadyClearlyWinning = (mateBefore !== null && mateBefore > 0) || cpBefore >= 400 || moverWpBefore >= 82;
+  const alreadyDeadLost = (mateBefore !== null && mateBefore < 0) || cpBefore <= -450 || moverWpBefore <= 12;
+  const stillClearlyWinning = (mateAfter !== null && mateAfter > 0) || cpAfter >= 420 || moverWpAfter >= 88;
+
   if (res.cls === 'brilliant' && alreadyClearlyWinning) {
     res.cls = 'best';
   }
@@ -3855,11 +3867,9 @@ function postProcessClassification(res, ctx) {
     res.drawBlunderType = 'repetition';
   }
 
-  const cpAfter = (ctx.evalAfter && typeof ctx.evalAfter.cp === 'number') ? ctx.evalAfter.cp * sign : cpBefore;
-  const mateAfter = (ctx.evalAfter && ctx.evalAfter.mate !== null && ctx.evalAfter.mate !== undefined) ? ctx.evalAfter.mate * sign : null;
-  const realDropCp = cpBefore - cpAfter;
-  const allowedMate = mateAfter !== null && mateAfter < 0;
-  const missedMate = mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0);
+  const newlyAllowedMate = (mateAfter !== null && mateAfter < 0) && !alreadyDeadLost;
+  const missedMate = (mateBefore !== null && mateBefore > 0) && !(mateAfter !== null && mateAfter > 0) && cpAfter < 450;
+
   const playedUci = ctx.moveObj.from + ctx.moveObj.to + (ctx.moveObj.promotion || '');
   const beforeLines = Array.isArray(evB.lines) ? evB.lines : [];
   const line0 = beforeLines[0] || null;
@@ -3876,20 +3886,17 @@ function postProcessClassification(res, ctx) {
   if (res.cls === 'inaccuracy' || res.cls === 'good' || res.cls === 'excellent') {
     if (line0 && playedUci === line0.uci) {
       res.cls = 'best';
-    } else if (!allowedMate && !missedMate && (matchedKeepsMate || (matchedDiffCp !== null && matchedDiffCp <= 18))) {
+    } else if (!newlyAllowedMate && !missedMate && (matchedKeepsMate || (matchedDiffCp !== null && matchedDiffCp <= 18))) {
       res.cls = 'best';
-    } else if (res.cls === 'inaccuracy' && !allowedMate && !missedMate) {
+    } else if (res.cls === 'inaccuracy' && !newlyAllowedMate && !missedMate) {
       if (realDropCp <= 18) res.cls = 'best';
       else if (realDropCp <= 40 || (matchedDiffCp !== null && matchedDiffCp <= 40)) res.cls = 'excellent';
       else if (cpBefore >= 480 && cpAfter >= 420) res.cls = 'good';
     }
   }
-  if (res.cls === 'blunder' && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 155 && cpAfter > -220) {
-    res.cls = 'mistake';
-  }
 
-  if ((res.cls === 'blunder' || res.cls === 'mistake') && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 140 && cpAfter > -190) {
-    const rb = buildRefutationBreakdown(ctx.fenAfter, ctx.evalAfter, mover);
+  if ((res.cls === 'blunder' || res.cls === 'mistake') && !res.drawBlunderType && !newlyAllowedMate && !missedMate && realDropCp < 140 && cpAfter > -190) {
+    const rb = buildRefutationBreakdown(ctx.fenAfter, evA, mover);
     if (rb && rb.attackedQueen && !rb.nextForkThreat && !rb.pvCapturePinned && !rb.pvBigCapture) {
       res.cls = 'inaccuracy';
       res.queenTempoOnly = true;
@@ -3904,9 +3911,25 @@ function postProcessClassification(res, ctx) {
     }
   }
 
-  if (res.cls === 'blunder' && !res.drawBlunderType && isSameBlunderSituation(ctx.prevOwnEntry, ctx.prevOppEntry, ctx)) {
-    res.cls = 'mistake';
-    res.unfixedBlunder = true;
+  if (res.cls === 'blunder' && !res.drawBlunderType) {
+    if (alreadyDeadLost) {
+      res.cls = wpDrop < 4 ? 'good' : (wpDrop < 9 ? 'inaccuracy' : 'mistake');
+    } else if (stillClearlyWinning && !missedMate) {
+      res.cls = wpDrop < 6 ? 'inaccuracy' : 'mistake';
+    } else if (!newlyAllowedMate && !missedMate && (wpDrop < 20 || realDropCp < 230)) {
+      res.cls = 'mistake';
+    } else if (isSameBlunderSituation(ctx.prevOwnEntry, ctx.prevOppEntry, ctx)) {
+      res.cls = 'mistake';
+      res.unfixedBlunder = true;
+    }
+  }
+
+  if (res.cls === 'mistake' && !res.drawBlunderType && !newlyAllowedMate && !missedMate) {
+    if (alreadyDeadLost && wpDrop < 4) {
+      res.cls = 'good';
+    } else if (stillClearlyWinning && wpDrop < 5) {
+      res.cls = 'inaccuracy';
+    }
   }
 
   return res;
