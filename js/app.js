@@ -829,81 +829,431 @@ function injectExtraStyles() {
     }
     .setting-switch input:checked + .setting-slider { background: #81b64c; }
     .setting-switch input:checked + .setting-slider::before { transform: translateX(17px); }
+    @keyframes ccCardReveal {
+      0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes ccTilePop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes ccDrawLine {
+      0% { stroke-dashoffset: var(--path-len, 600); }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes ccFadeArea {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes ccDotPop {
+      0% { opacity: 0; transform: scale(0.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes ccGameSlideIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ccShimmer {
+      0% { background-position: -220% 0; }
+      100% { background-position: 220% 0; }
+    }
     #cc-profile-card.cc-rich-card {
-      display: flex !important; flex-direction: column !important; gap: 12px !important;
-      padding: 15px !important; border-radius: 14px !important; cursor: default !important;
-      background: linear-gradient(155deg, #312e2a 0%, #22201d 100%) !important;
+      position: relative !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 13px !important;
+      padding: 16px !important;
+      border-radius: 16px !important;
+      cursor: default !important;
+      background: linear-gradient(150deg, #322f2b 0%, #24221e 56%, #1d1b18 100%) !important;
       border: 1px solid rgba(255, 255, 255, 0.11) !important;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38) !important;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
       font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif !important;
+      animation: ccCardReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .cc-rich-top { display: flex; align-items: center; gap: 12px; }
+    .cc-rich-glow {
+      position: absolute;
+      top: -46px;
+      right: -36px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(142, 199, 85, 0.18) 0%, rgba(142, 199, 85, 0) 70%);
+      pointer-events: none;
+    }
+    .cc-rich-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
     .cc-rich-avatar {
-      width: 58px; height: 58px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
-      background: linear-gradient(135deg, #8ec755 0%, #5b872e 100%);
-      color: #ffffff; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      border: 2px solid rgba(255, 255, 255, 0.18); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+      width: 62px;
+      height: 62px;
+      border-radius: 15px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #95d158 0%, #57822b 100%);
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(149, 209, 88, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .cc-rich-avatar:hover { transform: scale(1.04); }
     .cc-rich-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .cc-rich-ident { flex: 1; min-width: 0; }
     .cc-rich-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .cc-rich-username {
-      font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #ffffff;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .cc-title-badge {
-      background: #c2362b; color: #ffffff; padding: 2px 6px; border-radius: 5px;
-      font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700;
+      background: linear-gradient(180deg, #d94336 0%, #a8281e 100%);
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(217, 67, 54, 0.38);
     }
     .cc-league-badge {
-      background: rgba(246, 191, 52, 0.16); color: #ffd96b; border: 1px solid rgba(246, 191, 52, 0.4);
-      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(246, 191, 52, 0.14);
+      color: #ffde7a;
+      border: 1px solid rgba(246, 191, 52, 0.38);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
     }
     .cc-bio-row {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px;
-      font-size: 11.5px; font-weight: 600; color: #bab5ad; line-height: 1.4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
     }
-    .cc-bio-sep { opacity: 0.45; }
-    .cc-elo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 7px; }
+    .cc-bio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      font-weight: 600;
+      color: #c2bdb5;
+    }
+    .cc-bio-chip.strong { color: #ece9e3; font-weight: 700; }
+    .cc-elo-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 8px;
+    }
     .cc-elo-tile {
-      padding: 8px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.08); border-top: 2.5px solid var(--tile-col, #8ec755);
-      display: flex; flex-direction: column; gap: 2px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 2.5px solid var(--tile-col, #8ec755);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      animation: ccTilePop 0.34s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 45ms) both;
     }
-    .cc-elo-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #b5b0a8; }
-    .cc-elo-val { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #ffffff; line-height: 1.15; }
-    .cc-elo-sub { font-size: 10.5px; font-weight: 600; color: #9c9790; }
+    .cc-elo-tile.is-clickable { cursor: pointer; }
+    .cc-elo-tile.is-clickable:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+    }
+    .cc-elo-tile.is-active {
+      background: rgba(142, 199, 85, 0.12);
+      border-color: var(--tile-col, #8ec755);
+      box-shadow: 0 0 0 1px var(--tile-col, #8ec755), 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .cc-elo-top { display: flex; align-items: center; gap: 4px; }
+    .cc-elo-ico { display: inline-flex; align-items: center; }
+    .cc-elo-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #bdb8b0;
+    }
+    .cc-elo-peak {
+      margin-left: auto;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #8f8a83;
+    }
+    .cc-elo-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+    .cc-elo-sub { font-size: 10.5px; font-weight: 600; color: #9d9891; }
     .cc-chart-block {
-      padding: 10px 11px; border-radius: 11px; background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 8px;
+      position: relative;
+      z-index: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
     .cc-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .cc-chart-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #d6d2cc; }
-    .cc-delta-pill { font-family: 'Space Grotesk', monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-    .cc-delta-pill.up { background: rgba(142, 199, 85, 0.2); color: #bef285; border: 1px solid rgba(142, 199, 85, 0.45); }
-    .cc-delta-pill.down { background: rgba(250, 65, 45, 0.2); color: #ffb0a6; border: 1px solid rgba(250, 65, 45, 0.45); }
+    .cc-chart-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; color: #d6d2cc; }
+    .cc-delta-pill {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .cc-delta-pill.up { background: rgba(142, 199, 85, 0.18); color: #c4f58c; border: 1px solid rgba(142, 199, 85, 0.45); }
+    .cc-delta-pill.down { background: rgba(250, 65, 45, 0.18); color: #ffb0a6; border: 1px solid rgba(250, 65, 45, 0.45); }
     .cc-chart-svg-wrap { position: relative; display: flex; align-items: stretch; gap: 6px; }
     .cc-chart-yaxis {
-      display: flex; flex-direction: column; justify-content: space-between;
-      font-family: 'Space Grotesk', monospace; font-size: 10px; font-weight: 700; color: #8f8b85; padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #8c8780;
+      padding: 5px 0;
     }
-    .cc-chart-svg { flex: 1; height: 92px; width: 100%; display: block; overflow: visible; }
+    .cc-chart-svg { flex: 1; height: 98px; width: 100%; display: block; overflow: visible; }
+    .cc-chart-line {
+      stroke-dasharray: var(--path-len, 600);
+      stroke-dashoffset: 0;
+      animation: ccDrawLine 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cc-chart-area { animation: ccFadeArea 0.65s ease 0.12s both; }
+    .cc-chart-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: r 0.14s ease, filter 0.14s ease;
+      animation: ccDotPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) calc(120ms + var(--i, 0) * 18ms) both;
+    }
+    .cc-chart-dot:hover { r: 5.2; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)); }
     .cc-form-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .cc-form-strip { display: flex; gap: 4px; flex-wrap: wrap; }
     .cc-form-dot {
-      width: 20px; height: 20px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
-      font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700; color: #ffffff;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      animation: ccTilePop 0.25s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 28ms) both;
     }
-    .cc-form-dot.win { background: #6ea33b; }
-    .cc-form-dot.draw { background: #6b6864; }
-    .cc-form-dot.loss { background: #c93b2d; }
+    .cc-form-dot.win { background: linear-gradient(180deg, #81b64c 0%, #608f32 100%); }
+    .cc-form-dot.draw { background: linear-gradient(180deg, #7a7671 0%, #5b5854 100%); }
+    .cc-form-dot.loss { background: linear-gradient(180deg, #e04d3e 0%, #b32e22 100%); }
     .cc-wdl-txt { font-size: 11px; font-weight: 700; color: #b8b4ae; }
-    .cc-wdl-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+    .cc-wdl-txt b.w { color: #a7e36b; }
+    .cc-wdl-txt b.d { color: #c7c3bd; }
+    .cc-wdl-txt b.l { color: #ff9c91; }
+    .cc-wdl-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .cc-wdl-bar span { transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
     .cc-wdl-bar .w { background: #81b64c; }
     .cc-wdl-bar .d { background: #8c8882; }
     .cc-wdl-bar .l { background: #e04638; }
-    .cc-chart-loading { font-size: 12px; color: #a6a19a; padding: 6px 2px; font-weight: 600; }
+    .cc-chart-loading-box { gap: 8px; }
+    .cc-chart-pulse-bar {
+      height: 54px;
+      border-radius: 9px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.11) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 220% 100%;
+      animation: ccShimmer 1.3s infinite linear;
+    }
+    .cc-chart-loading { font-size: 11.5px; color: #a8a39c; font-weight: 600; }
+
+    #cc-games-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: ccCardReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #cc-games-panel.hidden { display: none !important; }
+    #cc-games-list, .cc-games-list {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 7px !important;
+    }
+    .cc-game-card {
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      width: 100% !important;
+      padding: 10px 12px !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-left: 3.5px solid #6b6864 !important;
+      background: linear-gradient(180deg, rgba(48, 45, 41, 0.94) 0%, rgba(36, 34, 31, 0.94) 100%) !important;
+      color: #f0eee9 !important;
+      cursor: pointer !important;
+      box-sizing: border-box !important;
+      text-align: left !important;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif !important;
+      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+      animation: ccGameSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) calc(min(var(--i, 0), 12) * 28ms) both;
+    }
+    .cc-game-card.is-win { border-left-color: #81b64c !important; }
+    .cc-game-card.is-draw { border-left-color: #8c8882 !important; }
+    .cc-game-card.is-loss { border-left-color: #e04638 !important; }
+    .cc-game-card:hover {
+      transform: translateY(-1px) translateX(2px);
+      background: linear-gradient(180deg, rgba(60, 56, 51, 0.98) 0%, rgba(45, 42, 38, 0.98) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+    }
+    .cc-game-card:hover .cc-gc-go { transform: translateX(3px); color: #ffffff; }
+    .cc-gc-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .cc-gc-badge.win { background: rgba(129, 182, 76, 0.26); color: #c4f58c; border: 1px solid rgba(129, 182, 76, 0.45); }
+    .cc-gc-badge.draw { background: rgba(160, 155, 148, 0.22); color: #dedad3; border: 1px solid rgba(160, 155, 148, 0.36); }
+    .cc-gc-badge.loss { background: rgba(224, 70, 56, 0.22); color: #ffa69c; border: 1px solid rgba(224, 70, 56, 0.45); }
+    .cc-gc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .cc-gc-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .cc-gc-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .cc-gc-color.w { background: #f4f2ee; border: 1.5px solid #2b2926; }
+    .cc-gc-color.b { background: #191816; border: 1.5px solid #d6d2cc; }
+    .cc-gc-opp {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e6e3de;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cc-gc-opp b { color: #ffffff; font-weight: 800; }
+    .cc-gc-elo {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9e9991;
+      flex-shrink: 0;
+    }
+    .cc-gc-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 600;
+      color: #a8a39c;
+    }
+    .cc-gc-tc {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #d6d2cc;
+      font-weight: 700;
+    }
+    .cc-gc-sep { opacity: 0.4; }
+    .cc-gc-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .cc-gc-moves {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #dfd9d0;
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cc-gc-go {
+      display: inline-flex;
+      align-items: center;
+      color: #9c9790;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .cc-gc-hidden-btn { display: none !important; }
+    .cc-game-skeleton {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      animation: ccGameSlideIn 0.25s ease calc(var(--i, 0) * 45ms) both;
+    }
+    .cc-skel-pill, .cc-skel-line, .cc-skel-moves {
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 220% 100%;
+      animation: ccShimmer 1.25s infinite linear;
+      border-radius: 7px;
+    }
+    .cc-skel-pill { width: 28px; height: 28px; flex-shrink: 0; }
+    .cc-skel-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .cc-skel-line { height: 11px; }
+    .cc-skel-line.w60 { width: 62%; }
+    .cc-skel-line.w40 { width: 42%; height: 9px; }
+    .cc-skel-moves { width: 68px; height: 22px; border-radius: 999px; flex-shrink: 0; }
     #mate-threat-banner, .mate-threat-banner { display: none !important; }
     .coach-mate-inline,
     #review-coach-text [data-coach-fx] {
@@ -2744,169 +3094,7 @@ function applyDrawBlunderExplanation(entry) {
   }
 }
 
-function renderRichProfileCard() {
-  const cardEl = document.getElementById('cc-profile-card');
-  if (!cardEl || !State.ccProfile) return;
-  const { profile, stats, flag, user } = State.ccProfile;
-  const games = Array.isArray(State.ccGames) ? State.ccGames : [];
 
-  const titleBadge = profile.title ? `<span class="cc-title-badge">${escapeHtml(profile.title)}</span>` : '';
-  const leagueBadge = profile.league ? `<span class="cc-league-badge">${escapeHtml(profile.league)}</span>` : '';
-  const joinedStr = profile.joined ? new Date(profile.joined * 1000).toLocaleDateString('pl-PL', { month: 'short', year: 'numeric' }) : '';
-
-  const bioItems = [
-    profile.name ? `<span>${escapeHtml(profile.name)}</span>` : '',
-    profile.location ? `<span>📍 ${escapeHtml(profile.location)}</span>` : '',
-    joinedStr ? `<span>Od ${joinedStr}</span>` : '',
-    typeof profile.followers === 'number' ? `<span>${profile.followers} obserwujących</span>` : ''
-  ].filter(Boolean);
-
-  const ratingCards = [
-    { lbl: 'Rapid', obj: stats && stats.chess_rapid, col: '#8ec755' },
-    { lbl: 'Blitz', obj: stats && stats.chess_blitz, col: '#f6bf34' },
-    { lbl: 'Bullet', obj: stats && stats.chess_bullet, col: '#ff7a59' },
-    { lbl: 'Zadania', obj: stats && stats.tactics ? { last: stats.tactics.highest, best: stats.tactics.highest } : null, col: '#5ca9e6' }
-  ].filter(r => r.obj && r.obj.last && r.obj.last.rating).map(r => {
-    const peak = r.obj.best && r.obj.best.rating ? `Rekord: ${r.obj.best.rating}` : '';
-    const rec = r.obj.record;
-    const recTxt = rec ? `${rec.win}W / ${rec.loss}P` : peak;
-    return `
-      <div class="cc-elo-tile" style="--tile-col:${r.col};">
-        <div class="cc-elo-lbl">${r.lbl}</div>
-        <div class="cc-elo-val">${r.obj.last.rating}</div>
-        <div class="cc-elo-sub">${recTxt}</div>
-      </div>
-    `;
-  }).join('');
-
-  let chartSectionHtml = `<div class="cc-chart-loading">Ładowanie wykresu i ostatnich partii...</div>`;
-  if (games.length > 0) {
-    const activeFilter = State.ccFilter || 'all';
-    let targetTc = activeFilter;
-    if (targetTc === 'all') {
-      const tcCounts = {};
-      games.forEach(g => { if (g.time_class) tcCounts[g.time_class] = (tcCounts[g.time_class] || 0) + 1; });
-      const topTc = Object.entries(tcCounts).sort((a, b) => b[1] - a[1])[0];
-      targetTc = topTc ? topTc[0] : 'rapid';
-    }
-    const pool = activeFilter === 'all' ? games : games.filter(g => g.time_class === activeFilter);
-    const chartPool = games.filter(g => g.time_class === targetTc).slice(0, 25).reverse();
-
-    const formBadges = pool.slice(0, 10).map(g => {
-      const isW = g.white.username.toLowerCase() === user;
-      const res = isW ? g.white.result : g.black.result;
-      const outcome = res === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res) ? 'draw' : 'loss');
-      const sym = outcome === 'win' ? 'W' : (outcome === 'draw' ? '½' : 'P');
-      return `<span class="cc-form-dot ${outcome}" title="${outcome === 'win' ? 'Wygrana' : outcome === 'draw' ? 'Remis' : 'Przegrana'}">${sym}</span>`;
-    }).join('');
-
-    let totalW = 0, totalD = 0, totalL = 0;
-    pool.forEach(g => {
-      const isW = g.white.username.toLowerCase() === user;
-      const res = isW ? g.white.result : g.black.result;
-      if (res === 'win') totalW++;
-      else if (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res)) totalD++;
-      else totalL++;
-    });
-    const tot = Math.max(1, totalW + totalD + totalL);
-    const wPct = Math.round((totalW / tot) * 100);
-    const dPct = Math.round((totalD / tot) * 100);
-    const lPct = Math.max(0, 100 - wPct - dPct);
-
-    let svgHtml = '';
-    let deltaHtml = '';
-    if (chartPool.length >= 2) {
-      const pts = chartPool.map(g => {
-        const isW = g.white.username.toLowerCase() === user;
-        const rating = Number(isW ? g.white.rating : g.black.rating) || 0;
-        const res = isW ? g.white.result : g.black.result;
-        const outcome = res === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res) ? 'draw' : 'loss');
-        const dt = g.end_time ? new Date(g.end_time * 1000).toLocaleDateString('pl-PL') : '';
-        return { rating, outcome, dt };
-      }).filter(p => p.rating > 0);
-
-      if (pts.length >= 2) {
-        const minR = Math.min(...pts.map(p => p.rating));
-        const maxR = Math.max(...pts.map(p => p.rating));
-        const pad = Math.max(10, Math.round((maxR - minR) * 0.18));
-        const lo = minR - pad, hi = maxR + pad;
-        const span = Math.max(1, hi - lo);
-        const W = 440, H = 92, px = 14, py = 12;
-        const coords = pts.map((p, i) => {
-          const x = px + (i / (pts.length - 1)) * (W - px * 2);
-          const y = H - py - ((p.rating - lo) / span) * (H - py * 2);
-          return { ...p, x: +x.toFixed(1), y: +y.toFixed(1) };
-        });
-        const polyPts = coords.map(c => `${c.x},${c.y}`).join(' ');
-        const areaPts = `${coords[0].x},${H - py} ${polyPts} ${coords[coords.length - 1].x},${H - py}`;
-        const delta = pts[pts.length - 1].rating - pts[0].rating;
-        const lineCol = delta >= 0 ? '#8ec755' : '#ff6b6b';
-        deltaHtml = `<span class="cc-delta-pill ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta} Elo (${targetTc.toUpperCase()})</span>`;
-        const dots = coords.map(c => {
-          const dc = c.outcome === 'win' ? '#8ec755' : (c.outcome === 'draw' ? '#b8b4ae' : '#fa412d');
-          return `<circle cx="${c.x}" cy="${c.y}" r="3.4" fill="${dc}" stroke="#191816" stroke-width="1.3"><title>${c.rating} Elo • ${c.dt}</title></circle>`;
-        }).join('');
-        svgHtml = `
-          <div class="cc-chart-svg-wrap">
-            <div class="cc-chart-yaxis"><span>${maxR}</span><span>${minR}</span></div>
-            <svg viewBox="0 0 ${W} ${H}" class="cc-chart-svg" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="ccEloGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.34"/>
-                  <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.02"/>
-                </linearGradient>
-              </defs>
-              <line x1="${px}" y1="${py}" x2="${W - px}" y2="${py}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-              <line x1="${px}" y1="${H - py}" x2="${W - px}" y2="${H - py}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-              <polygon points="${areaPts}" fill="url(#ccEloGrad)"/>
-              <polyline points="${polyPts}" fill="none" stroke="${lineCol}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-              ${dots}
-            </svg>
-          </div>
-        `;
-      }
-    }
-
-    chartSectionHtml = `
-      <div class="cc-chart-block">
-        <div class="cc-chart-head">
-          <span class="cc-chart-title">Forma (${pool.length} ost. partii)</span>
-          ${deltaHtml}
-        </div>
-        ${svgHtml}
-        <div class="cc-form-row">
-          <div class="cc-form-strip">${formBadges || '<span style="font-size:11px;color:#9c9790;">Brak partii w tym tempie</span>'}</div>
-          <span class="cc-wdl-txt">${wPct}% W &bull; ${dPct}% R &bull; ${lPct}% P</span>
-        </div>
-        <div class="cc-wdl-bar">
-          <span class="w" style="width:${wPct}%"></span>
-          <span class="d" style="width:${dPct}%"></span>
-          <span class="l" style="width:${lPct}%"></span>
-        </div>
-      </div>
-    `;
-  }
-
-  cardEl.classList.add('cc-rich-card', 'visible');
-  cardEl.innerHTML = `
-    <div class="cc-rich-top">
-      <div class="cc-rich-avatar">
-        ${profile.avatar ? `<img src="${profile.avatar}" alt="">` : escapeHtml(profile.username[0].toUpperCase())}
-      </div>
-      <div class="cc-rich-ident">
-        <div class="cc-rich-name-row">
-          ${titleBadge}
-          <span class="cc-rich-username">${escapeHtml(profile.username)}</span>
-          <span class="cc-rich-flag">${flag}</span>
-          ${leagueBadge}
-        </div>
-        <div class="cc-bio-row">${bioItems.length ? bioItems.join('<span class="cc-bio-sep">•</span>') : '<span>Gracz Chess.com</span>'}</div>
-      </div>
-    </div>
-    <div class="cc-elo-grid">${ratingCards || '<div style="font-size:12px;color:#9d9891;">Brak aktywnych rankingów</div>'}</div>
-    ${chartSectionHtml}
-  `;
-}
 
 function renderBoard(triggerSplash = false) {
   clearEndgameFx();
@@ -4900,6 +5088,384 @@ function countryToFlag(countryUrl) {
   return code.length === 2 ? String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0))) : '🌍';
 }
 
+function extractMoveCountFromPgn(pgn) {
+  if (!pgn || typeof pgn !== 'string') return 0;
+  const body = pgn
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/\([^)]*\)/g, ' ');
+  let maxMove = 0;
+  const re = /(?:^|\s)(\d+)\.(?:\.\.)?\s*[A-Za-zO]/g;
+  let m;
+  while ((m = re.exec(body)) !== null) {
+    const n = parseInt(m[1], 10);
+    if (n > maxMove) maxMove = n;
+  }
+  return maxMove;
+}
+
+function formatMovesPl(n) {
+  const num = Math.max(0, Math.floor(Number(n) || 0));
+  if (num === 0) return '0 ruchów';
+  if (num === 1) return '1 ruch';
+  const mod10 = num % 10;
+  const mod100 = num % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${num} ruchy`;
+  return `${num} ruchów`;
+}
+
+function formatTimeControlLabel(tc) {
+  if (!tc) return '';
+  const raw = String(tc);
+  if (raw.includes('/')) {
+    const days = Math.round((parseInt(raw.split('/')[1], 10) || 86400) / 86400);
+    return `${days}d`;
+  }
+  const parts = raw.split('+');
+  const baseSec = parseInt(parts[0], 10) || 0;
+  const incSec = parseInt(parts[1], 10) || 0;
+  const mins = baseSec >= 60 ? (baseSec % 60 === 0 ? `${baseSec / 60}` : `${(baseSec / 60).toFixed(1)}`) : `${baseSec}s`;
+  return incSec > 0 ? `${mins}+${incSec}` : (baseSec >= 60 ? `${mins} min` : mins);
+}
+
+function formatGameTimeAgo(endTimeSec) {
+  if (!endTimeSec) return '';
+  const diffSec = Math.max(0, Math.floor(Date.now() / 1000) - endTimeSec);
+  if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))} min temu`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} godz. temu`;
+  if (diffSec < 86400 * 7) return `${Math.floor(diffSec / 86400)} dn. temu`;
+  return new Date(endTimeSec * 1000).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+}
+
+function translateChessComResult(resCode) {
+  const map = {
+    checkmated: 'Mat',
+    resigned: 'Poddanie',
+    timeout: 'Na czas',
+    abandoned: 'Porzucenie',
+    agreed: 'Remis',
+    stalemate: 'Pat',
+    repetition: 'Powtórzenie',
+    insufficient: 'Brak materiału',
+    '50move': '50 ruchów',
+    timevsinsufficient: 'Czas vs materiał'
+  };
+  return map[String(resCode || '').toLowerCase()] || '';
+}
+
+function getTimeClassSvg(tc) {
+  if (tc === 'bullet') {
+    return `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/></svg>`;
+  }
+  if (tc === 'blitz') {
+    return `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12.5 2C9.5 5 8 7.6 8 10.5c0 2.3 1.4 4.2 3.3 5-1-.9-1.3-2.2-.8-3.4.4-1 1.2-1.8 1.9-2.6.5 1.4 1.8 2.4 2.4 3.8.5 1.1.4 2.5-.4 3.5 2.4-1.1 4.1-3.6 4.1-6.5 0-3.7-2.4-6.7-6-8.3zM12 22c-3.9 0-7-2.8-7-6.8 0-1.6.5-3.1 1.4-4.4-.2 2.2.9 4.2 2.7 5.2-.1.5-.1 1 0 1.5.5 1.7 2 2.7 3.7 2.5 1.6-.2 2.9-1.4 3.1-3 .8 1.2 1.1 2.4 1.1 3.6 0 0-.8 1.4-5 1.4z"/></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>`;
+}
+
+function renderGamesSkeleton() {
+  const panelEl = document.getElementById('cc-games-panel');
+  if (!panelEl) return;
+  panelEl.classList.remove('hidden');
+  const listEl = document.getElementById('cc-games-list') || panelEl.querySelector('.cc-games-list');
+  if (!listEl) return;
+  listEl.innerHTML = Array.from({ length: 5 }, (_, i) => `
+    <div class="cc-game-skeleton" style="--i:${i}">
+      <span class="cc-skel-pill"></span>
+      <div class="cc-skel-lines">
+        <span class="cc-skel-line w60"></span>
+        <span class="cc-skel-line w40"></span>
+      </div>
+      <span class="cc-skel-moves"></span>
+    </div>
+  `).join('');
+}
+
+function renderRichProfileCard() {
+  const cardEl = document.getElementById('cc-profile-card');
+  if (!cardEl || !State.ccProfile) return;
+  const { profile, stats, flag, user } = State.ccProfile;
+  const games = Array.isArray(State.ccGames) ? State.ccGames : [];
+  const activeFilter = State.ccFilter || 'all';
+
+  const titleBadge = profile.title ? `<span class="cc-title-badge">${escapeHtml(profile.title)}</span>` : '';
+  const leagueBadge = profile.league ? `<span class="cc-league-badge">${escapeHtml(profile.league)}</span>` : '';
+  const joinedStr = profile.joined ? new Date(profile.joined * 1000).toLocaleDateString('pl-PL', { month: 'short', year: 'numeric' }) : '';
+
+  const pinSvg = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`;
+  const calSvg = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+  const usrSvg = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.3-3.2 4-4.8 7-4.8s5.7 1.6 7 4.8"/></svg>`;
+
+  const bioItems = [
+    profile.name ? `<span class="cc-bio-chip strong">${escapeHtml(profile.name)}</span>` : '',
+    profile.location ? `<span class="cc-bio-chip">${pinSvg}<span>${escapeHtml(profile.location)}</span></span>` : '',
+    joinedStr ? `<span class="cc-bio-chip">${calSvg}<span>Od ${joinedStr}</span></span>` : '',
+    typeof profile.followers === 'number' ? `<span class="cc-bio-chip">${usrSvg}<span>${profile.followers}</span></span>` : ''
+  ].filter(Boolean);
+
+  const ratingDefs = [
+    { key: 'rapid', lbl: 'Rapid', obj: stats && stats.chess_rapid, col: '#8ec755' },
+    { key: 'blitz', lbl: 'Blitz', obj: stats && stats.chess_blitz, col: '#f6bf34' },
+    { key: 'bullet', lbl: 'Bullet', obj: stats && stats.chess_bullet, col: '#ff7a59' },
+    { key: 'tactics', lbl: 'Zadania', obj: stats && stats.tactics ? { last: stats.tactics.highest, best: stats.tactics.highest } : null, col: '#5ca9e6' }
+  ].filter(r => r.obj && r.obj.last && r.obj.last.rating);
+
+  const ratingCards = ratingDefs.map((r, idx) => {
+    const peak = r.obj.best && r.obj.best.rating ? r.obj.best.rating : null;
+    const rec = r.obj.record;
+    const recTxt = rec ? `${rec.win}W • ${rec.loss}P` : (peak ? `Max ${peak}` : '');
+    const peakTxt = rec && peak ? `Max ${peak}` : '';
+    const clickable = r.key !== 'tactics';
+    const isActiveTile = clickable && activeFilter === r.key;
+    return `
+      <div class="cc-elo-tile ${clickable ? 'is-clickable' : ''} ${isActiveTile ? 'is-active' : ''}" style="--tile-col:${r.col};--i:${idx};" ${clickable ? `data-cc-tc="${r.key}"` : ''}>
+        <div class="cc-elo-top">
+          <span class="cc-elo-ico" style="color:${r.col};">${getTimeClassSvg(r.key)}</span>
+          <span class="cc-elo-lbl">${r.lbl}</span>
+          ${peakTxt ? `<span class="cc-elo-peak">${peakTxt}</span>` : ''}
+        </div>
+        <div class="cc-elo-val">${r.obj.last.rating}</div>
+        <div class="cc-elo-sub">${recTxt}</div>
+      </div>
+    `;
+  }).join('');
+
+  let chartSectionHtml = `
+    <div class="cc-chart-block cc-chart-loading-box">
+      <div class="cc-chart-pulse-bar"></div>
+      <div class="cc-chart-loading">Pobieram wykres i ostatnie partie...</div>
+    </div>
+  `;
+
+  if (games.length > 0) {
+    let targetTc = activeFilter;
+    if (targetTc === 'all') {
+      const tcCounts = {};
+      games.forEach(g => { if (g.time_class) tcCounts[g.time_class] = (tcCounts[g.time_class] || 0) + 1; });
+      const topTc = Object.entries(tcCounts).sort((a, b) => b[1] - a[1])[0];
+      targetTc = topTc ? topTc[0] : 'rapid';
+    }
+    const pool = activeFilter === 'all' ? games : games.filter(g => g.time_class === activeFilter);
+    const chartPool = games.filter(g => g.time_class === targetTc).slice(0, 25).reverse();
+
+    const formBadges = pool.slice(0, 10).map((g, idx) => {
+      const isW = g.white.username.toLowerCase() === user;
+      const res = isW ? g.white.result : g.black.result;
+      const outcome = res === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res) ? 'draw' : 'loss');
+      const sym = outcome === 'win' ? 'W' : (outcome === 'draw' ? '½' : 'P');
+      const mvCnt = extractMoveCountFromPgn(g.pgn);
+      return `<span class="cc-form-dot ${outcome}" style="--i:${idx};" title="${outcome === 'win' ? 'Wygrana' : outcome === 'draw' ? 'Remis' : 'Przegrana'}${mvCnt ? ` • ${formatMovesPl(mvCnt)}` : ''}">${sym}</span>`;
+    }).join('');
+
+    let totalW = 0, totalD = 0, totalL = 0, totalMoves = 0, movedGames = 0;
+    pool.forEach(g => {
+      const isW = g.white.username.toLowerCase() === user;
+      const res = isW ? g.white.result : g.black.result;
+      if (res === 'win') totalW++;
+      else if (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res)) totalD++;
+      else totalL++;
+      const mc = extractMoveCountFromPgn(g.pgn);
+      if (mc > 0) { totalMoves += mc; movedGames++; }
+    });
+    const tot = Math.max(1, totalW + totalD + totalL);
+    const wPct = Math.round((totalW / tot) * 100);
+    const dPct = Math.round((totalD / tot) * 100);
+    const lPct = Math.max(0, 100 - wPct - dPct);
+    const avgMoves = movedGames ? Math.round(totalMoves / movedGames) : 0;
+
+    let svgHtml = '';
+    let deltaHtml = '';
+    if (chartPool.length >= 2) {
+      const pts = chartPool.map(g => {
+        const isW = g.white.username.toLowerCase() === user;
+        const rating = Number(isW ? g.white.rating : g.black.rating) || 0;
+        const res = isW ? g.white.result : g.black.result;
+        const outcome = res === 'win' ? 'win' : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(res) ? 'draw' : 'loss');
+        const dt = g.end_time ? new Date(g.end_time * 1000).toLocaleDateString('pl-PL') : '';
+        return { rating, outcome, dt };
+      }).filter(p => p.rating > 0);
+
+      if (pts.length >= 2) {
+        const minR = Math.min(...pts.map(p => p.rating));
+        const maxR = Math.max(...pts.map(p => p.rating));
+        const pad = Math.max(10, Math.round((maxR - minR) * 0.18));
+        const lo = minR - pad, hi = maxR + pad;
+        const span = Math.max(1, hi - lo);
+        const W = 440, H = 98, px = 14, py = 14;
+        const coords = pts.map((p, i) => {
+          const x = px + (i / (pts.length - 1)) * (W - px * 2);
+          const y = H - py - ((p.rating - lo) / span) * (H - py * 2);
+          return { ...p, x: +x.toFixed(1), y: +y.toFixed(1) };
+        });
+        const polyPts = coords.map(c => `${c.x},${c.y}`).join(' ');
+        const areaPts = `${coords[0].x},${H - py} ${polyPts} ${coords[coords.length - 1].x},${H - py}`;
+        const delta = pts[pts.length - 1].rating - pts[0].rating;
+        const lineCol = delta >= 0 ? '#8ec755' : '#ff6b6b';
+        let pathLen = 0;
+        for (let i = 1; i < coords.length; i++) {
+          pathLen += Math.hypot(coords[i].x - coords[i - 1].x, coords[i].y - coords[i - 1].y);
+        }
+        pathLen = Math.ceil(pathLen) + 12;
+        deltaHtml = `<span class="cc-delta-pill ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta} Elo • ${targetTc.toUpperCase()}</span>`;
+        const dots = coords.map((c, idx) => {
+          const dc = c.outcome === 'win' ? '#8ec755' : (c.outcome === 'draw' ? '#b8b4ae' : '#fa412d');
+          return `<circle class="cc-chart-dot" style="--i:${idx};" cx="${c.x}" cy="${c.y}" r="3.6" fill="${dc}" stroke="#191816" stroke-width="1.4"><title>${c.rating} Elo • ${c.dt}</title></circle>`;
+        }).join('');
+        svgHtml = `
+          <div class="cc-chart-svg-wrap">
+            <div class="cc-chart-yaxis"><span>${maxR}</span><span>${Math.round((maxR + minR) / 2)}</span><span>${minR}</span></div>
+            <svg viewBox="0 0 ${W} ${H}" class="cc-chart-svg" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="ccEloGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.01"/>
+                </linearGradient>
+              </defs>
+              <line x1="${px}" y1="${py}" x2="${W - px}" y2="${py}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <line x1="${px}" y1="${H / 2}" x2="${W - px}" y2="${H / 2}" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3"/>
+              <line x1="${px}" y1="${H - py}" x2="${W - px}" y2="${H - py}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <polygon class="cc-chart-area" points="${areaPts}" fill="url(#ccEloGrad)"/>
+              <polyline class="cc-chart-line" style="--path-len:${pathLen};" points="${polyPts}" fill="none" stroke="${lineCol}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+              ${dots}
+            </svg>
+          </div>
+        `;
+      }
+    }
+
+    chartSectionHtml = `
+      <div class="cc-chart-block">
+        <div class="cc-chart-head">
+          <span class="cc-chart-title">Forma (${pool.length} ost. partii${avgMoves ? ` • śr. ${formatMovesPl(avgMoves)}` : ''})</span>
+          ${deltaHtml}
+        </div>
+        ${svgHtml}
+        <div class="cc-form-row">
+          <div class="cc-form-strip">${formBadges || '<span style="font-size:11px;color:#9c9790;">Brak partii w tym tempie</span>'}</div>
+          <span class="cc-wdl-txt"><b class="w">${wPct}% W</b> &bull; <b class="d">${dPct}% R</b> &bull; <b class="l">${lPct}% P</b></span>
+        </div>
+        <div class="cc-wdl-bar">
+          <span class="w" style="width:${wPct}%"></span>
+          <span class="d" style="width:${dPct}%"></span>
+          <span class="l" style="width:${lPct}%"></span>
+        </div>
+      </div>
+    `;
+  }
+
+  cardEl.classList.add('cc-rich-card', 'visible', 'expanded');
+  cardEl.innerHTML = `
+    <div class="cc-rich-glow"></div>
+    <div class="cc-rich-top">
+      <div class="cc-rich-avatar">
+        ${profile.avatar ? `<img src="${profile.avatar}" alt="">` : escapeHtml(profile.username[0].toUpperCase())}
+      </div>
+      <div class="cc-rich-ident">
+        <div class="cc-rich-name-row">
+          ${titleBadge}
+          <span class="cc-rich-username">${escapeHtml(profile.username)}</span>
+          <span class="cc-rich-flag">${flag}</span>
+          ${leagueBadge}
+        </div>
+        <div class="cc-bio-row">${bioItems.length ? bioItems.join('') : '<span class="cc-bio-chip">Gracz Chess.com</span>'}</div>
+      </div>
+    </div>
+    <div class="cc-elo-grid">${ratingCards || '<div style="font-size:12px;color:#9d9891;">Brak aktywnych rankingów</div>'}</div>
+    ${chartSectionHtml}
+  `;
+
+  if (!cardEl.dataset.richBound) {
+    cardEl.dataset.richBound = '1';
+    cardEl.addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-cc-tc]');
+      if (!tile) {
+        e.stopImmediatePropagation();
+        return;
+      }
+      e.stopImmediatePropagation();
+      const tc = tile.dataset.ccTc;
+      State.ccFilter = (State.ccFilter === tc) ? 'all' : tc;
+      document.querySelectorAll('.cc-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.tc === State.ccFilter));
+      renderRichProfileCard();
+      renderChessComGamesList();
+    }, true);
+  }
+}
+
+function decorateChessComGamesList() {
+  if (!State.ccProfile || !Array.isArray(State.ccGames)) return;
+  const panelEl = document.getElementById('cc-games-panel');
+  if (!panelEl) return;
+  panelEl.classList.remove('hidden');
+
+  const listEl = document.getElementById('cc-games-list') || panelEl.querySelector('.cc-games-list');
+  if (!listEl) return;
+
+  const user = State.ccProfile.user;
+  const filtered = State.ccFilter === 'all'
+    ? State.ccGames
+    : State.ccGames.filter(g => g.time_class === State.ccFilter);
+
+  const items = Array.from(listEl.children);
+  if (!items.length || items.length !== filtered.length) return;
+
+  const stepsSvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-8"/><path d="M16 7h4v4"/></svg>`;
+  const chevSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+
+  items.forEach((el, idx) => {
+    const g = filtered[idx];
+    if (!g) return;
+    const isW = g.white.username.toLowerCase() === user;
+    const me = isW ? g.white : g.black;
+    const opp = isW ? g.black : g.white;
+    const outcome = me.result === 'win'
+      ? 'win'
+      : (['agreed','stalemate','repetition','insufficient','50move','timevsinsufficient'].includes(me.result) ? 'draw' : 'loss');
+    const sym = outcome === 'win' ? 'W' : (outcome === 'draw' ? '½' : 'P');
+    const termRaw = outcome === 'win' ? opp.result : me.result;
+    const termTxt = translateChessComResult(termRaw);
+    const moveCount = extractMoveCountFromPgn(g.pgn);
+    const tcLabel = formatTimeControlLabel(g.time_control);
+    const timeAgo = formatGameTimeAgo(g.end_time);
+
+    const existingBtn = el.querySelector('button');
+    el.classList.add('cc-game-card', `is-${outcome}`);
+    el.style.setProperty('--i', String(idx));
+
+    el.innerHTML = `
+      <div class="cc-gc-badge ${outcome}">${sym}</div>
+      <div class="cc-gc-main">
+        <div class="cc-gc-top">
+          <span class="cc-gc-color ${isW ? 'w' : 'b'}" title="${isW ? 'Grałeś białymi' : 'Grałeś czarnymi'}"></span>
+          <span class="cc-gc-opp">vs <b>${escapeHtml(opp.username)}</b></span>
+          <span class="cc-gc-elo">(${opp.rating || '?'})</span>
+        </div>
+        <div class="cc-gc-meta">
+          <span class="cc-gc-tc">${getTimeClassSvg(g.time_class)}<span>${escapeHtml(tcLabel || g.time_class || '')}</span></span>
+          ${termTxt ? `<span class="cc-gc-sep">•</span><span>${escapeHtml(termTxt)}</span>` : ''}
+          ${timeAgo ? `<span class="cc-gc-sep">•</span><span>${escapeHtml(timeAgo)}</span>` : ''}
+        </div>
+      </div>
+      <div class="cc-gc-right">
+        <span class="cc-gc-moves" title="Liczba ruchów w partii">${stepsSvg}<span>${formatMovesPl(moveCount)}</span></span>
+        <span class="cc-gc-go">${chevSvg}</span>
+      </div>
+    `;
+
+    if (existingBtn) {
+      existingBtn.className = 'cc-gc-hidden-btn';
+      el.appendChild(existingBtn);
+      if (!el.dataset.proxyClickBound) {
+        el.dataset.proxyClickBound = '1';
+        el.addEventListener('click', (ev) => {
+          if (ev.target === existingBtn) return;
+          existingBtn.click();
+        });
+      }
+    }
+  });
+}
+
 async function searchChessComProfile() {
   const raw = document.getElementById('cc-username').value.trim();
   const statusEl = document.getElementById('cc-status');
@@ -4911,12 +5477,14 @@ async function searchChessComProfile() {
   statusEl.textContent = `Szukam profilu „${raw}”...`;
   cardEl.classList.remove('visible', 'expanded');
   panelEl.classList.add('hidden');
-  State.ccProfile = null; State.ccGames = [];
+  State.ccProfile = null;
+  State.ccGames = [];
 
   try {
-    const [profRes, statsRes] = await Promise.all([
+    const [profRes, statsRes, archRes] = await Promise.all([
       fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}`),
-      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/stats`)
+      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/stats`),
+      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`)
     ]);
     if (!profRes.ok) throw new Error('Nie znaleziono takiego gracza.');
     const profile = await profRes.json();
@@ -4925,11 +5493,32 @@ async function searchChessComProfile() {
     State.ccProfile = { profile, stats, flag, user };
 
     renderRichProfileCard();
-    await loadGamesForSelectedProfile(true);
-  } catch (err) { statusEl.textContent = 'Błąd: ' + err.message; }
+    renderGamesSkeleton();
+    statusEl.textContent = `Pobieram ostatnie partie gracza ${profile.username}...`;
+
+    if (!archRes.ok) throw new Error('Brak dostępu do archiwum.');
+    const archives = (await archRes.json()).archives || [];
+    let games = [];
+    for (let i = archives.length - 1; i >= 0 && games.length < 40; i--) {
+      const gRes = await fetch(archives[i]);
+      if (!gRes.ok) continue;
+      games = games.concat(((await gRes.json()).games || []).filter(g => g.pgn && g.rules === 'chess').reverse());
+    }
+    State.ccGames = games.slice(0, 40);
+    if (!State.ccGames.length) throw new Error('Brak standardowych partii.');
+
+    State.ccFilter = 'all';
+    document.querySelectorAll('.cc-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.tc === 'all'));
+    panelEl.classList.remove('hidden');
+    renderRichProfileCard();
+    renderChessComGamesList();
+    statusEl.textContent = `Ostatnie partie (${State.ccGames.length}) — kliknij dowolną, aby uruchomić przegląd:`;
+  } catch (err) {
+    statusEl.textContent = 'Błąd: ' + err.message;
+  }
 }
 
-async function loadGamesForSelectedProfile(forceOpen = false) {
+async function loadGamesForSelectedProfile(forceOpen = true) {
   if (!State.ccProfile) return;
   const { profile, user } = State.ccProfile;
   const statusEl = document.getElementById('cc-status');
@@ -4937,15 +5526,16 @@ async function loadGamesForSelectedProfile(forceOpen = false) {
   const panelEl = document.getElementById('cc-games-panel');
 
   if (State.ccGames.length > 0) {
-    if (forceOpen) panelEl.classList.remove('hidden');
-    else panelEl.classList.toggle('hidden');
-    cardEl.classList.toggle('expanded', !panelEl.classList.contains('hidden'));
+    panelEl.classList.remove('hidden');
+    cardEl.classList.add('expanded');
     renderRichProfileCard();
     renderChessComGamesList();
     return;
   }
+
   statusEl.textContent = `Pobieram ostatnie partie gracza ${profile.username}...`;
   cardEl.classList.add('expanded');
+  renderGamesSkeleton();
 
   try {
     const archRes = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
@@ -4964,9 +5554,12 @@ async function loadGamesForSelectedProfile(forceOpen = false) {
     panelEl.classList.remove('hidden');
     renderRichProfileCard();
     renderChessComGamesList();
-    statusEl.textContent = `Wybierz jedną z ${State.ccGames.length} ostatnich partii:`;
-  } catch (err) { statusEl.textContent = 'Błąd: ' + err.message; }
+    statusEl.textContent = `Ostatnie partie (${State.ccGames.length}) — kliknij dowolną, aby uruchomić przegląd:`;
+  } catch (err) {
+    statusEl.textContent = 'Błąd: ' + err.message;
+  }
 }
+
 
 function renderChessComGamesList() {
   const listEl = document.getElementById('cc-games-list');
@@ -5000,6 +5593,7 @@ function renderChessComGamesList() {
     });
     listEl.appendChild(item);
   });
+  decorateChessComGamesList();
 }
 
 function bindBoardRightClickDrawing() {
