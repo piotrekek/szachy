@@ -3169,6 +3169,51 @@ function buildRefutationBreakdown(fenAfter, evalAfter, victimColor) {
   return { mv0, parts, attackedQueen, nextForkThreat, pvCapturePinned, pvBigCapture, fx: { arrows, highlights } };
 }
 
+function isCounterattackWinningMove(gBefore, gAfter, mv, mover, opp) {
+  if (!gBefore || !gAfter || !mv) return { ok: false };
+  const oppThreatenedOurs = [];
+  const brd = gBefore.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = brd[r][c];
+      if (!p || p.color !== mover || PIECE_VAL[p.type] < 3 || p.type === 'k') continue;
+      const sq = rcToSqName(r, c);
+      const atks = getAttackersOfSq(gBefore, sq, opp);
+      if (atks.length > 0) {
+        const defs = getAttackersOfSq(gBefore, sq, mover);
+        const minAtkVal = Math.min(...atks.map(a => PIECE_VAL[a.type] || 9));
+        if (defs.length === 0 || minAtkVal < PIECE_VAL[p.type]) {
+          oppThreatenedOurs.push({ sq, type: p.type });
+        }
+      }
+    }
+  }
+
+  let mateThreatMove = null;
+  if (!gAfter.in_check()) {
+    try {
+      const parts = gAfter.fen().split(' ');
+      parts[1] = mover;
+      parts[3] = '-';
+      const gNull = new Chess(parts.join(' '));
+      mateThreatMove = gNull.moves({ verbose: true }).find(m => m.san && m.san.endsWith('#')) || null;
+    } catch (e) {}
+  }
+
+  const attackedTargets = getPseudoAttacksFrom(gAfter, mv.to, mover, mv.piece)
+    .map(sq => ({ sq, p: gAfter.get(sq) }))
+    .filter(x => x.p && x.p.color === opp && (
+      PIECE_VAL[x.p.type] >= 5 ||
+      (PIECE_VAL[x.p.type] >= 3 && getAttackersOfSq(gAfter, x.sq, opp).length === 0)
+    ))
+    .sort((a, b) => PIECE_VAL[b.p.type] - PIECE_VAL[a.p.type]);
+
+  const leftOtherAttacked = oppThreatenedOurs.some(o => o.sq !== mv.from);
+  const bigTarget = attackedTargets[0] || null;
+  const ok = Boolean((mateThreatMove && bigTarget) || (leftOtherAttacked && (mateThreatMove || bigTarget)));
+  return { ok, mateThreatMove, bigTarget, threatenedCount: oppThreatenedOurs.length };
+}
+
 function detect30Situations(ctx) {
   if (!ctx || !ctx.moveObj || !ctx.fenBefore || !ctx.fenAfter) return null;
   let gBefore, gAfter;
@@ -3190,9 +3235,13 @@ function detect30Situations(ctx) {
   const mateAfter = (evA.mate !== null && evA.mate !== undefined) ? evA.mate * sign : null;
   const cpDrop = cpBefore - cpAfter;
 
-  const bestUci = evB.lines && evB.lines[0] ? evB.lines[0].uci : null;
+  const line0B = evB.lines && evB.lines[0] ? evB.lines[0] : null;
+  const bestUci = line0B ? line0B.uci : null;
   const secondLine = evB.lines && evB.lines[1] ? evB.lines[1] : null;
-  const secondCpForMover = secondLine ? (secondLine.cp || 0) * sign : null;
+  const bestLineCp = line0B ? ((line0B.mate !== null && line0B.mate !== undefined) ? (line0B.mate * sign > 0 ? 1200 : -1200) : (line0B.cp || 0) * sign) : cpBefore;
+  const secondCpForMover = secondLine ? ((secondLine.mate !== null && secondLine.mate !== undefined) ? (secondLine.mate * sign > 0 ? 1200 : -1200) : (secondLine.cp || 0) * sign) : null;
+  const bestGap = secondCpForMover !== null ? Math.max(bestLineCp - secondCpForMover, cpAfter - secondCpForMover) : null;
+  const secondAlreadyWinning = secondCpForMover !== null && secondCpForMover >= 340;
   const playedUci = mv.from + mv.to + (mv.promotion || '');
   const isPlayedBest = bestUci && playedUci === bestUci;
 
@@ -3217,6 +3266,7 @@ function detect30Situations(ctx) {
   const hangingBefore = findHangingEnemyPieces(gBefore, mover);
 
   const bestSpan = bestMove ? makeInlineSpan(`${describeMoveNatural(ctx.fenBefore, bestUci, 'inf')} (${bestMove.san})`, buildMoveFx(bestMove, 'miss'), 'miss') : '';
+  const bestWinSpan = bestMove ? makeInlineSpan(`${describeMoveNatural(ctx.fenBefore, bestUci, 'inf')} (${bestMove.san})`, buildMoveFx(bestMove, 'win'), 'win') : '';
   const refSpan = refMove ? makeInlineSpan(`${describeMoveNatural(ctx.fenAfter, refUci, 'inf')} (${refMove.san})`, buildMoveFx(refMove, 'danger'), 'danger') : '';
 
   if (!isPlayedBest && bestMove && (cpDrop >= 110 || (mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0)))) {
@@ -3227,7 +3277,7 @@ function detect30Situations(ctx) {
       return {
         id: 1,
         forceCls: 'miss',
-        shortHtml: `Przeoczenie! Zamiast polować na mniejsze figury ruchem <strong>${escapeHtml(mv.san)}</strong>, mogłeś po prostu zgarnąć darmowego hetmana: ${bestSpan}.`,
+        shortHtml: `Przeoczenie! Zamiast polować na mniejsze figury ruchem <strong>${escapeHtml(mv.san)}</strong>, mogłeś po prostu ${bestSpan}.`,
         deepText: `Przeciwnik podstawił hetmana na ${bestMove.to}. Choć ${mv.san} wygląda aktywnie, proste zbicie ${bestMove.san} od razu rozstrzygało partię (zamiast ${formatEval(evB.cp, evB.mate)} robi się ${formatEval(evA.cp, evA.mate)}).`
       };
     }
@@ -3236,7 +3286,7 @@ function detect30Situations(ctx) {
       return {
         id: 4,
         forceCls: 'miss',
-        shortHtml: `Przeoczony mat na ostatniej linii! Król rywala nie miał okienka — ${bestSpan} dawało mata w ${mateBefore} ${pluralPL(mateBefore, 'ruchu', 'ruchach', 'ruchach')}.`,
+        shortHtml: `Przeoczony mat na ostatniej linii! Król rywala nie miał okienka — można było ${bestSpan} i zamatować w ${mateBefore} ${pluralPL(mateBefore, 'ruchu', 'ruchach', 'ruchach')}.`,
         deepText: `Król przeciwnika był uwięziony za własnymi pionami na ostatniej linii. Ruch ${bestMove.san} forsował mata, natomiast po ${mv.san} ocena spada do ${formatEval(evA.cp, evA.mate)}.`
       };
     }
@@ -3245,7 +3295,7 @@ function detect30Situations(ctx) {
       return {
         id: 7,
         forceCls: 'miss',
-        shortHtml: `Przeoczenie — mogłeś bezpiecznie wypromować piona przez ${bestSpan}, zamiast tracić tempo ruchem <strong>${escapeHtml(mv.san)}</strong>.`,
+        shortHtml: `Przeoczenie — zamiast tracić tempo ruchem <strong>${escapeHtml(mv.san)}</strong>, mogłeś bezpiecznie ${bestSpan}.`,
         deepText: `Promocja ${bestMove.san} dawała ogromną przewagę (${formatEval(evB.cp, evB.mate)}). Odkładanie wejścia pionem pozwoliło rywalowi wrócić do gry (${formatEval(evA.cp, evA.mate)}).`
       };
     }
@@ -3255,7 +3305,7 @@ function detect30Situations(ctx) {
       return {
         id: 2,
         forceCls: 'miss',
-        shortHtml: `Łakomstwo na piona! Zbiłeś piona (<strong>${escapeHtml(mv.san)}</strong>), ale obok stała darmowa figura — wystarczyło ${bestSpan}.`,
+        shortHtml: `Łakomstwo na piona! Zbiłeś piona (<strong>${escapeHtml(mv.san)}</strong>), a obok stała darmowa figura — wystarczyło ${bestSpan}.`,
         deepText: `Na polu ${bestMove.to} stał niebroniony ${PIECE_NOM[bestMove.captured]}. Zamiast zbijać piona, ruch ${bestMove.san} od razu wygrywał pełną figurę.`
       };
     }
@@ -3265,7 +3315,7 @@ function detect30Situations(ctx) {
       return {
         id: 3,
         forceCls: 'miss',
-        shortHtml: `Przeoczone królewskie widełki! Ruch ${bestSpan} atakował jednocześnie ${targetNames}.`,
+        shortHtml: `Przeoczone królewskie widełki! Można było ${bestSpan}, atakując jednocześnie ${targetNames}.`,
         deepText: `Zamiast ${mv.san}, widełki ${bestMove.san} dawały szacha i jednocześnie zdobywały ciężką figurę. Ocena spadła z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}.`
       };
     }
@@ -3275,7 +3325,7 @@ function detect30Situations(ctx) {
       return {
         id: 5,
         forceCls: 'miss',
-        shortHtml: `Zbyt odruchowe odbicie! Zamiast od razu bić <strong>${escapeHtml(mv.san)}</strong>, wygrywał ruch wtrącony (zwischenzug): ${bestSpan}.`,
+        shortHtml: `Zbyt odruchowe odbicie! Zamiast od razu grać <strong>${escapeHtml(mv.san)}</strong>, lepiej było najpierw ${bestSpan}.`,
         deepText: `Nie trzeba było od razu odbijać na ${mv.to}. Wtrącenie ${bestMove.san} zaburzało obronę przeciwnika i dawało dużo lepszą pozycję (${formatEval(evB.cp, evB.mate)} zamiast ${formatEval(evA.cp, evA.mate)}).`
       };
     }
@@ -3289,7 +3339,7 @@ function detect30Situations(ctx) {
         return {
           id: 8,
           forceCls: 'miss',
-          shortHtml: `Przeoczony szach z odsłony! Ruch ${bestSpan} otwierał szacha na króla i dawał darmowy zysk po drugiej stronie deski.`,
+          shortHtml: `Przeoczony szach z odsłony! Wystarczyło ${bestSpan}, aby otworzyć szacha na króla i zyskać materiał po drugiej stronie deski.`,
           deepText: `Odsunięcie bierki przez ${bestMove.san} uruchamiało zabójczy szach z odsłony (${formatEval(evB.cp, evB.mate)}). Po ${mv.san} przewaga mocno stopniała (${formatEval(evA.cp, evA.mate)}).`
         };
       }
@@ -3308,7 +3358,7 @@ function detect30Situations(ctx) {
           return {
             id: 6,
             forceCls: 'miss',
-            shortHtml: `Przeoczona pułapka na figurę! Ruch ${bestSpan} całkowicie zamykał ${PIECE_GEN[attackedOpp.p.type]} na ${attackedOpp.sq} bez pola ucieczki.`,
+            shortHtml: `Przeoczona pułapka na figurę! Można było ${bestSpan} i całkowicie zamknąć ${PIECE_GEN[attackedOpp.p.type]} na ${attackedOpp.sq} bez pola ucieczki.`,
             deepText: `${PIECE_NOM[attackedOpp.p.type]} przeciwnika na ${attackedOpp.sq} nie miał gdzie uciec — zagranie ${bestMove.san} wygrywało całą figurę.`
           };
         }
@@ -3321,7 +3371,7 @@ function detect30Situations(ctx) {
       return {
         id: 20,
         forceCls: 'blunder',
-        shortHtml: `Błędna promocja! Promowanie na ${PIECE_GEN[mv.promotion]} (<strong>${escapeHtml(mv.san)}</strong>) oddaje wygraną — trzeba było wejść na hetmana: ${bestSpan}.`,
+        shortHtml: `Błędna promocja! Promowanie na ${PIECE_GEN[mv.promotion]} (<strong>${escapeHtml(mv.san)}</strong>) oddaje wygraną — trzeba było ${bestWinSpan}.`,
         deepText: `Nie było powodu do słabszej promocji. Wejście na hetmana (${bestMove.san}) utrzymywało ocenę ${formatEval(evB.cp, evB.mate)}, a po ${mv.san} robi się ${formatEval(evA.cp, evA.mate)}.`
       };
     }
@@ -3330,7 +3380,7 @@ function detect30Situations(ctx) {
       return {
         id: 22,
         forceCls: 'blunder',
-        shortHtml: `Brak „okienka” dla króla! Zignorowałeś słabą ostatnią linię — rywal wchodzi teraz ${refSpan} z matem w ${Math.abs(mateAfter)}.${bestSpan ? ` Trzeba było zagrać ${bestSpan}.` : ''}`,
+        shortHtml: `Brak „okienka” dla króla! Zignorowałeś słabą ostatnią linię — rywal może teraz ${refSpan} z matem w ${Math.abs(mateAfter)}.${bestWinSpan ? ` Trzeba było ${bestWinSpan}.` : ''}`,
         deepText: `Twój król jest uwięziony za własnymi pionami na ostatniej linii. Po ${mv.san} przeciwnik ma forsownego mata od ${refMove.san}.`
       };
     }
@@ -3350,7 +3400,7 @@ function detect30Situations(ctx) {
         return {
           id: 9,
           forceCls: cpDrop >= 220 ? 'blunder' : 'mistake',
-          shortHtml: `Prosto pod widełki! Rywal zagra teraz ${fSpan}, atakując jednocześnie ${tDesc}.${bestSpan ? ` Lepsze było ${bestSpan}.` : ''}`,
+          shortHtml: `Prosto pod widełki! Rywal może teraz zagrać ${fSpan}, atakując jednocześnie ${tDesc}.${bestWinSpan ? ` Lepiej było ${bestWinSpan}.` : ''}`,
           deepText: `Po ruchu ${mv.san} Twoje figury ustawiły się pod widełki skoczka ${refMove.san} (${tDesc}). Ocena spada z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}.`
         };
       }
@@ -3360,7 +3410,7 @@ function detect30Situations(ctx) {
       return {
         id: 14,
         forceCls: cpDrop >= 240 ? 'blunder' : 'mistake',
-        shortHtml: `Zła kolejność bicia! Zbiłeś na ${mv.to} za drogą figurą (${PIECE_INS[mv.piece]}), zamiast odbić tańszą: ${bestSpan}.`,
+        shortHtml: `Zła kolejność bicia! Zbiłeś na ${mv.to} za drogą figurą (${PIECE_INS[mv.piece]}), zamiast ${bestWinSpan}.`,
         deepText: `Na polu ${mv.to} należało zbić ${PIECE_INS[bestMove.piece]} (${bestMove.san}), żeby zachować materiał. Bicie ${PIECE_INS[mv.piece]} kosztuje cenny materiał (${formatEval(evA.cp, evA.mate)}).`
       };
     }
@@ -3371,7 +3421,7 @@ function detect30Situations(ctx) {
       return {
         id: 10,
         forceCls: 'blunder',
-        shortHtml: `Zatruty pion! Ten pion na ${mv.to} tylko kusił — po jego zbiciu rywal odpowiada ${refSpan}${extra}.${bestSpan ? ` Bezpieczniej było ${bestSpan}.` : ''}`,
+        shortHtml: `Zatruty pion! Ten pion na ${mv.to} był pułapką — rywal może teraz ${refSpan}${extra}.${bestWinSpan ? ` Bezpieczniej było ${bestWinSpan}.` : ''}`,
         deepText: `Zbicie piona na ${mv.to} było pułapką (ocena spada z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}). Przeciwnik wykorzystuje odsłoniętą figurę ruchem ${refMove ? refMove.san : ''}${extra}.`
       };
     }
@@ -3383,7 +3433,7 @@ function detect30Situations(ctx) {
         return {
           id: 11,
           forceCls: 'blunder',
-          shortHtml: `Porzuciłeś obrońcę! Odejście z ${mv.from} zostawiło ${PIECE_GEN[refMove.captured]} na ${refMove.to} bez opieki — rywal może teraz ${refSpan}.${bestSpan ? ` Lepsze było ${bestSpan}.` : ''}`,
+          shortHtml: `Porzuciłeś obrońcę! Odejście z ${mv.from} zostawiło ${PIECE_GEN[refMove.captured]} na ${refMove.to} bez opieki — rywal może teraz ${refSpan}.${bestWinSpan ? ` Lepiej było ${bestWinSpan}.` : ''}`,
           deepText: `Twoja figura z pola ${mv.from} pilnowała ${PIECE_GEN[refMove.captured]} na ${refMove.to}. Po ruchu ${mv.san} ten punkt spada za darmo przez ${refMove.san}.`
         };
       }
@@ -3402,7 +3452,7 @@ function detect30Situations(ctx) {
         return {
           id: 12,
           forceCls: cpDrop >= 240 ? 'blunder' : 'mistake',
-          shortHtml: `Wszedłeś prosto w ${pinSpan}! Twój ${PIECE_NOM[newPin.type]} stoi teraz na linii z królem naprzeciw ${PIECE_GEN[newPin.pinnerType]} rywala.${bestSpan ? ` Lepsze było ${bestSpan}.` : ''}`,
+          shortHtml: `Wszedłeś prosto w ${pinSpan}! Twój ${PIECE_NOM[newPin.type]} stoi teraz na linii z królem naprzeciw ${PIECE_GEN[newPin.pinnerType]} rywala.${bestWinSpan ? ` Lepiej było ${bestWinSpan}.` : ''}`,
           deepText: `Ruch ${mv.san} ustawił ${PIECE_GEN[newPin.type]} na ${newPin.sq} w bezwzględnym związaniu do króla. Rywal może to bezlitośnie wykorzystać (${formatEval(evA.cp, evA.mate)}).`
         };
       }
@@ -3415,7 +3465,7 @@ function detect30Situations(ctx) {
         return {
           id: 13,
           forceCls: cpDrop >= 250 ? 'blunder' : 'mistake',
-          shortHtml: `Rozprułeś własną roszadę! Pchnięcie <strong>${escapeHtml(mv.san)}</strong> otwiera drogi do Twojego króla — rywal wykorzystuje to przez ${refSpan}.${bestSpan ? ` Bezpieczniej było ${bestSpan}.` : ''}`,
+          shortHtml: `Rozprułeś własną roszadę! Pchnięcie <strong>${escapeHtml(mv.san)}</strong> otwiera drogi do Twojego króla — rywal może teraz ${refSpan}.${bestWinSpan ? ` Bezpieczniej było ${bestWinSpan}.` : ''}`,
           deepText: `Piony przed roszadą to tarcza króla. Ruch ${mv.san} tworzy groźne dziury na skrzydle królewskim (ocena zmienia się z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}).`
         };
       }
@@ -3426,7 +3476,7 @@ function detect30Situations(ctx) {
       return {
         id: 15,
         forceCls: 'blunder',
-        shortHtml: `Ślepy rewanż! Odruchowe odbicie <strong>${escapeHtml(mv.san)}</strong> wpędza Cię w kłopoty po ${refSpan} — zamiast odbijać, lepsze było ${bestSpan}.`,
+        shortHtml: `Ślepy rewanż! Odruchowe odbicie <strong>${escapeHtml(mv.san)}</strong> wpędza Cię w kłopoty, bo rywal może teraz ${refSpan} — zamiast odbijać, lepiej było ${bestWinSpan}.`,
         deepText: `Po zbiciu rywala odbicie ${mv.san} było nieopłacalne (ocena spada do ${formatEval(evA.cp, evA.mate)}). Zamiast tego trzeba było zagrać ${bestMove.san}.`
       };
     }
@@ -3435,7 +3485,7 @@ function detect30Situations(ctx) {
       return {
         id: 16,
         forceCls: cpDrop >= 260 ? 'blunder' : 'mistake',
-        shortHtml: `Zignorowałeś roszadę! Król został w niepewnym centrum, co rywal wykorzystuje przez ${refSpan} — trzeba było się schować (${bestSpan}).`,
+        shortHtml: `Zignorowałeś roszadę! Król został w niepewnym centrum, więc rywal może teraz ${refSpan} — trzeba było ${bestWinSpan}.`,
         deepText: `Kiedy centrum się otwiera, bezpieczeństwo króla to priorytet. Roszada (${bestMove.san}) utrzymywała ${formatEval(evB.cp, evB.mate)}, a po ${mv.san} robi się ${formatEval(evA.cp, evA.mate)}.`
       };
     }
@@ -3444,7 +3494,7 @@ function detect30Situations(ctx) {
       return {
         id: 17,
         forceCls: cpDrop >= 170 ? 'mistake' : 'inaccuracy',
-        shortHtml: `Wymiana hetmanów w przegranej pozycji! Przy stracie materiału hetman to Twoja jedyna szansa na kontrę i wiecznego szacha — lepiej było zachować go przez ${bestSpan}.`,
+        shortHtml: `Wymiana hetmanów w przegranej pozycji! Przy stracie materiału hetman to Twoja jedyna szansa na kontrę i wiecznego szacha — lepiej było ${bestWinSpan}.`,
         deepText: `Gdy przegrywasz materiałem, wymiana hetmanów ułatwia rywalowi spokojną realizację przewagi. Zamiast ${mv.san} warto było komplikować grę ruchem ${bestMove ? bestMove.san : ''}.`
       };
     }
@@ -3453,7 +3503,7 @@ function detect30Situations(ctx) {
       return {
         id: 18,
         forceCls: cpDrop >= 260 ? 'blunder' : 'mistake',
-        shortHtml: `Odmówiłeś prostego zamknięcia meczu! Przy dużej przewadze mogłeś wymienić hetmany (${bestSpan}) i zabrać rywalowi kontratak.`,
+        shortHtml: `Odmówiłeś prostego zamknięcia meczu! Przy dużej przewadze mogłeś ${bestWinSpan} i zabrać rywalowi kontratak.`,
         deepText: `Zamiast upraszczać wygraną pozycję przez ${bestMove.san}, zostawiłeś hetmany na szachownicy i wpuściłeś kontrę rywala (${formatEval(evA.cp, evA.mate)}).`
       };
     }
@@ -3465,7 +3515,7 @@ function detect30Situations(ctx) {
         return {
           id: 19,
           forceCls: 'blunder',
-          shortHtml: `Król wyszedł poza kwadrat piona! Odejście <strong>${escapeHtml(mv.san)}</strong> sprawia, że nie dogonisz już wolnego piona po ${refSpan}.${bestSpan ? ` Trzeba było ${bestSpan}.` : ''}`,
+          shortHtml: `Król wyszedł poza kwadrat piona! Odejście <strong>${escapeHtml(mv.san)}</strong> sprawia, że rywal może teraz ${refSpan} i już go nie dogonisz.${bestWinSpan ? ` Trzeba było ${bestWinSpan}.` : ''}`,
           deepText: `W końcówce liczy się każde tempo króla. Po ${mv.san} pion przeciwnika rusza przez ${refMove.san} i zmierza prosto po hetmana.`
         };
       }
@@ -3480,7 +3530,7 @@ function detect30Situations(ctx) {
         return {
           id: 21,
           forceCls: cpDrop >= 155 ? 'mistake' : 'inaccuracy',
-          shortHtml: `Zbyt pasywny król w końcówce! Bez hetmanów król musi walczyć w centrum — zamiast chować go na ${mv.to}, aktywniejsze było ${bestSpan}.`,
+          shortHtml: `Zbyt pasywny król w końcówce! Bez hetmanów król musi walczyć w centrum — zamiast chować go na ${mv.to}, lepiej było ${bestWinSpan}.`,
           deepText: `W końcówce król staje się silną figurą bojową. Aktywne wejście ${bestMove.san} trzymało ocenę ${formatEval(evB.cp, evB.mate)}, natomiast ${mv.san} oddaje inicjatywę (${formatEval(evA.cp, evA.mate)}).`
         };
       }
@@ -3492,17 +3542,17 @@ function detect30Situations(ctx) {
     if (prevOpp && prevOpp.captured && mv.to !== prevOpp.to && (mv.san.includes('+') || playedForkTargets.length >= 2) && cpAfter >= cpBefore - 20 && cpAfter >= 120) {
       return {
         id: 23,
-        forceCls: (secondCpForMover !== null && cpAfter - secondCpForMover >= 150) ? 'great' : null,
+        forceCls: (bestGap !== null && bestGap >= 150 && !secondAlreadyWinning) ? 'great' : null,
         shortHtml: `Świetny ruch wtrącony (zwischenzug)! Zamiast odruchowo odbijać na ${prevOpp.to}, najpierw wtrącasz <strong>${escapeHtml(mv.san)}</strong> i przejmujesz pełną kontrolę.`,
         deepText: `Większość graczy automatycznie odbiłaby figurę na ${prevOpp.to}. Wtrącenie ${mv.san} zmusza rywala do obrony i zostawia Cię z wyraźną przewagą (${formatEval(evA.cp, evA.mate)}).`
       };
     }
 
     const castlingSquares = mover === 'w' ? ['f7', 'g7', 'h7', 'h6'] : ['f2', 'g2', 'h2', 'h3'];
-    if (mv.captured === 'p' && castlingSquares.includes(mv.to) && PIECE_VAL[mv.piece] >= 3 && getAttackersOfSq(gAfter, mv.to, opp).length > 0 && cpAfter >= 150 && cpBefore < 380) {
+    if (mv.captured === 'p' && castlingSquares.includes(mv.to) && PIECE_VAL[mv.piece] >= 3 && getAttackersOfSq(gAfter, mv.to, opp).length > 0 && cpAfter >= 150 && !secondAlreadyWinning) {
       return {
         id: 24,
-        forceCls: (ctx.cls === 'brilliant') ? 'brilliant' : ((secondCpForMover !== null && cpAfter - secondCpForMover >= 160) ? 'great' : null),
+        forceCls: (ctx.cls === 'brilliant') ? 'brilliant' : ((bestGap !== null && bestGap >= 160) ? 'great' : null),
         shortHtml: `Potężne poświęcenie w roszadę! Ruch <strong>${escapeHtml(mv.san)}</strong> rozrywa osłonę króla rywala i uruchamia wygrywający atak (${formatEval(evA.cp, evA.mate)}).`,
         deepText: `Choć oddajesz materiał na ${mv.to}, obrona króla przeciwnika całkowicie się sypie. Po dokładnej kontynuacji zyskujesz miażdżącą inicjatywę.`
       };
@@ -3517,7 +3567,7 @@ function detect30Situations(ctx) {
       };
     }
 
-    if (ctx.sac && cpAfter >= 150 && cpBefore < 380 && mv.captured !== 'q' && (secondCpForMover !== null && cpAfter - secondCpForMover >= 170)) {
+    if (ctx.sac && cpAfter >= 150 && !secondAlreadyWinning && mv.captured !== 'q' && (bestGap !== null && bestGap >= 160)) {
       return {
         id: 29,
         forceCls: ctx.cls === 'brilliant' ? 'brilliant' : 'great',
@@ -3526,23 +3576,22 @@ function detect30Situations(ctx) {
       };
     }
 
-    if (!mv.captured && PIECE_VAL[mv.piece] >= 3) {
-      const prevWasAttacked = getAttackersOfSq(gBefore, mv.from, opp).length > 0;
-      const nowHitsBigger = getPseudoAttacksFrom(gAfter, mv.to, mover, mv.piece).some(sq => {
-        const p = gAfter.get(sq);
-        return p && p.color === opp && PIECE_VAL[p.type] > PIECE_VAL[mv.piece];
-      });
-      if (prevWasAttacked && nowHitsBigger && cpAfter >= 80 && (secondCpForMover !== null && cpAfter - secondCpForMover >= 140)) {
-        return {
-          id: 26,
-          forceCls: 'great',
-          shortHtml: `Zamiast pasywnej ucieczki — mocna kontra! Ruch <strong>${escapeHtml(mv.san)}</strong> sam atakuje cenniejszą figurę przeciwnika i przejmuje inicjatywę.`,
-          deepText: `Aktywna odpowiedź ${mv.san} jest tu zdecydowanie najsilniejsza (ocena ${formatEval(evA.cp, evA.mate)}) i nie daje rywalowi chwili wytchnienia.`
-        };
-      }
+    const counterInfo = (!mv.captured && PIECE_VAL[mv.piece] >= 3)
+      ? isCounterattackWinningMove(gBefore, gAfter, mv, mover, opp)
+      : { ok: false };
+    if (counterInfo.ok && cpAfter >= 140 && !secondAlreadyWinning && (bestGap === null || bestGap >= 130)) {
+      const mText = counterInfo.mateThreatMove ? `grozi matem w 1 (${counterInfo.mateThreatMove.san})` : '';
+      const tText = counterInfo.bigTarget ? `atakuje ${PIECE_GEN[counterInfo.bigTarget.p.type]} na ${counterInfo.bigTarget.sq}` : '';
+      const combo = (mText && tText) ? `${mText} i jednocześnie ${tText}` : (mText || tText);
+      return {
+        id: 26,
+        forceCls: 'great',
+        shortHtml: `Wspaniały kontratak! Zamiast pasywnie uciekać, ruch <strong>${escapeHtml(mv.san)}</strong> ${combo} — po obronie rywala zgarniasz materiał (${formatEval(evA.cp, evA.mate)}).`,
+        deepText: `To jedyna droga do wygranej w tej pozycji. Ruch ${mv.san} ignoruje zaczepkę rywala i tworzy podwójną groźbę (${combo}), zdobywając decydującą przewagę.`
+      };
     }
 
-    if (!mv.captured && !mv.san.includes('+') && !mv.promotion && ((mateAfter !== null && mateAfter > 0) || cpAfter >= 220) && cpBefore < 420 && secondCpForMover !== null && cpAfter - secondCpForMover >= 200) {
+    if (!mv.captured && !mv.san.includes('+') && !mv.promotion && ((mateAfter !== null && mateAfter > 0) || cpAfter >= 220) && !secondAlreadyWinning && bestGap !== null && bestGap >= 180) {
       return {
         id: 28,
         forceCls: 'great',
@@ -3551,15 +3600,16 @@ function detect30Situations(ctx) {
       };
     }
 
-    if (secondCpForMover !== null && (cpAfter - secondCpForMover >= 220) && cpAfter >= -60 && cpAfter <= 160 && secondCpForMover <= -180) {
+    if (bestGap !== null && bestGap >= 200 && cpAfter >= -60 && cpAfter <= 160 && secondCpForMover <= -180) {
       return {
         id: 25,
         forceCls: 'great',
         shortHtml: `Zimna krew — jedyny ruch ratujący pozycję! Po <strong>${escapeHtml(mv.san)}</strong> wszystko się trzyma, podczas gdy każda inna opcja od razu przegrywała.`,
-        deepText: `To była krytyczna chwila partii. Jedynie ${mv.san} utrzymywało ocenę ${formatEval(evA.cp, evA.mate)} — drugi najlepszy ruch spadał poniżej ${formatEval(secondLine.cp, secondLine.mate)}.`
+        deepText: `To była krytyczna chwila partii. Jedynie ${mv.san} utrzymywało ocenę ${formatEval(evA.cp, evA.mate)} — drugi najlepszy ruch spadał do ${formatEval(secondLine.cp, secondLine.mate)}.`
       };
     }
-    if (playedForkTargets.length >= 2 && cpAfter >= -40 && cpBefore < 380 && secondCpForMover !== null && (cpAfter - secondCpForMover >= 150)) {
+
+    if (playedForkTargets.length >= 2 && cpAfter >= -40 && !secondAlreadyWinning && bestGap !== null && bestGap >= 150) {
       const targetNames = playedForkTargets.slice(0, 2).map(t => `${PIECE_GEN[t.type]} (${t.sq})`).join(' i ');
       return {
         id: 31,
@@ -3568,6 +3618,7 @@ function detect30Situations(ctx) {
         deepText: `Znalazłeś jedyną taktykę w pozycji — widełki ${mv.san} na ${targetNames}. Drugi najlepszy ruch był znacznie słabszy (${formatEval(secondLine.cp, secondLine.mate)}).`
       };
     }
+
     if (mv.piece === 'q' && mv.captured === 'q' && matBefore >= 280 && cpAfter >= 260) {
       return {
         id: 30,
@@ -3742,7 +3793,7 @@ function buildVisualExplanationPack(entry) {
       whyPlayedWeak = `jest nieco zbyt pasywne i oddaje część inicjatywy`;
     }
 
-    detailedShort = `Niedokładność — <strong>${escapeHtml(mv.san)}</strong> ${whyPlayedWeak}. Dokładniejsze było ${bestSpan}, które ${bestGoal}.`;
+    detailedShort = `Niedokładność — <strong>${escapeHtml(mv.san)}</strong> ${whyPlayedWeak}. Lepiej było ${bestSpan} — ten ruch ${bestGoal}.`;
     detailedDeep = `Po ${mv.san} ocena zmienia się z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}. Lepszy plan to ${bestMove.san} (${bestGoal})${refMove ? `, zamiast wpuszczać odpowiedź rywala ${refMove.san} (${refGoal})` : ''}.`;
   }
 
@@ -3851,7 +3902,13 @@ function postProcessClassification(res, ctx) {
   const wpDrop = Math.max(0, moverWpBefore - moverWpAfter);
   const realDropCp = cpBefore - cpAfter;
 
-  const alreadyClearlyWinning = (mateBefore !== null && mateBefore > 0) || cpBefore >= 400 || moverWpBefore >= 82;
+  const secondLineB = Array.isArray(evB.lines) && evB.lines[1] ? evB.lines[1] : null;
+  const secondCpB = secondLineB
+    ? ((secondLineB.mate !== null && secondLineB.mate !== undefined) ? (secondLineB.mate * sign > 0 ? 1200 : -1200) : (secondLineB.cp || 0) * sign)
+    : null;
+  const alreadyClearlyWinning = (secondCpB !== null)
+    ? (secondCpB >= 360)
+    : ((mateBefore !== null && mateBefore > 0) || cpBefore >= 400 || moverWpBefore >= 82);
   const alreadyDeadLost = (mateBefore !== null && mateBefore < 0) || cpBefore <= -450 || moverWpBefore <= 12;
   const stillClearlyWinning = (mateAfter !== null && mateAfter > 0) || cpAfter >= 420 || moverWpAfter >= 88;
 
@@ -3997,7 +4054,9 @@ function enhanceCoachExplanation(entry) {
       const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
       const saysOnlyPawn = /czystego piona przewagi/i.test(entry.explanation.shortHtml || '');
       const saysGeneric = /przejmując aktywność i spychając drugą stronę/i.test(entry.explanation.shortHtml || '');
-      const droppedWinToEqual = (moverCpBefore >= 220 || (moverMateBefore !== null && moverMateBefore > 0)) && moverCpAfter <= 90 && (moverCpBefore - moverCpAfter >= 200);
+      const wasWinning = moverCpBefore >= 220 || (moverMateBefore !== null && moverMateBefore > 0);
+      const droppedWinToEqual = wasWinning && moverCpAfter >= -120 && moverCpAfter <= 110 && !(oppMateAfter !== null && oppMateAfter > 0) && (moverCpBefore - moverCpAfter >= 200);
+      const flippedWinToLoss = wasWinning && (moverCpAfter < -120 || (oppMateAfter !== null && oppMateAfter > 0));
       const mentionsWrongCapture = Boolean(
         refut && refut.firstMove &&
         /wisi pod biciem|za darmo/i.test(entry.explanation.shortHtml || '') &&
@@ -4006,7 +4065,7 @@ function enhanceCoachExplanation(entry) {
       const bigEvalSwing = oppCpAfter >= 220 || (oppMateAfter !== null && oppMateAfter > 0);
       const hasMultiThreat = Boolean(rb && rb.parts.length >= 2);
 
-      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing || hasMultiThreat || droppedWinToEqual || mentionsWrongCapture)) {
+      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing || hasMultiThreat || droppedWinToEqual || flippedWinToLoss || mentionsWrongCapture)) {
         const refUci = refut.firstMove.from + refut.firstMove.to + (refut.firstMove.promotion || '');
         const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
         const refFx = rb ? encodeURIComponent(JSON.stringify(rb.fx)) : encodeURIComponent(JSON.stringify(buildMoveFx(refut.firstMove, 'danger')));
@@ -4015,17 +4074,21 @@ function enhanceCoachExplanation(entry) {
         const bestSpan = bestMoveObj && bestUci0
           ? makeInlineSpan(`${describeMoveNatural(entry.fenBefore, bestUci0, 'inf')} (${bestMoveObj.san})`, buildMoveFx(bestMoveObj, 'win'), 'win')
           : (bestMoveObj ? `<strong>${escapeHtml(bestMoveObj.san)}</strong>` : '');
-        const bestHint = bestSpan ? ` Zamiast tego wygrywało ${bestSpan}.` : '';
+        const bestHint = bestSpan ? ` Zamiast tego trzeba było ${bestSpan}.` : '';
         const prefix = entry.cls === 'blunder'
-          ? (droppedWinToEqual ? 'Wypuszczona wygrana — ' : (bigEvalSwing ? 'Poważny błąd — ' : 'To może słono kosztować — '))
+          ? (flippedWinToLoss ? 'Odwrócenie losów partii — ' : (droppedWinToEqual ? 'Wypuszczona wygrana — ' : (bigEvalSwing ? 'Poważny błąd — ' : 'To może słono kosztować — ')))
           : 'Błąd — ';
 
         if (refut.isImmediateMate1) {
           entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i od razu kończy partię!${bestHint}`;
           entry.explanation.deepText = `Ruch ${entry.san} podstawia natychmiastowego mata w 1 ruchu (${refut.firstMove.san}).${bestMoveObj ? ` Przed matem broniło ${bestMoveObj.san}.` : ''}`;
+        } else if (flippedWinToLoss) {
+          const bestWhy = bestAlt && bestAlt.reason ? `, ${bestAlt.reason}` : '';
+          entry.explanation.shortHtml = `${prefix}po <strong>${escapeHtml(entry.san)}</strong> z wygranej pozycji wpadasz w przegraną (${formatEval(evAfter.cp, evAfter.mate)}), bo rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>.${bestHint}`;
+          entry.explanation.deepText = `Przed ruchem ${entry.san} pozycja była wygrana (${formatEval(evBefore.cp, evBefore.mate)})${bestMoveObj ? ` dzięki ${bestMoveObj.san}${bestWhy}` : ''}. Po ${entry.san} przeciwnik odpowiada ${refut.firstMove.san} i przejmuje wygraną (${formatEval(evAfter.cp, evAfter.mate)}).`;
         } else if (droppedWinToEqual) {
           const bestWhy = bestAlt && bestAlt.reason ? `, ${bestAlt.reason}` : '';
-          entry.explanation.shortHtml = `${prefix}po <strong>${escapeHtml(entry.san)}</strong> rywal ratuje partię przez <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i wyrównuje (${formatEval(evAfter.cp, evAfter.mate)}).${bestHint}`;
+          entry.explanation.shortHtml = `${prefix}po <strong>${escapeHtml(entry.san)}</strong> rywal może <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i wyrównuje partię (${formatEval(evAfter.cp, evAfter.mate)}).${bestHint}`;
           entry.explanation.deepText = `Przed ruchem ${entry.san} pozycja była wygrana (${formatEval(evBefore.cp, evBefore.mate)})${bestMoveObj ? ` dzięki ${bestMoveObj.san}${bestWhy}` : ''}. Po ${entry.san} przeciwnik odpowiada ${refut.firstMove.san} i ocena spada do ${formatEval(evAfter.cp, evAfter.mate)}.`;
         } else if (rb && rb.parts.length >= 2) {
           const joined = rb.parts.length === 2 ? `${rb.parts[0]} i ${rb.parts[1]}` : `${rb.parts.slice(0, -1).join(', ')} oraz ${rb.parts[rb.parts.length - 1]}`;
