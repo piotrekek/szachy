@@ -2582,7 +2582,7 @@ function clearUserDrawings() {
 
 function renderArrowsOnly() {
   let svg = '';
-  const entry = getActiveEntry();
+  const entry = (State.exploring && !State.lineState && State.exploreEntry) ? State.exploreEntry : getActiveEntry();
 
   if (State.hoverFx) {
     (State.hoverFx.highlights || []).forEach(h => { if (h && h.sq) svg += drawSquareHighlight(h.sq, h.color || 'rgba(129, 182, 76, 0.36)'); });
@@ -2591,15 +2591,28 @@ function renderArrowsOnly() {
     (State.lineFx.highlights || []).forEach(h => { if (h && h.sq) svg += drawSquareHighlight(h.sq, h.color || 'rgba(129, 182, 76, 0.36)'); });
     (State.lineFx.arrows || []).forEach(a => { if (a && a.from && a.to) svg += drawArrow(a.from, a.to, a.color || 'rgba(92, 139, 176, 0.9)', a.width || 18); });
   } else if (!PuzzleTrainer.isActive() && !(typeof ModesHub !== 'undefined' && ModesHub.isActive())) {
+    const drawnKeys = new Set();
+    if (entry && entry.explanation && entry.explanation.discHighlights) {
+      entry.explanation.discHighlights.forEach(h => {
+        if (h && h.sq) svg += drawSquareHighlight(h.sq, h.color || 'rgba(246, 191, 52, 0.28)');
+      });
+    }
     if (entry && entry.explanation && entry.explanation.discArrows) {
-      entry.explanation.discArrows.forEach(a => { svg += drawArrow(a.from, a.to, a.color, 18); });
+      entry.explanation.discArrows.forEach(a => {
+        if (a && a.from && a.to) {
+          drawnKeys.add(`${a.from}-${a.to}`);
+          svg += drawArrow(a.from, a.to, a.color, a.width || 18);
+        }
+      });
     }
     if (State.showBestArrow) {
       let u = null;
       if (State.exploring && State.exploreEval && State.exploreEval.lines[0]) u = State.exploreEval.lines[0].uci;
-      else if (entry && entry.evalBefore.lines[0]) u = entry.evalBefore.lines[0].uci;
+      else if (entry && entry.evalBefore && entry.evalBefore.lines[0]) u = entry.evalBefore.lines[0].uci;
       else if (State.currentIndex === 0 && State.moves[0] && State.moves[0].evalBefore.lines[0]) u = State.moves[0].evalBefore.lines[0].uci;
-      if (u) svg += drawArrow(u.slice(0,2), u.slice(2,4), 'rgba(129, 182, 76, 0.92)', 19);
+      if (u && !drawnKeys.has(`${u.slice(0, 2)}-${u.slice(2, 4)}`)) {
+        svg += drawArrow(u.slice(0, 2), u.slice(2, 4), 'rgba(129, 182, 76, 0.92)', 19);
+      }
     }
   }
 
@@ -3559,9 +3572,177 @@ function detect30Situations(ctx) {
 
   return null;
 }
-return { buildRefutationBreakdown, detect30Situations, makeInlineSpan };
+function describeConcreteGoal(fen, mv) {
+  if (!fen || !mv) return '';
+  let gBefore, gAfter;
+  try {
+    gBefore = new Chess(fen);
+    gAfter = new Chess(fen);
+    gAfter.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
+  } catch (e) { return ''; }
+
+  const mover = mv.color;
+  const opp = mover === 'w' ? 'b' : 'w';
+  const backRank = mover === 'w' ? '1' : '8';
+  const centerSqs = ['d4', 'e4', 'd5', 'e5'];
+  const extCenter = ['c4', 'f4', 'c5', 'f5', 'c3', 'd3', 'e3', 'f3', 'c6', 'd6', 'e6', 'f6'];
+
+  if (mv.san && mv.san.endsWith('#')) return 'daje natychmiastowego mata';
+  if (mv.san === 'O-O' || mv.san === 'O-O-O') return 'chowa króla w roszadzie i uruchamia wieżę';
+  if (mv.promotion) return `promuje piona na ${PIECE_GEN[mv.promotion]}`;
+
+  const forks = getForkTargetsAfterMove(fen, mv);
+  if (forks.length >= 2) {
+    const names = forks.slice(0, 2).map(t => `${PIECE_GEN[t.type]} (${t.sq})`).join(' i ');
+    return `tworzy podwójny atak na ${names}`;
+  }
+
+  if (mv.captured) {
+    const defs = getAttackersOfSq(gBefore, mv.to, opp).length;
+    if (defs === 0) return `zbiera niebronionego ${PIECE_GEN[mv.captured]} na ${mv.to}`;
+    if (PIECE_VAL[mv.captured] > PIECE_VAL[mv.piece]) return `wygrywa materiał, bijąc ${PIECE_GEN[mv.captured]} na ${mv.to}`;
+    return `zbija ${PIECE_GEN[mv.captured]} na ${mv.to} i upraszcza walkę o pole`;
+  }
+
+  if (mv.san && mv.san.includes('+')) return `daje szacha z ${mv.to}, przejmując inicjatywę`;
+
+  const oppPinsBefore = getPinnedPieces(gBefore, opp);
+  const oppPinsAfter = getPinnedPieces(gAfter, opp);
+  const newPin = oppPinsAfter.find(p => !oppPinsBefore.some(pb => pb.sq === p.sq && pb.pinnerSq === p.pinnerSq));
+  if (newPin) return `wiąże ${PIECE_GEN[newPin.type]} przeciwnika na ${newPin.sq} do króla`;
+
+  const attackedOpp = getPseudoAttacksFrom(gAfter, mv.to, mover, mv.piece)
+    .map(sq => ({ sq, p: gAfter.get(sq) }))
+    .filter(x => x.p && x.p.color === opp && PIECE_VAL[x.p.type] >= 3)
+    .sort((a, b) => PIECE_VAL[b.p.type] - PIECE_VAL[a.p.type]);
+  if (attackedOpp.length) {
+    const top = attackedOpp[0];
+    if (PIECE_VAL[top.p.type] > PIECE_VAL[mv.piece] || getAttackersOfSq(gAfter, top.sq, opp).length === 0) {
+      return `atakuje ${PIECE_GEN[top.p.type]} na ${top.sq} z tempem`;
+    }
+  }
+
+  const savedOwn = getAttackersOfSq(gBefore, mv.from, opp).length > 0 && getAttackersOfSq(gAfter, mv.to, opp).length === 0;
+  if (savedOwn && PIECE_VAL[mv.piece] >= 3) return `ewakuuje zagrożonego ${PIECE_GEN[mv.piece]} na bezpieczne pole ${mv.to}`;
+
+  if ((mv.piece === 'n' || mv.piece === 'b') && mv.from[1] === backRank) {
+    return `rozwija ${PIECE_GEN[mv.piece]} na aktywne pole ${mv.to}`;
+  }
+  if (mv.piece === 'p' && centerSqs.includes(mv.to)) {
+    return `zajmuje kluczowe centrum polem ${mv.to}`;
+  }
+  if (mv.piece === 'r') {
+    const file = mv.to[0];
+    let ownPawnsOnFile = 0;
+    for (let rk = 1; rk <= 8; rk++) {
+      const p = gAfter.get(file + rk);
+      if (p && p.type === 'p' && p.color === mover) ownPawnsOnFile++;
+    }
+    if (ownPawnsOnFile === 0) return `ustawia wieżę na otwartej kolumnie ${file}`;
+  }
+  if (mv.piece === 'p' && ['2', '3', '6', '7'].includes(mv.to[1])) {
+    return `pcha piona na ${mv.to} i zdobywa przestrzeń`;
+  }
+  if (extCenter.includes(mv.to)) {
+    return `poprawia ustawienie ${PIECE_GEN[mv.piece]} i wzmacnia kontrolę centrum (${mv.to})`;
+  }
+  return `poprawia aktywność ${PIECE_GEN[mv.piece]} na ${mv.to}`;
+}
+
+function buildVisualExplanationPack(entry) {
+  if (!entry || !entry.moveObj || !entry.fenBefore || !entry.fenAfter) return null;
+  const mv = entry.moveObj;
+  const mover = mv.color;
+  const evB = entry.evalBefore || { cp: 0, mate: null, lines: [] };
+  const evA = entry.evalAfter || { cp: 0, mate: null, lines: [] };
+
+  const bestUci = evB.lines?.[0]?.uci || null;
+  const refUci = evA.lines?.[0]?.uci || null;
+  let bestMove = null;
+  let refMove = null;
+
+  if (bestUci && bestUci.length >= 4) {
+    try {
+      const gB = new Chess(entry.fenBefore);
+      bestMove = gB.move({ from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), promotion: bestUci[4] || 'q' });
+    } catch (e) {}
+  }
+  if (refUci && refUci.length >= 4) {
+    try {
+      const gA = new Chess(entry.fenAfter);
+      refMove = gA.move({ from: refUci.slice(0, 2), to: refUci.slice(2, 4), promotion: refUci[4] || 'q' });
+    } catch (e) {}
+  }
+
+  const arrows = [];
+  const highlights = [];
+
+  if (entry.cls === 'inaccuracy' || entry.cls === 'mistake' || entry.cls === 'blunder') {
+    const rb = buildRefutationBreakdown(entry.fenAfter, evA, mover);
+    const isInacc = entry.cls === 'inaccuracy';
+    const refCol = isInacc ? 'rgba(246, 191, 52, 0.88)' : 'rgba(250, 65, 45, 0.9)';
+    const hlCol = isInacc ? 'rgba(246, 191, 52, 0.28)' : 'rgba(250, 65, 45, 0.3)';
+    if (rb && rb.mv0) {
+      arrows.push({ from: rb.mv0.from, to: rb.mv0.to, color: refCol, width: 17 });
+      highlights.push({ sq: rb.mv0.to, color: hlCol });
+      if (rb.fx && rb.fx.arrows.length > 1) arrows.push(rb.fx.arrows[1]);
+    } else if (refMove) {
+      arrows.push({ from: refMove.from, to: refMove.to, color: refCol, width: 17 });
+      highlights.push({ sq: refMove.to, color: hlCol });
+    }
+    if (bestMove && bestMove.san !== mv.san) {
+      arrows.push({ from: bestMove.from, to: bestMove.to, color: 'rgba(129, 182, 76, 0.88)', width: 16 });
+    }
+  } else if (entry.cls === 'miss') {
+    if (bestMove && bestMove.san !== mv.san) {
+      arrows.push({ from: bestMove.from, to: bestMove.to, color: 'rgba(92, 155, 209, 0.92)', width: 19 });
+      highlights.push({ sq: bestMove.to, color: 'rgba(92, 155, 209, 0.32)' });
+      const forks = getForkTargetsAfterMove(entry.fenBefore, bestMove);
+      if (forks.length >= 2) {
+        forks.slice(0, 2).forEach(t => {
+          arrows.push({ from: bestMove.to, to: t.sq, color: 'rgba(246, 191, 52, 0.82)', width: 12 });
+          highlights.push({ sq: t.sq, color: 'rgba(246, 191, 52, 0.26)' });
+        });
+      }
+    }
+  } else if (entry.cls === 'brilliant' || entry.cls === 'great') {
+    const forks = getForkTargetsAfterMove(entry.fenBefore, mv);
+    if (forks.length >= 2) {
+      forks.slice(0, 2).forEach(t => {
+        arrows.push({ from: mv.to, to: t.sq, color: 'rgba(27, 172, 166, 0.86)', width: 13 });
+        highlights.push({ sq: t.sq, color: 'rgba(27, 172, 166, 0.26)' });
+      });
+    }
+  }
+
+  let detailedShort = null;
+  let detailedDeep = null;
+
+  if (entry.cls === 'inaccuracy' && bestMove && bestMove.san !== mv.san) {
+    const bestGoal = describeConcreteGoal(entry.fenBefore, bestMove);
+    const refGoal = refMove ? describeConcreteGoal(entry.fenAfter, refMove) : '';
+    const bestSpan = makeInlineSpan(`${describeMoveNatural(entry.fenBefore, bestUci, 'inf')} (${bestMove.san})`, buildMoveFx(bestMove, 'win'), 'win');
+    const refSpan = refMove ? makeInlineSpan(`${refMove.san}`, buildMoveFx(refMove, 'warn'), 'warn') : '';
+
+    const playedBackRank = mover === 'w' ? '1' : '8';
+    let whyPlayedWeak = '';
+    if (refMove && refGoal) {
+      whyPlayedWeak = `pozwala rywalowi na ${refSpan}, co ${refGoal}`;
+    } else if (entry.ply <= 16 && (mv.piece === 'n' || mv.piece === 'b') && mv.from[1] !== playedBackRank && !mv.captured) {
+      whyPlayedWeak = `traci tempo na ponowny ruch tą samą figurą w debiucie`;
+    } else {
+      whyPlayedWeak = `jest nieco zbyt pasywne i oddaje część inicjatywy`;
+    }
+
+    detailedShort = `Niedokładność — <strong>${escapeHtml(mv.san)}</strong> ${whyPlayedWeak}. Dokładniejsze było ${bestSpan}, które ${bestGoal}.`;
+    detailedDeep = `Po ${mv.san} ocena zmienia się z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}. Lepszy plan to ${bestMove.san} (${bestGoal})${refMove ? `, zamiast wpuszczać odpowiedź rywala ${refMove.san} (${refGoal})` : ''}.`;
+  }
+
+  return { arrows, highlights, detailedShort, detailedDeep };
+}
+return { buildRefutationBreakdown, detect30Situations, makeInlineSpan, buildVisualExplanationPack };
 })();
-const { buildRefutationBreakdown, detect30Situations, makeInlineSpan } = Tactics30;
+const { buildRefutationBreakdown, detect30Situations, makeInlineSpan, buildVisualExplanationPack } = Tactics30;
 
 
 function summarizePvConsequence(fenStart, evalObj, beneficiaryColor) {
@@ -3679,7 +3860,30 @@ function postProcessClassification(res, ctx) {
   const realDropCp = cpBefore - cpAfter;
   const allowedMate = mateAfter !== null && mateAfter < 0;
   const missedMate = mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0);
+  const playedUci = ctx.moveObj.from + ctx.moveObj.to + (ctx.moveObj.promotion || '');
+  const beforeLines = Array.isArray(evB.lines) ? evB.lines : [];
+  const line0 = beforeLines[0] || null;
+  const matchedLine = beforeLines.find(ln => ln && ln.uci === playedUci) || null;
+  const matchedDiffCp = (line0 && matchedLine && typeof line0.cp === 'number' && typeof matchedLine.cp === 'number')
+    ? Math.max(0, (line0.cp - matchedLine.cp) * sign)
+    : null;
+  const matchedKeepsMate = Boolean(
+    matchedLine && mateBefore !== null && mateBefore > 0 &&
+    matchedLine.mate !== null && matchedLine.mate !== undefined &&
+    (matchedLine.mate * sign) > 0
+  );
 
+  if (res.cls === 'inaccuracy' || res.cls === 'good' || res.cls === 'excellent') {
+    if (line0 && playedUci === line0.uci) {
+      res.cls = 'best';
+    } else if (!allowedMate && !missedMate && (matchedKeepsMate || (matchedDiffCp !== null && matchedDiffCp <= 18))) {
+      res.cls = 'best';
+    } else if (res.cls === 'inaccuracy' && !allowedMate && !missedMate) {
+      if (realDropCp <= 18) res.cls = 'best';
+      else if (realDropCp <= 40 || (matchedDiffCp !== null && matchedDiffCp <= 40)) res.cls = 'excellent';
+      else if (cpBefore >= 480 && cpAfter >= 420) res.cls = 'good';
+    }
+  }
   if (res.cls === 'blunder' && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 155 && cpAfter > -220) {
     res.cls = 'mistake';
   }
@@ -3808,7 +4012,19 @@ function enhanceCoachExplanation(entry) {
       }
     }
   }
-
+  const visPack = buildVisualExplanationPack(entry);
+  if (visPack) {
+    if (entry.cls === 'inaccuracy' && !entry.queenTempoOnly && !(entry.situation30 && entry.situation30.shortHtml) && visPack.detailedShort) {
+      entry.explanation.shortHtml = visPack.detailedShort;
+      if (visPack.detailedDeep) entry.explanation.deepText = visPack.detailedDeep;
+    }
+    if ((!entry.explanation.discArrows || !entry.explanation.discArrows.length) && visPack.arrows.length) {
+      entry.explanation.discArrows = visPack.arrows;
+    }
+    if ((!entry.explanation.discHighlights || !entry.explanation.discHighlights.length) && visPack.highlights.length) {
+      entry.explanation.discHighlights = visPack.highlights;
+    }
+  }
   const mateAlert = detectMateAlert(entry.fenAfter, evAfter, mover, entry.fenBefore, evBefore);
   if (mateAlert) {
     const plainShort = String(entry.explanation.shortHtml || '').replace(/<[^>]+>/g, '');
