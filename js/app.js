@@ -3559,7 +3559,15 @@ function detect30Situations(ctx) {
         deepText: `To była krytyczna chwila partii. Jedynie ${mv.san} utrzymywało ocenę ${formatEval(evA.cp, evA.mate)} — drugi najlepszy ruch spadał poniżej ${formatEval(secondLine.cp, secondLine.mate)}.`
       };
     }
-
+    if (playedForkTargets.length >= 2 && cpAfter >= -40 && cpBefore < 380 && secondCpForMover !== null && (cpAfter - secondCpForMover >= 150)) {
+      const targetNames = playedForkTargets.slice(0, 2).map(t => `${PIECE_GEN[t.type]} (${t.sq})`).join(' i ');
+      return {
+        id: 31,
+        forceCls: 'great',
+        shortHtml: `Świetne widełki! Ruch <strong>${escapeHtml(mv.san)}</strong> atakuje jednocześnie ${targetNames} i jako jedyny daje realny zysk (${formatEval(evA.cp, evA.mate)}).`,
+        deepText: `Znalazłeś jedyną taktykę w pozycji — widełki ${mv.san} na ${targetNames}. Drugi najlepszy ruch był znacznie słabszy (${formatEval(secondLine.cp, secondLine.mate)}).`
+      };
+    }
     if (mv.piece === 'q' && mv.captured === 'q' && matBefore >= 280 && cpAfter >= 260) {
       return {
         id: 30,
@@ -3989,30 +3997,44 @@ function enhanceCoachExplanation(entry) {
       const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
       const saysOnlyPawn = /czystego piona przewagi/i.test(entry.explanation.shortHtml || '');
       const saysGeneric = /przejmując aktywność i spychając drugą stronę/i.test(entry.explanation.shortHtml || '');
+      const droppedWinToEqual = (moverCpBefore >= 220 || (moverMateBefore !== null && moverMateBefore > 0)) && moverCpAfter <= 90 && (moverCpBefore - moverCpAfter >= 200);
+      const mentionsWrongCapture = Boolean(
+        refut && refut.firstMove &&
+        /wisi pod biciem|za darmo/i.test(entry.explanation.shortHtml || '') &&
+        !new RegExp(refut.firstMove.san.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(entry.explanation.shortHtml || '')
+      );
       const bigEvalSwing = oppCpAfter >= 220 || (oppMateAfter !== null && oppMateAfter > 0);
       const hasMultiThreat = Boolean(rb && rb.parts.length >= 2);
 
-      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing || hasMultiThreat)) {
+      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing || hasMultiThreat || droppedWinToEqual || mentionsWrongCapture)) {
         const refUci = refut.firstMove.from + refut.firstMove.to + (refut.firstMove.promotion || '');
         const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
         const refFx = rb ? encodeURIComponent(JSON.stringify(rb.fx)) : encodeURIComponent(JSON.stringify(buildMoveFx(refut.firstMove, 'danger')));
+        const bestMoveObj = bestAlt && bestAlt.firstMove && bestAlt.firstMove.san !== entry.san ? bestAlt.firstMove : null;
+        const bestUci0 = evBefore.lines && evBefore.lines[0] ? evBefore.lines[0].uci : null;
+        const bestSpan = bestMoveObj && bestUci0
+          ? makeInlineSpan(`${describeMoveNatural(entry.fenBefore, bestUci0, 'inf')} (${bestMoveObj.san})`, buildMoveFx(bestMoveObj, 'win'), 'win')
+          : (bestMoveObj ? `<strong>${escapeHtml(bestMoveObj.san)}</strong>` : '');
+        const bestHint = bestSpan ? ` Zamiast tego wygrywało ${bestSpan}.` : '';
         const prefix = entry.cls === 'blunder'
-          ? (bigEvalSwing ? 'Poważny błąd — ' : 'To może słono kosztować — ')
+          ? (droppedWinToEqual ? 'Wypuszczona wygrana — ' : (bigEvalSwing ? 'Poważny błąd — ' : 'To może słono kosztować — '))
           : 'Błąd — ';
-        const bestHint = (bestAlt && bestAlt.firstMove && bestAlt.firstMove.san !== entry.san)
-          ? ` Lepsze było <strong>${escapeHtml(bestAlt.firstMove.san)}</strong>.`
-          : '';
+
         if (refut.isImmediateMate1) {
           entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i od razu kończy partię!${bestHint}`;
-          entry.explanation.deepText = `Ruch ${entry.san} podstawia natychmiastowego mata w 1 ruchu (${refut.firstMove.san}).${bestAlt && bestAlt.firstMove ? ` Przed matem broniło ${bestAlt.firstMove.san}.` : ''}`;
+          entry.explanation.deepText = `Ruch ${entry.san} podstawia natychmiastowego mata w 1 ruchu (${refut.firstMove.san}).${bestMoveObj ? ` Przed matem broniło ${bestMoveObj.san}.` : ''}`;
+        } else if (droppedWinToEqual) {
+          const bestWhy = bestAlt && bestAlt.reason ? `, ${bestAlt.reason}` : '';
+          entry.explanation.shortHtml = `${prefix}po <strong>${escapeHtml(entry.san)}</strong> rywal ratuje partię przez <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i wyrównuje (${formatEval(evAfter.cp, evAfter.mate)}).${bestHint}`;
+          entry.explanation.deepText = `Przed ruchem ${entry.san} pozycja była wygrana (${formatEval(evBefore.cp, evBefore.mate)})${bestMoveObj ? ` dzięki ${bestMoveObj.san}${bestWhy}` : ''}. Po ${entry.san} przeciwnik odpowiada ${refut.firstMove.san} i ocena spada do ${formatEval(evAfter.cp, evAfter.mate)}.`;
         } else if (rb && rb.parts.length >= 2) {
           const joined = rb.parts.length === 2 ? `${rb.parts[0]} i ${rb.parts[1]}` : `${rb.parts.slice(0, -1).join(', ')} oraz ${rb.parts[rb.parts.length - 1]}`;
           entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> — jednocześnie ${joined} (${formatEval(evAfter.cp, evAfter.mate)}).${bestHint}`;
-          entry.explanation.deepText = `Po ${entry.san} ocena spada z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Ruch ${refut.firstMove.san} nie jest zwykłym atakiem — jednocześnie ${joined}.${bestAlt && bestAlt.firstMove ? ` Najlepszą obroną było ${bestAlt.firstMove.san}.` : ''}`;
+          entry.explanation.deepText = `Po ${entry.san} ocena spada z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Ruch ${refut.firstMove.san} nie jest zwykłym atakiem — jednocześnie ${joined}.${bestMoveObj ? ` Najlepszą obroną było ${bestMoveObj.san}.` : ''}`;
         } else {
           const reasonPart = (rb && rb.parts.length === 1) ? ` — ${rb.parts[0]} (${formatEval(evAfter.cp, evAfter.mate)})` : (refut.reason ? `, ${refut.reason}` : '');
           entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>${reasonPart}.${bestHint}`;
-          entry.explanation.deepText = `Po ruchu ${entry.san} ocena zmienia się z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Najsilniejsza odpowiedź rywala to ${refut.firstMove.san}${reasonPart}.${bestAlt && bestAlt.firstMove ? ` Zamiast tego należało zagrać ${bestAlt.firstMove.san}.` : ''}`;
+          entry.explanation.deepText = `Po ruchu ${entry.san} ocena zmienia się z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Najsilniejsza odpowiedź rywala to ${refut.firstMove.san}${reasonPart}.${bestMoveObj ? ` Zamiast tego należało zagrać ${bestMoveObj.san}.` : ''}`;
         }
       }
     } else if (entry.cls === 'miss') {
