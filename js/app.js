@@ -963,9 +963,41 @@ function injectExtraStyles() {
     .cc-elo-grid {
       position: relative;
       z-index: 1;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-      gap: 8px;
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      width: 100% !important;
+      gap: 8px !important;
+      align-items: stretch !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 520px) {
+      .cc-elo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    .cc-elo-tile {
+      width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 2.5px solid var(--tile-col, #8ec755);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      animation: ccTilePop 0.34s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 45ms) both;
+    }
+    .cc-elo-top { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+    .cc-elo-peak {
+      margin-left: auto;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #8f8a83;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .cc-elo-tile {
       padding: 9px 10px;
@@ -1000,12 +1032,7 @@ function injectExtraStyles() {
       letter-spacing: 0.4px;
       color: #bdb8b0;
     }
-    .cc-elo-peak {
-      margin-left: auto;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #8f8a83;
-    }
+
     .cc-elo-val {
       font-family: 'Space Grotesk', sans-serif;
       font-size: 20px;
@@ -2853,54 +2880,681 @@ function isSameBlunderSituation(prevOwn, prevOpp, curCtx) {
   return false;
 }
 
-function postProcessClassification(res, ctx) {
-  if (!res || !ctx || !ctx.moveObj) return res;
-  const mover = ctx.moveObj.color;
-  const sign = mover === 'w' ? 1 : -1;
-  const evB = ctx.evalBefore || { cp: 0, mate: null };
-  const cpBefore = (evB.cp || 0) * sign;
-  const mateBefore = (evB.mate !== null && evB.mate !== undefined) ? evB.mate * sign : null;
-  const wpWhiteBefore = winProbFromCp(evB.cp || 0, evB.mate, 1400);
-  const moverWpBefore = mover === 'w' ? wpWhiteBefore : (100 - wpWhiteBefore);
 
-  const alreadyClearlyWinning = (mateBefore !== null && mateBefore > 0) || cpBefore >= 400 || moverWpBefore >= 82;
-  if (res.cls === 'brilliant' && alreadyClearlyWinning) {
-    res.cls = 'best';
-  }
+const PIECE_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+const PIECE_GEN = { p: 'piona', n: 'skoczka', b: 'gońca', r: 'wieżę', q: 'hetmana', k: 'króla' };
+const PIECE_NOM = { p: 'pion', n: 'skoczek', b: 'goniec', r: 'wieża', q: 'hetman', k: 'król' };
+const PIECE_INS = { p: 'pionem', n: 'skoczkiem', b: 'gońcem', r: 'wieżą', q: 'hetmanem', k: 'królem' };
 
-  let gAfter = null;
-  try { gAfter = new Chess(ctx.fenAfter); } catch (e) {}
-  const isStalemate = Boolean(res.causedStalemate || (gAfter && gAfter.in_stalemate()));
-  const isRepDraw = Boolean(ctx.isRepetitionDraw || (gAfter && gAfter.in_threefold_repetition()));
-  const wasWinningEnough = (mateBefore !== null && mateBefore > 0) || cpBefore >= 220 || moverWpBefore >= 72;
-
-  if (wasWinningEnough && isStalemate) {
-    res.cls = 'blunder';
-    res.causedStalemate = true;
-    res.drawBlunderType = 'stalemate';
-  } else if (wasWinningEnough && isRepDraw) {
-    res.cls = 'blunder';
-    res.causedRepetitionDraw = true;
-    res.drawBlunderType = 'repetition';
-  }
-
-  const cpAfter = (ctx.evalAfter && typeof ctx.evalAfter.cp === 'number') ? ctx.evalAfter.cp * sign : cpBefore;
-  const mateAfter = (ctx.evalAfter && ctx.evalAfter.mate !== null && ctx.evalAfter.mate !== undefined) ? ctx.evalAfter.mate * sign : null;
-  const realDropCp = cpBefore - cpAfter;
-  const allowedMate = mateAfter !== null && mateAfter < 0;
-  const missedMate = mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0);
-
-  if (res.cls === 'blunder' && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 155 && cpAfter > -220) {
-    res.cls = 'mistake';
-  }
-
-  if (res.cls === 'blunder' && !res.drawBlunderType && isSameBlunderSituation(ctx.prevOwnEntry, ctx.prevOppEntry, ctx)) {
-    res.cls = 'mistake';
-    res.unfixedBlunder = true;
-  }
-
-  return res;
+function sqToRC(sq) {
+  return { r: 8 - parseInt(sq[1], 10), c: sq.charCodeAt(0) - 97 };
 }
+
+function rcToSqName(r, c) {
+  if (r < 0 || r > 7 || c < 0 || c > 7) return null;
+  return 'abcdefgh'[c] + (8 - r);
+}
+
+function getPseudoAttacksFrom(g, sq, color, type) {
+  const { r, c } = sqToRC(sq);
+  const out = [];
+  if (type === 'p') {
+    const dir = color === 'w' ? -1 : 1;
+    for (const dc of [-1, 1]) {
+      const s = rcToSqName(r + dir, c + dc);
+      if (s) out.push(s);
+    }
+    return out;
+  }
+  if (type === 'n') {
+    const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+    for (const [dr, dc] of jumps) {
+      const s = rcToSqName(r + dr, c + dc);
+      if (s) out.push(s);
+    }
+    return out;
+  }
+  if (type === 'k') {
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const s = rcToSqName(r + dr, c + dc);
+        if (s) out.push(s);
+      }
+    }
+    return out;
+  }
+  const dirs = [];
+  if (type === 'b' || type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+  if (type === 'r' || type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+  for (const [dr, dc] of dirs) {
+    let nr = r + dr, nc = c + dc;
+    while (nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7) {
+      const s = rcToSqName(nr, nc);
+      out.push(s);
+      if (g.get(s)) break;
+      nr += dr;
+      nc += dc;
+    }
+  }
+  return out;
+}
+
+function getAttackersOfSq(g, targetSq, byColor) {
+  const attackers = [];
+  const b = g.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (!p || p.color !== byColor) continue;
+      const sq = rcToSqName(r, c);
+      if (getPseudoAttacksFrom(g, sq, p.color, p.type).includes(targetSq)) {
+        attackers.push({ sq, type: p.type, color: p.color });
+      }
+    }
+  }
+  return attackers;
+}
+
+function findKingSq(g, color) {
+  const b = g.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (p && p.color === color && p.type === 'k') return rcToSqName(r, c);
+    }
+  }
+  return null;
+}
+
+function getPinnedPieces(g, victimColor) {
+  const kSq = findKingSq(g, victimColor);
+  if (!kSq) return [];
+  const { r: kr, c: kc } = sqToRC(kSq);
+  const dirs = [
+    [-1,0,'r'],[1,0,'r'],[0,-1,'r'],[0,1,'r'],
+    [-1,-1,'b'],[-1,1,'b'],[1,-1,'b'],[1,1,'b']
+  ];
+  const pinned = [];
+  for (const [dr, dc, need] of dirs) {
+    let nr = kr + dr, nc = kc + dc;
+    let firstAlly = null;
+    while (nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7) {
+      const sq = rcToSqName(nr, nc);
+      const p = g.get(sq);
+      if (p) {
+        if (p.color === victimColor) {
+          if (!firstAlly) firstAlly = { sq, type: p.type, color: p.color };
+          else break;
+        } else {
+          if (firstAlly && (p.type === need || p.type === 'q')) {
+            pinned.push({ ...firstAlly, pinnerSq: sq, pinnerType: p.type });
+          }
+          break;
+        }
+      }
+      nr += dr;
+      nc += dc;
+    }
+  }
+  return pinned;
+}
+
+function getForkTargetsAfterMove(fenBefore, moveVerbose) {
+  if (!fenBefore || !moveVerbose) return [];
+  let g;
+  try { g = new Chess(fenBefore); } catch (e) { return []; }
+  const mv = g.move({ from: moveVerbose.from, to: moveVerbose.to, promotion: moveVerbose.promotion || 'q' });
+  if (!mv) return [];
+  const opp = mv.color === 'w' ? 'b' : 'w';
+  const sqs = getPseudoAttacksFrom(g, mv.to, mv.color, mv.piece);
+  const hits = [];
+  for (const s of sqs) {
+    const p = g.get(s);
+    if (!p || p.color !== opp) continue;
+    const isValuable = p.type === 'k' || PIECE_VAL[p.type] >= 3;
+    const isFree = p.type !== 'k' && getAttackersOfSq(g, s, opp).length === 0;
+    if (isValuable && (p.type === 'k' || PIECE_VAL[p.type] > PIECE_VAL[mv.piece] || isFree)) {
+      hits.push({ sq: s, type: p.type });
+    }
+  }
+  return hits;
+}
+
+function findHangingEnemyPieces(g, moverColor) {
+  const opp = moverColor === 'w' ? 'b' : 'w';
+  const hanging = [];
+  const legalCaps = g.moves({ verbose: true }).filter(m => m.captured);
+  for (const m of legalCaps) {
+    const targetVal = PIECE_VAL[m.captured] || 0;
+    const moverVal = PIECE_VAL[m.piece] || 0;
+    const defenders = getAttackersOfSq(g, m.to, opp).length;
+    if (defenders === 0 || targetVal > moverVal + 1) {
+      hanging.push({ move: m, val: targetVal, undefended: defenders === 0 });
+    }
+  }
+  hanging.sort((a, b) => b.val - a.val);
+  return hanging;
+}
+
+function countQueens(g) {
+  let w = 0, b = 0;
+  const brd = g.board();
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = brd[r][c];
+    if (p && p.type === 'q') { if (p.color === 'w') w++; else b++; }
+  }
+  return { w, b, total: w + b };
+}
+
+function isKingTrappedOnBackRank(g, victimColor) {
+  const kSq = findKingSq(g, victimColor);
+  if (!kSq) return false;
+  const backRank = victimColor === 'w' ? '1' : '8';
+  if (kSq[1] !== backRank) return false;
+  const escapeRank = victimColor === 'w' ? '2' : '7';
+  const { c } = sqToRC(kSq);
+  let blocked = 0, checked = 0;
+  for (const dc of [-1, 0, 1]) {
+    const nc = c + dc;
+    if (nc < 0 || nc > 7) continue;
+    checked++;
+    const sq = 'abcdefgh'[nc] + escapeRank;
+    const p = g.get(sq);
+    if (p && p.color === victimColor) blocked++;
+  }
+  return checked >= 2 && blocked === checked;
+}
+
+function makeInlineSpan(text, fx, cls = 'danger') {
+  if (!fx) return `<strong>${escapeHtml(text)}</strong>`;
+  const enc = encodeURIComponent(JSON.stringify(fx));
+  return `<span class="coach-mate-inline ${cls}" data-coach-fx="${enc}">${escapeHtml(text)}</span>`;
+}
+
+function buildRefutationBreakdown(fenAfter, evalAfter, victimColor) {
+  if (!fenAfter || !evalAfter || !evalAfter.lines || !evalAfter.lines[0]) return null;
+  const line0 = evalAfter.lines[0];
+  const pv = Array.isArray(line0.pv) ? line0.pv : [];
+  if (!pv.length) return null;
+
+  let g;
+  try { g = new Chess(fenAfter); } catch (e) { return null; }
+  const u0 = pv[0];
+  const mv0 = g.move({ from: u0.slice(0, 2), to: u0.slice(2, 4), promotion: u0[4] || 'q' });
+  if (!mv0) return null;
+
+  const oppColor = mv0.color;
+  const pinnedVictim = getPinnedPieces(g, victimColor);
+  const attackedAfter0 = getPseudoAttacksFrom(g, mv0.to, oppColor, mv0.piece)
+    .map(sq => ({ sq, p: g.get(sq) }))
+    .filter(x => x.p && x.p.color === victimColor && PIECE_VAL[x.p.type] >= 3);
+
+  const attackedQueen = attackedAfter0.find(x => x.p.type === 'q');
+  const attackedPinned = attackedAfter0.find(x => pinnedVictim.some(pp => pp.sq === x.sq));
+
+  let nextForkThreat = null;
+  if (mv0.piece === 'n') {
+    const tempFen = g.fen().split(' ');
+    tempFen[1] = oppColor;
+    tempFen[3] = '-';
+    try {
+      const gNull = new Chess(tempFen.join(' '));
+      for (const km of gNull.moves({ square: mv0.to, verbose: true })) {
+        const targets = getForkTargetsAfterMove(gNull.fen(), km);
+        if (targets.length >= 2 && targets.some(t => t.type === 'k')) {
+          nextForkThreat = { san: km.san, from: km.from, to: km.to, targets };
+          break;
+        }
+      }
+    } catch (e) {}
+  }
+
+  let pvCapturePinned = null;
+  let pvBigCapture = null;
+  const sim = new Chess(fenAfter);
+  for (let i = 0; i < Math.min(6, pv.length); i++) {
+    const u = pv[i];
+    const m = sim.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' });
+    if (!m) break;
+    if (m.color === oppColor && m.captured && PIECE_VAL[m.captured] >= 3) {
+      if (!pvBigCapture || PIECE_VAL[m.captured] > PIECE_VAL[pvBigCapture.captured]) {
+        pvBigCapture = m;
+      }
+      if (pinnedVictim.some(pp => pp.sq === m.to)) {
+        pvCapturePinned = m;
+      }
+    }
+  }
+
+  const parts = [];
+  if (attackedQueen) parts.push(`atakuje z tempem hetmana na ${attackedQueen.sq}`);
+  if (nextForkThreat) parts.push(`grozi widłami ${nextForkThreat.san}`);
+  if (pvCapturePinned && pvCapturePinned.san !== mv0.san) {
+    parts.push(`dobija związanego ${PIECE_GEN[pvCapturePinned.captured]} na ${pvCapturePinned.to} (${pvCapturePinned.san})`);
+  } else if (attackedPinned) {
+    parts.push(`dokłada nacisk na związanego ${PIECE_GEN[attackedPinned.p.type]} na ${attackedPinned.sq}`);
+  } else if (pvBigCapture && pvBigCapture.san !== mv0.san) {
+    parts.push(`po chwili zbiera ${PIECE_GEN[pvBigCapture.captured]} na ${pvBigCapture.to} (${pvBigCapture.san})`);
+  }
+
+  const arrows = [{ from: mv0.from, to: mv0.to, color: 'rgba(250, 65, 45, 0.92)', width: 19 }];
+  const highlights = [{ sq: mv0.to, color: 'rgba(250, 65, 45, 0.34)' }];
+  if (pvCapturePinned && pvCapturePinned.san !== mv0.san) {
+    arrows.push({ from: pvCapturePinned.from, to: pvCapturePinned.to, color: 'rgba(246, 191, 52, 0.88)', width: 14 });
+    highlights.push({ sq: pvCapturePinned.to, color: 'rgba(246, 191, 52, 0.35)' });
+  } else if (nextForkThreat) {
+    arrows.push({ from: nextForkThreat.from, to: nextForkThreat.to, color: 'rgba(246, 191, 52, 0.85)', width: 13 });
+  }
+
+  return { mv0, parts, attackedQueen, nextForkThreat, pvCapturePinned, pvBigCapture, fx: { arrows, highlights } };
+}
+
+function detect30Situations(ctx) {
+  if (!ctx || !ctx.moveObj || !ctx.fenBefore || !ctx.fenAfter) return null;
+  let gBefore, gAfter;
+  try {
+    gBefore = new Chess(ctx.fenBefore);
+    gAfter = new Chess(ctx.fenAfter);
+  } catch (e) { return null; }
+
+  const mv = ctx.moveObj;
+  const mover = mv.color;
+  const opp = mover === 'w' ? 'b' : 'w';
+  const sign = mover === 'w' ? 1 : -1;
+
+  const evB = ctx.evalBefore || { cp: 0, mate: null, lines: [] };
+  const evA = ctx.evalAfter || { cp: 0, mate: null, lines: [] };
+  const cpBefore = (evB.cp || 0) * sign;
+  const cpAfter = (evA.cp || 0) * sign;
+  const mateBefore = (evB.mate !== null && evB.mate !== undefined) ? evB.mate * sign : null;
+  const mateAfter = (evA.mate !== null && evA.mate !== undefined) ? evA.mate * sign : null;
+  const cpDrop = cpBefore - cpAfter;
+
+  const bestUci = evB.lines && evB.lines[0] ? evB.lines[0].uci : null;
+  const secondLine = evB.lines && evB.lines[1] ? evB.lines[1] : null;
+  const secondCpForMover = secondLine ? (secondLine.cp || 0) * sign : null;
+  const playedUci = mv.from + mv.to + (mv.promotion || '');
+  const isPlayedBest = bestUci && playedUci === bestUci;
+
+  let bestMove = null;
+  if (bestUci && bestUci.length >= 4) {
+    const simB = new Chess(ctx.fenBefore);
+    bestMove = simB.move({ from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), promotion: bestUci[4] || 'q' });
+  }
+
+  const refUci = evA.lines && evA.lines[0] ? evA.lines[0].uci : null;
+  let refMove = null;
+  if (refUci && refUci.length >= 4) {
+    const simA = new Chess(ctx.fenAfter);
+    refMove = simA.move({ from: refUci.slice(0, 2), to: refUci.slice(2, 4), promotion: refUci[4] || 'q' });
+  }
+
+  const matBefore = getMaterialBalanceCp(ctx.fenBefore) * sign;
+  const matAfter = getMaterialBalanceCp(ctx.fenAfter) * sign;
+  const queensAfter = countQueens(gAfter);
+  const playedForkTargets = getForkTargetsAfterMove(ctx.fenBefore, mv);
+  const bestForkTargets = bestMove ? getForkTargetsAfterMove(ctx.fenBefore, bestMove) : [];
+  const hangingBefore = findHangingEnemyPieces(gBefore, mover);
+
+  const bestSpan = bestMove ? makeInlineSpan(`${describeMoveNatural(ctx.fenBefore, bestUci, 'inf')} (${bestMove.san})`, buildMoveFx(bestMove, 'miss'), 'miss') : '';
+  const refSpan = refMove ? makeInlineSpan(`${describeMoveNatural(ctx.fenAfter, refUci, 'inf')} (${refMove.san})`, buildMoveFx(refMove, 'danger'), 'danger') : '';
+
+  if (!isPlayedBest && bestMove && (cpDrop >= 110 || (mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0)))) {
+    const bestWinsFreeQueen = bestMove.captured === 'q' && (
+      getAttackersOfSq(gBefore, bestMove.to, opp).length === 0 || PIECE_VAL[bestMove.piece] < 9
+    );
+    if (bestWinsFreeQueen && mv.captured !== 'q' && (playedForkTargets.length >= 2 || (mv.captured && PIECE_VAL[mv.captured] < 9))) {
+      return {
+        id: 1,
+        forceCls: 'miss',
+        shortHtml: `Przeoczenie! Zamiast polować na mniejsze figury ruchem <strong>${escapeHtml(mv.san)}</strong>, mogłeś po prostu zgarnąć darmowego hetmana: ${bestSpan}.`,
+        deepText: `Przeciwnik podstawił hetmana na ${bestMove.to}. Choć ${mv.san} wygląda aktywnie, proste zbicie ${bestMove.san} od razu rozstrzygało partię (zamiast ${formatEval(evB.cp, evB.mate)} robi się ${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    if (mateBefore !== null && mateBefore > 0 && mateBefore <= 3 && isKingTrappedOnBackRank(gBefore, opp) && (bestMove.to[1] === '8' || bestMove.to[1] === '1') && (bestMove.piece === 'r' || bestMove.piece === 'q')) {
+      return {
+        id: 4,
+        forceCls: 'miss',
+        shortHtml: `Przeoczony mat na ostatniej linii! Król rywala nie miał okienka — ${bestSpan} dawało mata w ${mateBefore} ${pluralPL(mateBefore, 'ruchu', 'ruchach', 'ruchach')}.`,
+        deepText: `Król przeciwnika był uwięziony za własnymi pionami na ostatniej linii. Ruch ${bestMove.san} forsował mata, natomiast po ${mv.san} ocena spada do ${formatEval(evA.cp, evA.mate)}.`
+      };
+    }
+
+    if (bestMove.promotion && !mv.promotion && cpDrop >= 180) {
+      return {
+        id: 7,
+        forceCls: 'miss',
+        shortHtml: `Przeoczenie — mogłeś bezpiecznie wypromować piona przez ${bestSpan}, zamiast tracić tempo ruchem <strong>${escapeHtml(mv.san)}</strong>.`,
+        deepText: `Promocja ${bestMove.san} dawała ogromną przewagę (${formatEval(evB.cp, evB.mate)}). Odkładanie wejścia pionem pozwoliło rywalowi wrócić do gry (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    const bestFreeMinorOrMajor = hangingBefore.find(h => h.val >= 3 && h.move.from === bestMove.from && h.move.to === bestMove.to);
+    if (mv.captured === 'p' && bestFreeMinorOrMajor) {
+      return {
+        id: 2,
+        forceCls: 'miss',
+        shortHtml: `Łakomstwo na piona! Zbiłeś piona (<strong>${escapeHtml(mv.san)}</strong>), ale obok stała darmowa figura — wystarczyło ${bestSpan}.`,
+        deepText: `Na polu ${bestMove.to} stał niebroniony ${PIECE_NOM[bestMove.captured]}. Zamiast zbijać piona, ruch ${bestMove.san} od razu wygrywał pełną figurę.`
+      };
+    }
+
+    if (bestForkTargets.length >= 2 && bestForkTargets.some(t => t.type === 'k') && bestForkTargets.some(t => t.type === 'q' || t.type === 'r')) {
+      const targetNames = bestForkTargets.map(t => `${PIECE_GEN[t.type]} (${t.sq})`).join(' i ');
+      return {
+        id: 3,
+        forceCls: 'miss',
+        shortHtml: `Przeoczone królewskie widełki! Ruch ${bestSpan} atakował jednocześnie ${targetNames}.`,
+        deepText: `Zamiast ${mv.san}, widełki ${bestMove.san} dawały szacha i jednocześnie zdobywały ciężką figurę. Ocena spadła z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}.`
+      };
+    }
+
+    const prevOppMove = ctx.prevOppEntry ? ctx.prevOppEntry.moveObj : null;
+    if (prevOppMove && prevOppMove.captured && mv.captured && mv.to === prevOppMove.to && bestMove.to !== prevOppMove.to && (bestMove.san.includes('+') || (bestMove.captured && PIECE_VAL[bestMove.captured] > PIECE_VAL[mv.captured]))) {
+      return {
+        id: 5,
+        forceCls: 'miss',
+        shortHtml: `Zbyt odruchowe odbicie! Zamiast od razu bić <strong>${escapeHtml(mv.san)}</strong>, wygrywał ruch wtrącony (zwischenzug): ${bestSpan}.`,
+        deepText: `Nie trzeba było od razu odbijać na ${mv.to}. Wtrącenie ${bestMove.san} zaburzało obronę przeciwnika i dawało dużo lepszą pozycję (${formatEval(evB.cp, evB.mate)} zamiast ${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    if (bestMove.san.includes('+')) {
+      const simBest = new Chess(ctx.fenBefore);
+      simBest.move(bestMove);
+      const oppKSq = findKingSq(simBest, opp);
+      const directCheck = oppKSq && getPseudoAttacksFrom(simBest, bestMove.to, mover, bestMove.piece).includes(oppKSq);
+      if (!directCheck && cpDrop >= 180) {
+        return {
+          id: 8,
+          forceCls: 'miss',
+          shortHtml: `Przeoczony szach z odsłony! Ruch ${bestSpan} otwierał szacha na króla i dawał darmowy zysk po drugiej stronie deski.`,
+          deepText: `Odsunięcie bierki przez ${bestMove.san} uruchamiało zabójczy szach z odsłony (${formatEval(evB.cp, evB.mate)}). Po ${mv.san} przewaga mocno stopniała (${formatEval(evA.cp, evA.mate)}).`
+        };
+      }
+    }
+
+    if (bestMove.piece === 'p' && !bestMove.captured && cpDrop >= 220) {
+      const simBest = new Chess(ctx.fenBefore);
+      simBest.move(bestMove);
+      const attackedOpp = getPseudoAttacksFrom(simBest, bestMove.to, mover, 'p')
+        .map(sq => ({ sq, p: simBest.get(sq) }))
+        .find(x => x.p && x.p.color === opp && PIECE_VAL[x.p.type] >= 3);
+      if (attackedOpp) {
+        const safeEscapes = simBest.moves({ square: attackedOpp.sq, verbose: true })
+          .filter(em => getAttackersOfSq(simBest, em.to, mover).length === 0);
+        if (safeEscapes.length === 0) {
+          return {
+            id: 6,
+            forceCls: 'miss',
+            shortHtml: `Przeoczona pułapka na figurę! Ruch ${bestSpan} całkowicie zamykał ${PIECE_GEN[attackedOpp.p.type]} na ${attackedOpp.sq} bez pola ucieczki.`,
+            deepText: `${PIECE_NOM[attackedOpp.p.type]} przeciwnika na ${attackedOpp.sq} nie miał gdzie uciec — zagranie ${bestMove.san} wygrywało całą figurę.`
+          };
+        }
+      }
+    }
+  }
+
+  if (!isPlayedBest && cpDrop >= 90) {
+    if (mv.promotion && mv.promotion !== 'q' && bestMove && bestMove.promotion === 'q' && cpDrop >= 220) {
+      return {
+        id: 20,
+        forceCls: 'blunder',
+        shortHtml: `Błędna promocja! Promowanie na ${PIECE_GEN[mv.promotion]} (<strong>${escapeHtml(mv.san)}</strong>) oddaje wygraną — trzeba było wejść na hetmana: ${bestSpan}.`,
+        deepText: `Nie było powodu do słabszej promocji. Wejście na hetmana (${bestMove.san}) utrzymywało ocenę ${formatEval(evB.cp, evB.mate)}, a po ${mv.san} robi się ${formatEval(evA.cp, evA.mate)}.`
+      };
+    }
+
+    if (mateAfter !== null && mateAfter < 0 && isKingTrappedOnBackRank(gAfter, mover) && refMove && (refMove.to[1] === '1' || refMove.to[1] === '8') && (refMove.piece === 'r' || refMove.piece === 'q')) {
+      return {
+        id: 22,
+        forceCls: 'blunder',
+        shortHtml: `Brak „okienka” dla króla! Zignorowałeś słabą ostatnią linię — rywal wchodzi teraz ${refSpan} z matem w ${Math.abs(mateAfter)}.${bestSpan ? ` Trzeba było zagrać ${bestSpan}.` : ''}`,
+        deepText: `Twój król jest uwięziony za własnymi pionami na ostatniej linii. Po ${mv.san} przeciwnik ma forsownego mata od ${refMove.san}.`
+      };
+    }
+
+    if (refMove && refMove.piece === 'n') {
+      const refForks = getForkTargetsAfterMove(ctx.fenAfter, refMove);
+      if (refForks.length >= 2 && cpDrop >= 180) {
+        const tDesc = refForks.map(t => `${PIECE_GEN[t.type]} na ${t.sq}`).join(' oraz ');
+        const forkFx = {
+          arrows: [
+            { from: refMove.from, to: refMove.to, color: 'rgba(250, 65, 45, 0.92)', width: 19 },
+            ...refForks.slice(0, 2).map(t => ({ from: refMove.to, to: t.sq, color: 'rgba(246, 191, 52, 0.85)', width: 12 }))
+          ],
+          highlights: refForks.map(t => ({ sq: t.sq, color: 'rgba(250, 65, 45, 0.32)' }))
+        };
+        const fSpan = makeInlineSpan(`skoczkiem na ${refMove.to} (${refMove.san})`, forkFx, 'danger');
+        return {
+          id: 9,
+          forceCls: cpDrop >= 220 ? 'blunder' : 'mistake',
+          shortHtml: `Prosto pod widełki! Rywal zagra teraz ${fSpan}, atakując jednocześnie ${tDesc}.${bestSpan ? ` Lepsze było ${bestSpan}.` : ''}`,
+          deepText: `Po ruchu ${mv.san} Twoje figury ustawiły się pod widełki skoczka ${refMove.san} (${tDesc}). Ocena spada z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}.`
+        };
+      }
+    }
+
+    if (mv.captured && bestMove && bestMove.captured && mv.to === bestMove.to && PIECE_VAL[mv.piece] > PIECE_VAL[bestMove.piece] && cpDrop >= 160) {
+      return {
+        id: 14,
+        forceCls: cpDrop >= 240 ? 'blunder' : 'mistake',
+        shortHtml: `Zła kolejność bicia! Zbiłeś na ${mv.to} za drogą figurą (${PIECE_INS[mv.piece]}), zamiast odbić tańszą: ${bestSpan}.`,
+        deepText: `Na polu ${mv.to} należało zbić ${PIECE_INS[bestMove.piece]} (${bestMove.san}), żeby zachować materiał. Bicie ${PIECE_INS[mv.piece]} kosztuje cenny materiał (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    if (mv.captured === 'p' && PIECE_VAL[mv.piece] >= 3 && cpDrop >= 200) {
+      const refDetails = buildRefutationBreakdown(ctx.fenAfter, evA, mover);
+      const extra = refDetails && refDetails.parts.length ? ` — ${refDetails.parts.join(' i ')}` : '';
+      return {
+        id: 10,
+        forceCls: 'blunder',
+        shortHtml: `Zatruty pion! Ten pion na ${mv.to} tylko kusił — po jego zbiciu rywal odpowiada ${refSpan}${extra}.${bestSpan ? ` Bezpieczniej było ${bestSpan}.` : ''}`,
+        deepText: `Zbicie piona na ${mv.to} było pułapką (ocena spada z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}). Przeciwnik wykorzystuje odsłoniętą figurę ruchem ${refMove ? refMove.san : ''}${extra}.`
+      };
+    }
+
+    if (refMove && refMove.captured && PIECE_VAL[refMove.captured] >= 3 && refMove.to !== mv.to && cpDrop >= 200) {
+      const defendedBefore = getPseudoAttacksFrom(gBefore, mv.from, mover, mv.piece).includes(refMove.to);
+      const defendedAfter = getPseudoAttacksFrom(gAfter, mv.to, mover, mv.piece).includes(refMove.to);
+      if (defendedBefore && !defendedAfter) {
+        return {
+          id: 11,
+          forceCls: 'blunder',
+          shortHtml: `Porzuciłeś obrońcę! Odejście z ${mv.from} zostawiło ${PIECE_GEN[refMove.captured]} na ${refMove.to} bez opieki — rywal może teraz ${refSpan}.${bestSpan ? ` Lepsze było ${bestSpan}.` : ''}`,
+          deepText: `Twoja figura z pola ${mv.from} pilnowała ${PIECE_GEN[refMove.captured]} na ${refMove.to}. Po ruchu ${mv.san} ten punkt spada za darmo przez ${refMove.san}.`
+        };
+      }
+    }
+
+    if (cpDrop >= 180) {
+      const pinsBefore = getPinnedPieces(gBefore, mover);
+      const pinsAfter = getPinnedPieces(gAfter, mover);
+      const newPin = pinsAfter.find(p => !pinsBefore.some(pb => pb.sq === p.sq && pb.pinnerSq === p.pinnerSq));
+      if (newPin) {
+        const pinFx = {
+          arrows: [{ from: newPin.pinnerSq, to: newPin.sq, color: 'rgba(250, 65, 45, 0.9)', width: 18 }],
+          highlights: [{ sq: newPin.sq, color: 'rgba(250, 65, 45, 0.34)' }]
+        };
+        const pinSpan = makeInlineSpan(`związanie na ${newPin.sq}`, pinFx, 'danger');
+        return {
+          id: 12,
+          forceCls: cpDrop >= 240 ? 'blunder' : 'mistake',
+          shortHtml: `Wszedłeś prosto w ${pinSpan}! Twój ${PIECE_NOM[newPin.type]} stoi teraz na linii z królem naprzeciw ${PIECE_GEN[newPin.pinnerType]} rywala.${bestSpan ? ` Lepsze było ${bestSpan}.` : ''}`,
+          deepText: `Ruch ${mv.san} ustawił ${PIECE_GEN[newPin.type]} na ${newPin.sq} w bezwzględnym związaniu do króla. Rywal może to bezlitośnie wykorzystać (${formatEval(evA.cp, evA.mate)}).`
+        };
+      }
+    }
+
+    if (mv.piece === 'p' && !mv.captured && cpDrop >= 160 && queensAfter.total >= 1) {
+      const kSq = findKingSq(gAfter, mover);
+      const kingOnKingside = kSq && (kSq[0] === 'g' || kSq[0] === 'h') && (kSq[1] === '1' || kSq[1] === '8');
+      if (kingOnKingside && ['f', 'g', 'h'].includes(mv.from[0])) {
+        return {
+          id: 13,
+          forceCls: cpDrop >= 250 ? 'blunder' : 'mistake',
+          shortHtml: `Rozprułeś własną roszadę! Pchnięcie <strong>${escapeHtml(mv.san)}</strong> otwiera drogi do Twojego króla — rywal wykorzystuje to przez ${refSpan}.${bestSpan ? ` Bezpieczniej było ${bestSpan}.` : ''}`,
+          deepText: `Piony przed roszadą to tarcza króla. Ruch ${mv.san} tworzy groźne dziury na skrzydle królewskim (ocena zmienia się z ${formatEval(evB.cp, evB.mate)} na ${formatEval(evA.cp, evA.mate)}).`
+        };
+      }
+    }
+
+    const prevOpp = ctx.prevOppEntry ? ctx.prevOppEntry.moveObj : null;
+    if (prevOpp && prevOpp.captured && mv.captured && mv.to === prevOpp.to && cpDrop >= 210 && bestMove && bestMove.to !== mv.to) {
+      return {
+        id: 15,
+        forceCls: 'blunder',
+        shortHtml: `Ślepy rewanż! Odruchowe odbicie <strong>${escapeHtml(mv.san)}</strong> wpędza Cię w kłopoty po ${refSpan} — zamiast odbijać, lepsze było ${bestSpan}.`,
+        deepText: `Po zbiciu rywala odbicie ${mv.san} było nieopłacalne (ocena spada do ${formatEval(evA.cp, evA.mate)}). Zamiast tego trzeba było zagrać ${bestMove.san}.`
+      };
+    }
+
+    if (bestMove && (bestMove.san === 'O-O' || bestMove.san === 'O-O-O') && mv.piece !== 'k' && cpDrop >= 140) {
+      return {
+        id: 16,
+        forceCls: cpDrop >= 260 ? 'blunder' : 'mistake',
+        shortHtml: `Zignorowałeś roszadę! Król został w niepewnym centrum, co rywal wykorzystuje przez ${refSpan} — trzeba było się schować (${bestSpan}).`,
+        deepText: `Kiedy centrum się otwiera, bezpieczeństwo króla to priorytet. Roszada (${bestMove.san}) utrzymywała ${formatEval(evB.cp, evB.mate)}, a po ${mv.san} robi się ${formatEval(evA.cp, evA.mate)}.`
+      };
+    }
+
+    if (mv.piece === 'q' && mv.captured === 'q' && matBefore <= -250 && cpDrop >= 90) {
+      return {
+        id: 17,
+        forceCls: cpDrop >= 170 ? 'mistake' : 'inaccuracy',
+        shortHtml: `Wymiana hetmanów w przegranej pozycji! Przy stracie materiału hetman to Twoja jedyna szansa na kontrę i wiecznego szacha — lepiej było zachować go przez ${bestSpan}.`,
+        deepText: `Gdy przegrywasz materiałem, wymiana hetmanów ułatwia rywalowi spokojną realizację przewagi. Zamiast ${mv.san} warto było komplikować grę ruchem ${bestMove ? bestMove.san : ''}.`
+      };
+    }
+
+    if (matBefore >= 300 && bestMove && bestMove.piece === 'q' && bestMove.captured === 'q' && mv.captured !== 'q' && cpDrop >= 150) {
+      return {
+        id: 18,
+        forceCls: cpDrop >= 260 ? 'blunder' : 'mistake',
+        shortHtml: `Odmówiłeś prostego zamknięcia meczu! Przy dużej przewadze mogłeś wymienić hetmany (${bestSpan}) i zabrać rywalowi kontratak.`,
+        deepText: `Zamiast upraszczać wygraną pozycję przez ${bestMove.san}, zostawiłeś hetmany na szachownicy i wpuściłeś kontrę rywala (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    if (queensAfter.total === 0 && mv.piece === 'k' && cpDrop >= 220 && refMove && refMove.piece === 'p') {
+      const fromDist = Math.max(Math.abs(sqToRC(mv.from).r - sqToRC(refMove.from).r), Math.abs(sqToRC(mv.from).c - sqToRC(refMove.from).c));
+      const toDist = Math.max(Math.abs(sqToRC(mv.to).r - sqToRC(refMove.from).r), Math.abs(sqToRC(mv.to).c - sqToRC(refMove.from).c));
+      if (toDist > fromDist) {
+        return {
+          id: 19,
+          forceCls: 'blunder',
+          shortHtml: `Król wyszedł poza kwadrat piona! Odejście <strong>${escapeHtml(mv.san)}</strong> sprawia, że nie dogonisz już wolnego piona po ${refSpan}.${bestSpan ? ` Trzeba było ${bestSpan}.` : ''}`,
+          deepText: `W końcówce liczy się każde tempo króla. Po ${mv.san} pion przeciwnika rusza przez ${refMove.san} i zmierza prosto po hetmana.`
+        };
+      }
+    }
+
+    if (queensAfter.total === 0 && mv.piece === 'k' && bestMove && bestMove.piece === 'k' && cpDrop >= 95 && cpDrop < 220) {
+      const centerDist = (sq) => {
+        const { r, c } = sqToRC(sq);
+        return Math.abs(r - 3.5) + Math.abs(c - 3.5);
+      };
+      if (centerDist(mv.to) > centerDist(bestMove.to) + 0.6) {
+        return {
+          id: 21,
+          forceCls: cpDrop >= 155 ? 'mistake' : 'inaccuracy',
+          shortHtml: `Zbyt pasywny król w końcówce! Bez hetmanów król musi walczyć w centrum — zamiast chować go na ${mv.to}, aktywniejsze było ${bestSpan}.`,
+          deepText: `W końcówce król staje się silną figurą bojową. Aktywne wejście ${bestMove.san} trzymało ocenę ${formatEval(evB.cp, evB.mate)}, natomiast ${mv.san} oddaje inicjatywę (${formatEval(evA.cp, evA.mate)}).`
+        };
+      }
+    }
+  }
+
+  if (isPlayedBest || cpDrop <= 25) {
+    const prevOpp = ctx.prevOppEntry ? ctx.prevOppEntry.moveObj : null;
+    if (prevOpp && prevOpp.captured && mv.to !== prevOpp.to && (mv.san.includes('+') || playedForkTargets.length >= 2) && cpAfter >= cpBefore - 20 && cpAfter >= 120) {
+      return {
+        id: 23,
+        forceCls: (secondCpForMover !== null && cpAfter - secondCpForMover >= 150) ? 'great' : null,
+        shortHtml: `Świetny ruch wtrącony (zwischenzug)! Zamiast odruchowo odbijać na ${prevOpp.to}, najpierw wtrącasz <strong>${escapeHtml(mv.san)}</strong> i przejmujesz pełną kontrolę.`,
+        deepText: `Większość graczy automatycznie odbiłaby figurę na ${prevOpp.to}. Wtrącenie ${mv.san} zmusza rywala do obrony i zostawia Cię z wyraźną przewagą (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    const castlingSquares = mover === 'w' ? ['f7', 'g7', 'h7', 'h6'] : ['f2', 'g2', 'h2', 'h3'];
+    if (mv.captured === 'p' && castlingSquares.includes(mv.to) && PIECE_VAL[mv.piece] >= 3 && getAttackersOfSq(gAfter, mv.to, opp).length > 0 && cpAfter >= 150 && cpBefore < 380) {
+      return {
+        id: 24,
+        forceCls: (ctx.cls === 'brilliant') ? 'brilliant' : ((secondCpForMover !== null && cpAfter - secondCpForMover >= 160) ? 'great' : null),
+        shortHtml: `Potężne poświęcenie w roszadę! Ruch <strong>${escapeHtml(mv.san)}</strong> rozrywa osłonę króla rywala i uruchamia wygrywający atak (${formatEval(evA.cp, evA.mate)}).`,
+        deepText: `Choć oddajesz materiał na ${mv.to}, obrona króla przeciwnika całkowicie się sypie. Po dokładnej kontynuacji zyskujesz miażdżącą inicjatywę.`
+      };
+    }
+
+    if (matAfter <= -300 && mv.san.includes('+') && Math.abs(cpAfter) <= 65 && (secondCpForMover !== null && secondCpForMover <= -220)) {
+      return {
+        id: 27,
+        forceCls: 'great',
+        shortHtml: `Ratunek wiecznym szachem! Mimo dużej straty materiału ruch <strong>${escapeHtml(mv.san)}</strong> łapie króla rywala i wyciąga remis.`,
+        deepText: `Każdy inny ruch przegrywał ze względu na brak materiału, ale dokładny szach ${mv.san} utrzymuje równowagę (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    if (ctx.sac && cpAfter >= 150 && cpBefore < 380 && mv.captured !== 'q' && (secondCpForMover !== null && cpAfter - secondCpForMover >= 170)) {
+      return {
+        id: 29,
+        forceCls: ctx.cls === 'brilliant' ? 'brilliant' : 'great',
+        shortHtml: `Poświęcenie na odciągnięcie obrońcy! Ruch <strong>${escapeHtml(mv.san)}</strong> przeciąża obronę przeciwnika — przyjęcie ofiary przegrywa od razu.`,
+        deepText: `Bierka na ${mv.to} może zostać zbita, ale wtedy kluczowy obrońca rywala schodzi z posterunku i pozycja się załamuje (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+
+    if (!mv.captured && PIECE_VAL[mv.piece] >= 3) {
+      const prevWasAttacked = getAttackersOfSq(gBefore, mv.from, opp).length > 0;
+      const nowHitsBigger = getPseudoAttacksFrom(gAfter, mv.to, mover, mv.piece).some(sq => {
+        const p = gAfter.get(sq);
+        return p && p.color === opp && PIECE_VAL[p.type] > PIECE_VAL[mv.piece];
+      });
+      if (prevWasAttacked && nowHitsBigger && cpAfter >= 80 && (secondCpForMover !== null && cpAfter - secondCpForMover >= 140)) {
+        return {
+          id: 26,
+          forceCls: 'great',
+          shortHtml: `Zamiast pasywnej ucieczki — mocna kontra! Ruch <strong>${escapeHtml(mv.san)}</strong> sam atakuje cenniejszą figurę przeciwnika i przejmuje inicjatywę.`,
+          deepText: `Aktywna odpowiedź ${mv.san} jest tu zdecydowanie najsilniejsza (ocena ${formatEval(evA.cp, evA.mate)}) i nie daje rywalowi chwili wytchnienia.`
+        };
+      }
+    }
+
+    if (!mv.captured && !mv.san.includes('+') && !mv.promotion && ((mateAfter !== null && mateAfter > 0) || cpAfter >= 220) && cpBefore < 420 && secondCpForMover !== null && cpAfter - secondCpForMover >= 200) {
+      return {
+        id: 28,
+        forceCls: 'great',
+        shortHtml: `Zabójczy cichy ruch! <strong>${escapeHtml(mv.san)}</strong> bez szacha i bez bicia odcina rywalowi wszystkie sensowne obrony (${formatEval(evA.cp, evA.mate)}).`,
+        deepText: `Ciche ruchy są najtrudniejsze do znalezienia. Ruch ${mv.san} przygotowuje nieuniknioną groźbę, a każda inna kontynuacja wypuszczała przewagę.`
+      };
+    }
+
+    if (secondCpForMover !== null && (cpAfter - secondCpForMover >= 220) && cpAfter >= -60 && cpAfter <= 160 && secondCpForMover <= -180) {
+      return {
+        id: 25,
+        forceCls: 'great',
+        shortHtml: `Zimna krew — jedyny ruch ratujący pozycję! Po <strong>${escapeHtml(mv.san)}</strong> wszystko się trzyma, podczas gdy każda inna opcja od razu przegrywała.`,
+        deepText: `To była krytyczna chwila partii. Jedynie ${mv.san} utrzymywało ocenę ${formatEval(evA.cp, evA.mate)} — drugi najlepszy ruch spadał poniżej ${formatEval(secondLine.cp, secondLine.mate)}.`
+      };
+    }
+
+    if (mv.piece === 'q' && mv.captured === 'q' && matBefore >= 280 && cpAfter >= 260) {
+      return {
+        id: 30,
+        forceCls: null,
+        shortHtml: `Dojrzałe uproszczenie! Przy przewadze materiału wymiana hetmanów (<strong>${escapeHtml(mv.san)}</strong>) gasi ostatnie szanse rywala na kontratak.`,
+        deepText: `Książkowa technika realizacji przewagi — bez hetmanów na szachownicy łatwo doprowadzisz wygraną końcówkę do końca (${formatEval(evA.cp, evA.mate)}).`
+      };
+    }
+  }
+
+  return null;
+}
+
+
 
 function summarizePvConsequence(fenStart, evalObj, beneficiaryColor) {
   if (!fenStart || !evalObj) return null;
@@ -2981,6 +3635,71 @@ function summarizePvConsequence(fenStart, evalObj, beneficiaryColor) {
   return { firstMove, reason, isImmediateMate1, gainAtEnd, evalCpForBen, evalMateForBen, checksByBen };
 }
 
+function postProcessClassification(res, ctx) {
+  if (!res || !ctx || !ctx.moveObj) return res;
+  const mover = ctx.moveObj.color;
+  const sign = mover === 'w' ? 1 : -1;
+  const evB = ctx.evalBefore || { cp: 0, mate: null };
+  const cpBefore = (evB.cp || 0) * sign;
+  const mateBefore = (evB.mate !== null && evB.mate !== undefined) ? evB.mate * sign : null;
+  const wpWhiteBefore = winProbFromCp(evB.cp || 0, evB.mate, 1400);
+  const moverWpBefore = mover === 'w' ? wpWhiteBefore : (100 - wpWhiteBefore);
+
+  const alreadyClearlyWinning = (mateBefore !== null && mateBefore > 0) || cpBefore >= 400 || moverWpBefore >= 82;
+  if (res.cls === 'brilliant' && alreadyClearlyWinning) {
+    res.cls = 'best';
+  }
+
+  let gAfter = null;
+  try { gAfter = new Chess(ctx.fenAfter); } catch (e) {}
+  const isStalemate = Boolean(res.causedStalemate || (gAfter && gAfter.in_stalemate()));
+  const isRepDraw = Boolean(ctx.isRepetitionDraw || (gAfter && gAfter.in_threefold_repetition()));
+  const wasWinningEnough = (mateBefore !== null && mateBefore > 0) || cpBefore >= 220 || moverWpBefore >= 72;
+
+  if (wasWinningEnough && isStalemate) {
+    res.cls = 'blunder';
+    res.causedStalemate = true;
+    res.drawBlunderType = 'stalemate';
+  } else if (wasWinningEnough && isRepDraw) {
+    res.cls = 'blunder';
+    res.causedRepetitionDraw = true;
+    res.drawBlunderType = 'repetition';
+  }
+
+  const cpAfter = (ctx.evalAfter && typeof ctx.evalAfter.cp === 'number') ? ctx.evalAfter.cp * sign : cpBefore;
+  const mateAfter = (ctx.evalAfter && ctx.evalAfter.mate !== null && ctx.evalAfter.mate !== undefined) ? ctx.evalAfter.mate * sign : null;
+  const realDropCp = cpBefore - cpAfter;
+  const allowedMate = mateAfter !== null && mateAfter < 0;
+  const missedMate = mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0);
+
+  if (res.cls === 'blunder' && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 155 && cpAfter > -220) {
+    res.cls = 'mistake';
+  }
+
+  if ((res.cls === 'blunder' || res.cls === 'mistake') && !res.drawBlunderType && !allowedMate && !missedMate && realDropCp < 140 && cpAfter > -190) {
+    const rb = buildRefutationBreakdown(ctx.fenAfter, ctx.evalAfter, mover);
+    if (rb && rb.attackedQueen && !rb.nextForkThreat && !rb.pvCapturePinned && !rb.pvBigCapture) {
+      res.cls = 'inaccuracy';
+      res.queenTempoOnly = true;
+    }
+  }
+
+  const sit30 = !res.drawBlunderType ? detect30Situations({ ...ctx, cls: res.cls, sac: res.sac }) : null;
+  if (sit30) {
+    res.situation30 = sit30;
+    if (sit30.forceCls) {
+      res.cls = (sit30.forceCls === 'brilliant' && alreadyClearlyWinning) ? 'best' : sit30.forceCls;
+    }
+  }
+
+  if (res.cls === 'blunder' && !res.drawBlunderType && isSameBlunderSituation(ctx.prevOwnEntry, ctx.prevOppEntry, ctx)) {
+    res.cls = 'mistake';
+    res.unfixedBlunder = true;
+  }
+
+  return res;
+}
+
 function enhanceCoachExplanation(entry) {
   if (!entry || !entry.explanation) return;
   applyDrawBlunderExplanation(entry);
@@ -3000,35 +3719,48 @@ function enhanceCoachExplanation(entry) {
   if (!entry.drawBlunderType) {
     if (entry.unfixedBlunder) {
       const refut = summarizePvConsequence(entry.fenAfter, evAfter, opp);
+      const rb = buildRefutationBreakdown(entry.fenAfter, evAfter, mover);
       const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
       if (refut && refut.firstMove) {
         const refUci = refut.firstMove.from + refut.firstMove.to + (refut.firstMove.promotion || '');
         const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
-        const refFx = encodeURIComponent(JSON.stringify({
-          arrows: [{ from: refut.firstMove.from, to: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.92)', width: 19 }],
-          highlights: [{ sq: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.34)' }]
-        }));
-        const reasonPart = refut.reason ? `, ${refut.reason}` : '';
+        const refFx = rb ? encodeURIComponent(JSON.stringify(rb.fx)) : encodeURIComponent(JSON.stringify(buildMoveFx(refut.firstMove, 'danger')));
+        const detailPart = (rb && rb.parts.length) ? ` — ${rb.parts.join(', ')}` : (refut.reason ? `, ${refut.reason}` : '');
         const bestHint = (bestAlt && bestAlt.firstMove && bestAlt.firstMove.san !== entry.san)
           ? ` Trzeba było najpierw zagrać <strong>${escapeHtml(bestAlt.firstMove.san)}</strong>.`
           : '';
-        entry.explanation.shortHtml = `Błąd — nie naprawiłeś wcześniejszej groźby! Rywal nadal może <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>${reasonPart}.${bestHint}`;
-        entry.explanation.deepText = `Już w poprzednim ruchu powstał ten sam problem taktyczny, a ${entry.san} go nie usuwa. Przeciwnik wciąż ma odpowiedź ${refut.firstMove.san}${reasonPart}.${bestAlt && bestAlt.firstMove ? ` Należało zlikwidować zagrożenie ruchem ${bestAlt.firstMove.san}.` : ''}`;
+        entry.explanation.shortHtml = `Błąd — nie naprawiłeś wcześniejszej groźby! Rywal nadal może <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>${detailPart}.${bestHint}`;
+        entry.explanation.deepText = `Już w poprzednim ruchu powstał ten sam problem taktyczny, a ${entry.san} go nie usuwa. Przeciwnik wciąż ma odpowiedź ${refut.firstMove.san}${detailPart}.${bestAlt && bestAlt.firstMove ? ` Należało zlikwidować zagrożenie ruchem ${bestAlt.firstMove.san}.` : ''}`;
       }
+    } else if (entry.queenTempoOnly) {
+      const rb = buildRefutationBreakdown(entry.fenAfter, evAfter, mover);
+      const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
+      if (rb && rb.mv0) {
+        const refUci = rb.mv0.from + rb.mv0.to + (rb.mv0.promotion || '');
+        const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
+        const refSpan = makeInlineSpan(`${refNat} (${rb.mv0.san})`, rb.fx, 'warn');
+        const bestHint = (bestAlt && bestAlt.firstMove && bestAlt.firstMove.san !== entry.san)
+          ? ` Dokładniejsze było <strong>${escapeHtml(bestAlt.firstMove.san)}</strong>.`
+          : '';
+        entry.explanation.shortHtml = `Niedokładność — hetman może wprawdzie uciec, ale dajesz rywalowi darmowe tempo na rozwój przez ${refSpan}.${bestHint}`;
+        entry.explanation.deepText = `Nie tracisz tu od razu materiału ani pozycji, ale wystawiasz hetmana pod atak z tempem (${rb.mv0.san}), przez co przeciwnik za darmo poprawia swoje figury (${formatEval(evAfter.cp, evAfter.mate)}).`;
+      }
+    } else if (entry.situation30 && entry.situation30.shortHtml) {
+      entry.explanation.shortHtml = entry.situation30.shortHtml;
+      if (entry.situation30.deepText) entry.explanation.deepText = entry.situation30.deepText;
     } else if (entry.cls === 'blunder' || entry.cls === 'mistake') {
       const refut = summarizePvConsequence(entry.fenAfter, evAfter, opp);
+      const rb = buildRefutationBreakdown(entry.fenAfter, evAfter, mover);
       const bestAlt = summarizePvConsequence(entry.fenBefore, evBefore, mover);
       const saysOnlyPawn = /czystego piona przewagi/i.test(entry.explanation.shortHtml || '');
       const saysGeneric = /przejmując aktywność i spychając drugą stronę/i.test(entry.explanation.shortHtml || '');
       const bigEvalSwing = oppCpAfter >= 220 || (oppMateAfter !== null && oppMateAfter > 0);
+      const hasMultiThreat = Boolean(rb && rb.parts.length >= 2);
 
-      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing)) {
+      if (refut && refut.firstMove && (saysOnlyPawn || saysGeneric || bigEvalSwing || hasMultiThreat)) {
         const refUci = refut.firstMove.from + refut.firstMove.to + (refut.firstMove.promotion || '');
         const refNat = describeMoveNatural(entry.fenAfter, refUci, 'inf');
-        const refFx = encodeURIComponent(JSON.stringify({
-          arrows: [{ from: refut.firstMove.from, to: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.92)', width: 19 }],
-          highlights: [{ sq: refut.firstMove.to, color: 'rgba(250, 65, 45, 0.34)' }]
-        }));
+        const refFx = rb ? encodeURIComponent(JSON.stringify(rb.fx)) : encodeURIComponent(JSON.stringify(buildMoveFx(refut.firstMove, 'danger')));
         const prefix = entry.cls === 'blunder'
           ? (bigEvalSwing ? 'Poważny błąd — ' : 'To może słono kosztować — ')
           : 'Błąd — ';
@@ -3038,8 +3770,12 @@ function enhanceCoachExplanation(entry) {
         if (refut.isImmediateMate1) {
           entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> i od razu kończy partię!${bestHint}`;
           entry.explanation.deepText = `Ruch ${entry.san} podstawia natychmiastowego mata w 1 ruchu (${refut.firstMove.san}).${bestAlt && bestAlt.firstMove ? ` Przed matem broniło ${bestAlt.firstMove.san}.` : ''}`;
+        } else if (rb && rb.parts.length >= 2) {
+          const joined = rb.parts.length === 2 ? `${rb.parts[0]} i ${rb.parts[1]}` : `${rb.parts.slice(0, -1).join(', ')} oraz ${rb.parts[rb.parts.length - 1]}`;
+          entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span> — jednocześnie ${joined} (${formatEval(evAfter.cp, evAfter.mate)}).${bestHint}`;
+          entry.explanation.deepText = `Po ${entry.san} ocena spada z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Ruch ${refut.firstMove.san} nie jest zwykłym atakiem — jednocześnie ${joined}.${bestAlt && bestAlt.firstMove ? ` Najlepszą obroną było ${bestAlt.firstMove.san}.` : ''}`;
         } else {
-          const reasonPart = refut.reason ? `, ${refut.reason}` : '';
+          const reasonPart = (rb && rb.parts.length === 1) ? ` — ${rb.parts[0]} (${formatEval(evAfter.cp, evAfter.mate)})` : (refut.reason ? `, ${refut.reason}` : '');
           entry.explanation.shortHtml = `${prefix}rywal może teraz <span class="coach-mate-inline danger" data-coach-fx="${refFx}">${refNat} (${escapeHtml(refut.firstMove.san)})</span>${reasonPart}.${bestHint}`;
           entry.explanation.deepText = `Po ruchu ${entry.san} ocena zmienia się z ${formatEval(evBefore.cp, evBefore.mate)} na ${formatEval(evAfter.cp, evAfter.mate)}. Najsilniejsza odpowiedź rywala to ${refut.firstMove.san}${reasonPart}.${bestAlt && bestAlt.firstMove ? ` Zamiast tego należało zagrać ${bestAlt.firstMove.san}.` : ''}`;
         }
@@ -3049,10 +3785,7 @@ function enhanceCoachExplanation(entry) {
       if (missed && missed.firstMove) {
         const missUci = missed.firstMove.from + missed.firstMove.to + (missed.firstMove.promotion || '');
         const missNat = describeMoveNatural(entry.fenBefore, missUci, 'inf');
-        const missFx = encodeURIComponent(JSON.stringify({
-          arrows: [{ from: missed.firstMove.from, to: missed.firstMove.to, color: 'rgba(92, 155, 209, 0.92)', width: 19 }],
-          highlights: [{ sq: missed.firstMove.to, color: 'rgba(92, 155, 209, 0.34)' }]
-        }));
+        const missFx = encodeURIComponent(JSON.stringify(buildMoveFx(missed.firstMove, 'miss')));
         if (missed.isImmediateMate1) {
           entry.explanation.shortHtml = `Przeoczony mat w 1! Zamiast <strong>${escapeHtml(entry.san)}</strong> można było od razu <span class="coach-mate-inline miss" data-coach-fx="${missFx}">${missNat} (${escapeHtml(missed.firstMove.san)})</span>.`;
           entry.explanation.deepText = `W pozycji przed ${entry.san} dostępny był natychmiastowy mat w 1 ruchu przez ${missed.firstMove.san}. Po zagranym ${entry.san} ocena wynosi ${formatEval(evAfter.cp, evAfter.mate)}.`;
@@ -3226,6 +3959,9 @@ function renderBoard(triggerSplash = false) {
   snapBoardToMultipleOf8();
 }
 
+
+
+
 function tryUserMove(fromSq, toSq) {
   cancelKeyJumpAnim();
   clearUserDrawings();
@@ -3379,6 +4115,8 @@ function tryUserMove(fromSq, toSq) {
         walkedIntoMate3: res.walkedIntoMate3,
         drawBlunderType: res.drawBlunderType || null,
         unfixedBlunder: Boolean(res.unfixedBlunder),
+        situation30: res.situation30 || null,
+        queenTempoOnly: Boolean(res.queenTempoOnly),
         isGambitBook: false,
         openingInfo: null,
         motifsData,
@@ -5019,6 +5757,8 @@ async function analyzeGamePgn(pgnText, extraMeta = {}) {
       analyzedMoves.push({
         drawBlunderType: res.drawBlunderType || null,
         unfixedBlunder: Boolean(res.unfixedBlunder),
+        situation30: res.situation30 || null,
+        queenTempoOnly: Boolean(res.queenTempoOnly),
         ply: i + 1, san: mv.san, moveObj: mv, fenBefore: positions[i], fenAfter: positions[i + 1],
         evalBefore: evals[i], evalAfter: evals[i + 1], cls: res.cls, epLoss: res.epLoss,
         cpLoss: res.cpLoss, sac: res.sac, wpBefore: res.wpBefore, wpAfter: res.wpAfter,
@@ -5179,6 +5919,51 @@ function renderGamesSkeleton() {
       <span class="cc-skel-moves"></span>
     </div>
   `).join('');
+}
+
+function buildSmoothSvgPath(coords) {
+  if (!coords || coords.length < 2) return '';
+  if (coords.length === 2) {
+    return `M ${coords[0].x} ${coords[0].y} L ${coords[1].x} ${coords[1].y}`;
+  }
+  const n = coords.length;
+  const dx = [], dy = [], m = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = coords[i + 1].x - coords[i].x;
+    dy[i] = coords[i + 1].y - coords[i].y;
+    m[i] = dx[i] !== 0 ? dy[i] / dx[i] : 0;
+  }
+  const t = new Array(n).fill(0);
+  t[0] = m[0];
+  t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    t[i] = (m[i - 1] * m[i] <= 0) ? 0 : (m[i - 1] + m[i]) / 2;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) {
+      t[i] = 0;
+      t[i + 1] = 0;
+    } else {
+      const a = t[i] / m[i];
+      const b = t[i + 1] / m[i];
+      const h = Math.hypot(a, b);
+      if (h > 3) {
+        const s = 3 / h;
+        t[i] = s * a * m[i];
+        t[i + 1] = s * b * m[i];
+      }
+    }
+  }
+  let d = `M ${coords[0].x} ${coords[0].y}`;
+  for (let i = 0; i < n - 1; i++) {
+    const step = dx[i] / 3;
+    const c1x = +(coords[i].x + step).toFixed(2);
+    const c1y = +(coords[i].y + t[i] * step).toFixed(2);
+    const c2x = +(coords[i + 1].x - step).toFixed(2);
+    const c2y = +(coords[i + 1].y - t[i + 1] * step).toFixed(2);
+    d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${coords[i + 1].x} ${coords[i + 1].y}`;
+  }
+  return d;
 }
 
 function renderRichProfileCard() {
